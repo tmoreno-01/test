@@ -1,0 +1,16 @@
+# LifeAfterLogic
+
+> Independent creative studio exploring design, moving image, interactive experiences, emerging visual technologies and everything in between. UK-based and available for projects worldwide.
+
+A creative studio for things that don't exist yet.
+
+The studio explores the intersection of art, design and technology, including generative visual systems, creative coding, experimental motion and AI-driven imagery.
+
+## Official information
+- [Home](https://lifeafterlogic.com/): Studio identity and creative focus.
+- [About](https://lifeafterlogic.com/about): Studio description and contact details.
+- [Experiments](https://lifeafterlogic.com/experiments): Research and experiments in creative technology.
+- [Matter of Perspective](https://lifeafterlogic.com/experiments/matter-of-perspective): A 60-second film composed of footage reconstructed as animated point clouds.
+- [Instagram](https://www.instagram.com/lifeafterlogic/): Official studio profile.
+
+Contact: hello@lifeafterlogic.com
