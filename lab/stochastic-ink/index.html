@@ -237,7 +237,7 @@ fn fbm(p0: vec2<f32>) -> f32 {
 }
 
 fn curlField(p: vec2<f32>, seed: f32) -> vec2<f32> {
-  let q = p * 3.15 + vec2<f32>(seed * 11.7, seed * 7.3)
+  let q = p * 3.15 + vec2<f32>(seed * 0.28, seed * 0.17)
         + vec2<f32>(params.time * 0.045, -params.time * 0.031);
   let e = 0.012;
   let dx = fbm(q + vec2<f32>(e, 0.0)) - fbm(q - vec2<f32>(e, 0.0));
@@ -753,7 +753,7 @@ function setResolution(value){
 }
 function setSetting(name,value){
   settings[name]=Number(value);
-  const out=$(name+"Out");
+  const out=$(name==="audio"?"audioInfluenceOut":name+"Out");
   if(out) out.textContent=Number(value).toFixed(name==="persistence"?3:2);
 }
 function startRecording(){
