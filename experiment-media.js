@@ -48,11 +48,11 @@
     viewer.addEventListener("close",()=>{
       document.documentElement.classList.remove("image-view-open");
       enlarged.removeAttribute("src");
-      if(opener && !project.hidden)opener.focus({preventScroll:true});
+      if(opener && !opener.closest("section")?.hidden)opener.focus({preventScroll:true});
       opener=null;
     });
     window.addEventListener("lifeafterlogic:route-change",()=>{if(viewer.open)viewer.close();});
-    for(const image of project.querySelectorAll(".film-collage img,.study-gallery img")){
+    for(const image of document.querySelectorAll("#gaussian .film-collage img,#gaussian .study-gallery img,#neural .neural-stills img")){
       image.tabIndex=0;
       image.setAttribute("role","button");
       image.setAttribute("aria-label","Enlarge image: "+image.alt);
@@ -116,7 +116,7 @@
     const betweenMs=(min,max)=>min+Math.random()*(max-min);
     function startTitle(t){
       resetTitle(t);
-      if(!t.visible||project.hidden||document.hidden||motion.matches)return;
+      if(!t.visible||t.owner.hidden||document.hidden||motion.matches)return;
       let current=t.correct;
       t.word.classList.add("typing-active");
       function wait(fn,ms){t.timer=setTimeout(fn,ms);}
@@ -143,7 +143,7 @@
             slipped=true;
             const nearby={e:"wr",r:"et",s:"ad",p:"ol",c:"xv",t:"ry",i:"uo",v:"cb"};
             const prefix=current;
-            current+=pick(nearby[target[slipAt]]);
+            current+=pick(nearby[target[slipAt]] || "etaoin".split("").filter(c=>c!==target[slipAt]));
             t.text.textContent=current;
             wait(()=>{
               current=prefix;
@@ -169,11 +169,11 @@
       }
       wait(()=>edit(drawVariant(t)),betweenMs(1800,3500));
     }
-    for(const heading of project.querySelectorAll("#gaussian-heading")){
+    for(const heading of document.querySelectorAll("#gaussian-heading,#neural-heading")){
       const tail=heading.lastChild;
       if(tail?.nodeType!==Node.TEXT_NODE)continue;
       const correct=tail.textContent.match(/\S+$/)?.[0];
-      if(correct!=="Perspective")continue;
+      if(!correct || !["Perspective","Continuity"].includes(correct))continue;
       const variants=spellings(correct);
       heading.setAttribute("aria-label",Array.from(heading.childNodes,n=>n.nodeName==="BR"?" ":n.textContent).join("").trim());
       const word=document.createElement("span");word.className="typing-word";word.setAttribute("aria-hidden","true");
@@ -182,7 +182,7 @@
       }
       const text=document.createElement("span");text.className="typing-text";text.textContent=correct;word.append(text);
       tail.textContent=tail.textContent.slice(0,-correct.length);heading.append(word);
-      titles.push({heading,word,text,correct,variants,recent:[],lastWhole:false,visible:false,timer:null});
+      titles.push({heading,owner:heading.closest("section"),word,text,correct,variants,recent:[],lastWhole:false,visible:false,timer:null});
     }
     const syncTitles=()=>titles.forEach(startTitle);
     if("IntersectionObserver" in window){
