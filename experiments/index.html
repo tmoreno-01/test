@@ -334,6 +334,9 @@ main { padding-bottom: max(var(--gutter), 78px); }
 .reset-archive-links{display:flex;gap:20px;flex-wrap:wrap;margin-top:18px;font-size:12px}
 @media(max-width:800px){.reset-study-buttons{grid-template-columns:repeat(3,minmax(0,1fr))}.reset-previews{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.reset-stage{aspect-ratio:16/10}.reset-previews{grid-template-columns:1fr}.reset-study-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}.reset-archive-rows{grid-template-columns:1fr}}
+
+/* Crop the source-frame edge on the Mismemories thumbnail only. */
+.experiment-tile[href="/test/experiments/mismemories"] .experiment-thumb img{inset:-2%;width:104%;height:104%;object-fit:cover;display:block;border:0;outline:0}
 </style>
 </head>
 <body>
