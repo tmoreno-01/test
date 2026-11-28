@@ -24,7 +24,7 @@
 <script>
 const initialPath = location.pathname.replace(/^\/+|\/+$/g, "").toLowerCase().replace(/^test(?:\/|$)/, "");
 const initialRoute = initialPath || location.hash.slice(1).toLowerCase();
-const initialHome = !["about","experiments","about.html","experiments.html","experiments/matter-of-perspective","experiments/matter-of-perspective.html","experiments/mismemories","experiments/mismemories.html","experiments/unstable-continuity","experiments/unstable-continuity.html"].includes(initialRoute);
+const initialHome = !["about","experiments","about.html","experiments.html","experiments/matter-of-perspective","experiments/matter-of-perspective.html","experiments/mismemories","experiments/mismemories.html","experiments/unstable-continuity","experiments/unstable-continuity.html","experiments/reset","experiments/reset.html"].includes(initialRoute);
 document.documentElement.classList.toggle("home-route", initialHome);
 let initialTheme = null;
 try { initialTheme = localStorage.getItem("lifeafterlogic-theme"); } catch (_) {}
@@ -296,6 +296,44 @@ main { padding-bottom: max(var(--gutter), 78px); }
 }
 .neural-study .study-heading h1{font-size:clamp(34px,5.7vw,104px)}
 @media(max-width:600px){.neural-study .study-heading h1{font-size:clamp(34px,9.5vw,60px)}}
+
+/* RESET — live procedural work */
+.reset-thumb img{object-fit:cover}
+.reset-stage{aspect-ratio:16/9;scroll-margin-top:24px;background:#090909}
+.reset-stage iframe,.reset-preview iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#050505}
+.reset-stage:fullscreen{width:100vw;height:100vh;aspect-ratio:auto}
+.reset-stage-placeholder,.reset-preview>span{position:absolute;inset:0;display:grid;place-content:center;background:#111;color:#aaa;font-size:11px}
+.reset-stage-placeholder button,.reset-controls button,.reset-previews button,.reset-study-buttons button,.reset-archive button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.reset-stage-placeholder button{padding:12px 18px;border:1px solid #777;color:#fff}
+.reset-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.reset-controls>div{display:flex;align-items:center;gap:clamp(12px,2vw,26px);flex-wrap:wrap}
+.reset-controls button,.reset-controls a,.reset-previews button{text-decoration:none;border-bottom:1px solid transparent;padding:0}
+.reset-controls button:hover,.reset-controls a:hover,.reset-previews button:hover{border-bottom-color:currentColor}
+.reset-previews{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--tile-gap)}
+.reset-previews figure{margin:0;min-width:0}
+.reset-preview{position:relative;aspect-ratio:16/10;overflow:hidden;background:#111}
+.reset-preview iframe{pointer-events:none}
+.reset-previews figcaption{display:flex;flex-direction:column;gap:6px;align-items:flex-start;font-size:12px;padding:10px 0}
+.reset-previews figcaption>span{opacity:.62;font-size:11px}
+.reset-note{font-size:14px;line-height:1.6;max-width:65ch;margin:0 0 20px;opacity:.76}
+.reset-study-buttons{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.reset-study-buttons button{display:flex;text-align:left;flex-direction:column;justify-content:space-between;gap:12px;min-height:70px;border:1px solid color-mix(in srgb,currentColor 20%,transparent);padding:12px;font-size:12px}
+.reset-study-buttons button span:first-child{font-size:10px;opacity:.64}
+.reset-study-buttons button[aria-pressed="true"]{background:var(--page-fg);color:var(--page-bg)}
+.reset-study-buttons button:hover{border-color:currentColor}
+.reset-archive{border-top:1px solid color-mix(in srgb,currentColor 20%,transparent);border-bottom:1px solid color-mix(in srgb,currentColor 20%,transparent)}
+.reset-archive summary{cursor:pointer;padding:18px 0;font-size:14px}
+.reset-archive summary span{float:right;font-size:11px;opacity:.6}
+.reset-search-row{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:12px 0}
+.reset-search-row input{font:inherit;color:inherit;background:none;border:1px solid color-mix(in srgb,currentColor 30%,transparent);padding:10px;width:min(100%,340px);border-radius:0}
+#reset-archive-count{font-size:11px;opacity:.7}
+.reset-archive-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--tile-gap)}
+.reset-archive-rows a{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1px solid color-mix(in srgb,currentColor 15%,transparent);padding:12px 0;font-size:12px}
+.reset-archive-rows a span:last-child{font-size:10px;opacity:.65;white-space:nowrap}
+#reset-more{padding:16px 0;text-decoration:underline}
+.reset-archive-links{display:flex;gap:20px;flex-wrap:wrap;margin-top:18px;font-size:12px}
+@media(max-width:800px){.reset-study-buttons{grid-template-columns:repeat(3,minmax(0,1fr))}.reset-previews{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.reset-stage{aspect-ratio:16/10}.reset-previews{grid-template-columns:1fr}.reset-study-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}.reset-archive-rows{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -360,6 +398,10 @@ syncLoaderLogo();
         <div class="experiment-thumb"><img class="loaded" src="/test/media/unstable-continuity/upresunderground.webp" alt="A frame from the Underground neural motion study" width="1600" height="900" loading="lazy" decoding="async"></div>
         <div class="experiment-tile-label"><span>Mismemories</span><span>2026</span></div>
       </a>
+      <a class="project-tile experiment-tile" href="/test/experiments/reset" aria-label="Reset, experiment 003">
+        <div class="experiment-thumb reset-thumb"><img class="loaded" src="/test/media/reset/cover.svg" alt="Reset — geometric pattern study" width="980" height="400" loading="lazy" decoding="async"></div>
+        <div class="experiment-tile-label"><span>Reset</span><span>2026</span></div>
+      </a>
     </div>
   </section>
   <section id="gaussian" aria-labelledby="gaussian-heading" hidden>
@@ -390,7 +432,7 @@ syncLoaderLogo();
     <article class="study neural-study">
       <div class="study-heading">
         <div><a class="study-back" href="/test/experiments">Experiments <span aria-hidden="true">/</span> 002</a><h1 id="neural-heading">Mismemories</h1></div>
-        <div class="study-summary"><div class="study-meta">2026</div><p>The city remains recognisable from one moment to the next, yet nothing within it is quite fixed. Faces, vehicles and architecture exchange their identities through a continuous process of reconstruction. The work explores what remains of a place when motion persists but its physical logic begins to dissolve.</p></div>
+        <div class="study-summary"><div class="study-meta">2026</div><p>An experiment in neural video synthesis, exploring the relationship between temporal coherence and generative motion. Using latent diffusion and temporal conditioning, familiar environments are reconstructed into continuously transforming sequences. The work explores what remains of a place when motion persists but its physical logic begins to dissolve.</p></div>
       </div>
       <div class="study-hero neural-hero"><video class="neural-video" id="neural-hero-film" data-source="https://media.tyronemoreno.com/motion/upresunderground-web.mp4" data-mobile="https://media.tyronemoreno.com/motion/phone/upresunderground-mobile.mp4" poster="/test/media/unstable-continuity/upresunderground.webp" muted loop playsinline controls preload="none" aria-label="Underground — widescreen study — neural motion study"></video></div>
       <div class="study-media-caption"><span>Underground / Widescreen study</span><span>Neural moving image / Offline render</span></div>
@@ -414,6 +456,28 @@ syncLoaderLogo();
         <p>Experiments with context length, temporal overlap, classifier-free guidance, noise initialisation and loop scheduling explore the relationship between structural persistence and visual mutation. Further tests introduce interpolated text embeddings during synthesis, allowing the semantic composition of a scene to evolve within a single generation process.</p>
         <p>The resulting films are computed offline. The research prioritises temporal complexity and visual fidelity over inference speed; real-time synthesis remains an unresolved objective.</p>
       </div></div>
+      <a class="contact-link study-return" href="/test/experiments"><span class="contact-label">All experiments</span><svg class="contact-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
+    </article>
+  </section>
+  <section id="reset" aria-labelledby="reset-heading" hidden>
+    <article class="study reset-study">
+      <div class="study-heading"><div><a class="study-back" href="/test/experiments">Experiments <span aria-hidden="true">/</span> 003</a><h1 id="reset-heading">Reset</h1></div><div class="study-summary"><div class="study-meta">2026 / Ongoing</div><p>Reset is a generative image system built around the idea of a composition that is never finished. A set of local rules governs the movement of structure, colour and pattern, allowing the image to reorganise itself over time. Each new seed establishes a different set of initial conditions, from which an independent visual system emerges.</p></div></div>
+      <div class="study-hero reset-stage" id="reset-stage"><div class="reset-stage-placeholder"><button type="button" id="reset-play">Run live study</button></div></div>
+      <div class="study-media-caption reset-controls"><span id="reset-current">025 — Continuum</span><div><span id="reset-seed"></span><button type="button" id="reset-reseed">New seed ↻</button><a id="reset-full" href="https://tmoreno-01.github.io/thelab/reset/versions/v.02/continuum.html#study=25" target="_blank" rel="noopener">Fullscreen ↗</a></div></div>
+      <div class="study-gallery-heading"><h2>Selected studies</h2><span>Live generative systems</span></div>
+      <div class="reset-previews"><figure><div class="reset-preview" data-study="19"><span>Live preview / 19</span></div><figcaption><button type="button">019 — Autogenesis ↗</button><span>Independent patterns and local feedback</span></figcaption></figure><figure><div class="reset-preview" data-study="21"><span>Live preview / 21</span></div><figcaption><button type="button">021 — Excitable Matter ↗</button><span>Cellular propagation and independent motion</span></figcaption></figure><figure><div class="reset-preview" data-study="24"><span>Live preview / 24</span></div><figcaption><button type="button">024 — Counterpoint ↗</button><span>Multiple motion families within one composition</span></figcaption></figure></div>
+      <div class="study-gallery-heading"><h2>Engine development</h2><span>v.02 / 001—025</span></div>
+      <p class="reset-note">Select any preserved study to run it above. Each selection generates a fresh seed; the latest studies also vary their compositional grammar.</p>
+      <div id="reset-study-buttons" class="reset-study-buttons" aria-label="All second-generation studies"></div>
+      <div class="study-process"><h2>Process</h2><div>
+      <p>Reset is implemented as a browser-native procedural engine, with JavaScript managing simulation state and WebGL2 fragment shaders rendering the evolving composition. Seeded randomisation determines the initial spatial arrangement, regional pattern grammars, scale, polarity and local motion parameters.</p>
+      <p>Early iterations investigated agent-based movement, persistent trails, regional memory and selective feedback. The second engine introduces a modular spatial architecture in which regions carry separate motion signatures, timing and state. Neighbouring regions exchange signals and pigment, while local cellular updates and previous-frame textures enable structures to propagate, fragment and reform.</p>
+      <p>Later studies develop independent motion families, multi-scale feedback, chromatic inheritance and contact-based particle dynamics. In the Continuum branch, a discrete occupancy grid constrains movement: particles can advance into vacancies or displace a connected chain, creating local interactions without applying the same motion to the entire composition.</p>
+      <p>The system is generated and rendered on the visitor's device rather than assembled from pre-rendered footage. The development archive preserves earlier approaches alongside the current engine, making the evolution of the rules as much a part of the work as the images themselves.</p>
+      </div></div>
+      <div class="study-gallery-heading"><h2>Development archive</h2><span>v.01 / 59 rounds / 196 entries</span></div>
+      <details id="reset-archive" class="reset-archive"><summary>Explore the original engine and its predecessors <span>196 entries</span></summary><div class="reset-search-row"><input id="reset-search" type="search" placeholder="Search study or round" aria-label="Search original studies"><span id="reset-archive-count" aria-live="polite"></span></div><div id="reset-archive-rows" class="reset-archive-rows"></div><button type="button" id="reset-more" hidden>Show more studies</button></details>
+      <div class="reset-archive-links"><a href="https://tmoreno-01.github.io/thelab/reset/versions/v.01/index.html" target="_blank" rel="noopener">Original interactive archive ↗</a><a href="https://tmoreno-01.github.io/thelab/reset/versions/v.02/index.html" target="_blank" rel="noopener">Second engine / lab ↗</a></div>
       <a class="contact-link study-return" href="/test/experiments"><span class="contact-label">All experiments</span><svg class="contact-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
     </article>
   </section>
@@ -680,21 +744,21 @@ syncLoaderLogo();
   // Enable this when the studio has client projects ready to publish.
   const SHOW_WORK = false;
   document.getElementById('work-nav').hidden = !SHOW_WORK;
-  const pages=['home','work','experiments','about','gaussian','neural'];
+  const pages=['home','work','experiments','about','gaussian','neural','reset'];
   const publicPages=pages.filter(page=>page!=='work'||SHOW_WORK);
   function route() {
     const segment=location.pathname.replace(/^\/+|\/+$/g,'').toLowerCase().replace(/^test(?:\/|$)/,'');
     const hash=location.hash.slice(1).toLowerCase();
-    const requested=/^experiments\/(?:mismemories|unstable-continuity)(?:\.html)?$/.test(segment)?'neural':/^experiments\/matter-of-perspective(?:\.html)?$/.test(segment)?'gaussian':pages.includes(segment.replace(/\.html$/,''))?segment.replace(/\.html$/,''):pages.includes(hash)?hash:'home';
+    const requested=/^experiments\/reset(?:\.html)?$/.test(segment)?'reset':/^experiments\/(?:mismemories|unstable-continuity)(?:\.html)?$/.test(segment)?'neural':/^experiments\/matter-of-perspective(?:\.html)?$/.test(segment)?'gaussian':pages.includes(segment.replace(/\.html$/,''))?segment.replace(/\.html$/,''):pages.includes(hash)?hash:'home';
     const page=publicPages.includes(requested)?requested:'home';
     root.classList.toggle('home-route',page==='home');
     if((requested==='work'&&!SHOW_WORK)||segment==='home') history.replaceState(null,'','/test/');
     for(const id of pages) document.getElementById(id).hidden=id!==page;
     document.querySelectorAll('nav a').forEach(a=>{
-      if(!a.hidden && a.getAttribute('href')===(page==='home'?'/test/':(page==='gaussian'||page==='neural')?'/test/experiments':'/test/'+page)) a.setAttribute('aria-current','page');
+      if(!a.hidden && a.getAttribute('href')===(page==='home'?'/test/':(page==='gaussian'||page==='neural'||page==='reset')?'/test/experiments':'/test/'+page)) a.setAttribute('aria-current','page');
       else a.removeAttribute('aria-current');
     });
-    const seo = {"home":{"title":"LifeAfterLogic","description":"Independent creative studio exploring design, moving image, interactive experiences, emerging visual technologies and everything in between.","path":"/","robots":"noindex, nofollow"},"about":{"title":"About — LifeAfterLogic | Independent Creative Technology Studio","description":"LifeAfterLogic is an independent UK-based creative technology studio exploring design, moving image and interactive experiences. Available for projects worldwide.","path":"/about","robots":"noindex, nofollow"},"experiments":{"title":"Experiments — LifeAfterLogic","description":"Research and experiments in generative visuals, creative coding, AI-driven motion and interactive technology by LifeAfterLogic.","path":"/experiments","robots":"noindex, nofollow"},"work":{"title":"Work — LifeAfterLogic","description":"Selected work by LifeAfterLogic, an independent creative technology studio.","path":"/work","robots":"noindex, nofollow"},"gaussian":{"title":"Matter of Perspective — LifeAfterLogic","description":"A 60-second moving-image experiment built from footage, per-frame depth maps and a rotating ring of animated point clouds.","path":"/experiments/matter-of-perspective","robots":"noindex, nofollow"},"neural":{"title":"Mismemories — LifeAfterLogic","description":"The city remains recognisable from one moment to the next, yet nothing within it is quite fixed. Faces, vehicles and architecture exchange their identities through a continuous process of reconstruction. The work explores what remains of a place when motion persists but its physical logic begins to dissolve.","path":"/experiments/mismemories","robots":"noindex, nofollow"}}[page];
+    const seo = {"home":{"title":"LifeAfterLogic","description":"Independent creative studio exploring design, moving image, interactive experiences, emerging visual technologies and everything in between.","path":"/","robots":"noindex, nofollow"},"about":{"title":"About — LifeAfterLogic | Independent Creative Technology Studio","description":"LifeAfterLogic is an independent UK-based creative technology studio exploring design, moving image and interactive experiences. Available for projects worldwide.","path":"/about","robots":"noindex, nofollow"},"experiments":{"title":"Experiments — LifeAfterLogic","description":"Research and experiments in generative visuals, creative coding, AI-driven motion and interactive technology by LifeAfterLogic.","path":"/experiments","robots":"noindex, nofollow"},"work":{"title":"Work — LifeAfterLogic","description":"Selected work by LifeAfterLogic, an independent creative technology studio.","path":"/work","robots":"noindex, nofollow"},"gaussian":{"title":"Matter of Perspective — LifeAfterLogic","description":"A 60-second moving-image experiment built from footage, per-frame depth maps and a rotating ring of animated point clouds.","path":"/experiments/matter-of-perspective","robots":"noindex, nofollow"},"neural":{"title":"Mismemories — LifeAfterLogic","description":"An experiment in neural video synthesis, exploring the relationship between temporal coherence and generative motion. Using latent diffusion and temporal conditioning, familiar environments are reconstructed into continuously transforming sequences. The work explores what remains of a place when motion persists but its physical logic begins to dissolve.","path":"/experiments/mismemories","robots":"noindex, nofollow"},"reset":{"title":"Reset — LifeAfterLogic","description":"Reset is a generative image system built around the idea of a composition that is never finished. A set of local rules governs the movement of structure, colour and pattern, allowing the image to reorganise itself over time. Each new seed establishes a different set of initial conditions, from which an independent visual system emerges.","path":"/experiments/reset","robots":"noindex, nofollow"}}[page];
     document.title=seo.title;
     document.querySelector('meta[name="description"]').content=seo.description;
     document.querySelector('meta[name="robots"]').content=seo.robots;
@@ -791,9 +855,10 @@ loadHomeViewer();
 </script>
 <script type="module">
 function loadExperimentMedia() {
-  if (document.getElementById('experiments').hidden && document.getElementById('gaussian').hidden && document.getElementById('neural').hidden) return;
+  if (document.getElementById('experiments').hidden && document.getElementById('gaussian').hidden && document.getElementById('neural').hidden && document.getElementById('reset').hidden) return;
   import('/test/experiment-media.js?v=004');
   if(!document.getElementById('neural').hidden)import('/test/neural-media.js?v=1');
+  if(!document.getElementById('reset').hidden)import('/test/reset-media.js?v=1');
 }
 window.addEventListener('lifeafterlogic:route-change', loadExperimentMedia);
 loadExperimentMedia();
