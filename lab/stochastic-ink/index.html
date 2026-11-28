@@ -291,6 +291,11 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
     let satelliteDir = normalize(satellite + vec3<f32>(0.00001, 0.00002, 0.00003));
     let satelliteTangent = normalize(vec3<f32>(-satelliteDir.y, satelliteDir.x, 0.0));
     acceleration += satelliteTangent * (0.022 + p.meta.z * 0.03) * exp(-length(satellite) * 2.0);
+    let ageRatio = clamp(p.position.w / max(p.velocity.w, 0.001), 0.0, 1.0);
+    let branchGate = smoothstep(0.24, 0.78, ageRatio);
+    let branchPhase = p.meta.w * 6.283 + p.previous.w * 19.0 + params.time * 0.06;
+    let branchForce = vec3<f32>(cos(branchPhase), sin(branchPhase), 0.55 * sin(branchPhase * 1.7));
+    acceleration += branchForce * branchGate * (0.012 + params.turbulence * 0.018);
     p.velocity.xyz += acceleration * params.dt;
     p.velocity.xyz *= exp(-0.25 * params.dt);
     let speed = length(p.velocity.xyz);
