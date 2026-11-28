@@ -24,7 +24,7 @@
 <script>
 const initialPath = location.pathname.replace(/^\/+|\/+$/g, "").toLowerCase().replace(/^test(?:\/|$)/, "");
 const initialRoute = initialPath || location.hash.slice(1).toLowerCase();
-const initialHome = !["about","experiments","about.html","experiments.html","experiments/matter-of-perspective","experiments/matter-of-perspective.html","experiments/unstable-continuity","experiments/unstable-continuity.html"].includes(initialRoute);
+const initialHome = !["about","experiments","about.html","experiments.html","experiments/matter-of-perspective","experiments/matter-of-perspective.html","experiments/mismemories","experiments/mismemories.html","experiments/unstable-continuity","experiments/unstable-continuity.html"].includes(initialRoute);
 document.documentElement.classList.toggle("home-route", initialHome);
 let initialTheme = null;
 try { initialTheme = localStorage.getItem("lifeafterlogic-theme"); } catch (_) {}
@@ -34,7 +34,7 @@ document.documentElement.classList.add("site-loading");
 // Fail open even if a script or remote asset never resolves.
 window.__siteLoaderFailSafe = window.setTimeout(() => document.documentElement.classList.remove("site-loading"), 32000);
 </script>
-<title>Unstable Continuity — LifeAfterLogic</title>
+<title>Mismemories — LifeAfterLogic</title>
 <script type="importmap">
 {
   "imports": {
@@ -274,6 +274,28 @@ main { padding-bottom: max(var(--gutter), 78px); }
 .neural-study .study-heading h1{font-size:clamp(48px,7.6vw,132px)}
 @media(max-width:960px){.neural-loops{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.neural-loops{grid-template-columns:repeat(2,minmax(0,1fr))}.neural-stills{grid-template-columns:repeat(2,minmax(0,1fr))}.neural-study .study-heading h1{font-size:clamp(45px,11vw,76px)}.neural-study .study-media-caption{font-size:10px}}
+
+/* Editorial collage: varied spans, aligned row edges, no layout reordering. */
+.experiment-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:clamp(205px,29vw,460px);grid-auto-flow:row;align-items:stretch}
+.experiment-grid>.experiment-tile{grid-column:span 4;aspect-ratio:auto;min-width:0;min-height:0}
+.experiment-grid>.experiment-tile:nth-child(7n+1){grid-column:span 7}
+.experiment-grid>.experiment-tile:nth-child(7n+2){grid-column:span 5}
+.experiment-grid>.experiment-tile:nth-child(7n+6){grid-column:span 5}
+.experiment-grid>.experiment-tile:nth-child(7n+7){grid-column:span 7}
+@media(min-width:601px) and (max-width:960px){
+  .experiment-grid{grid-auto-rows:clamp(175px,32vw,310px)}
+  .experiment-grid>.experiment-tile:nth-child(n){grid-column:span 6}
+  .experiment-grid>.experiment-tile:nth-child(4n+1){grid-column:span 7}
+  .experiment-grid>.experiment-tile:nth-child(4n+2){grid-column:span 5}
+}
+@media(max-width:600px){
+  .experiment-grid{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto}
+  .experiment-grid>.experiment-tile:nth-child(n){grid-column:1;aspect-ratio:16/10}
+  .experiment-grid>.experiment-tile:nth-child(3n+1){aspect-ratio:16/9}
+  .experiment-grid>.experiment-tile:nth-child(3n+2){aspect-ratio:4/3}
+}
+.neural-study .study-heading h1{font-size:clamp(34px,5.7vw,104px)}
+@media(max-width:600px){.neural-study .study-heading h1{font-size:clamp(34px,9.5vw,60px)}}
 </style>
 </head>
 <body>
@@ -334,9 +356,9 @@ syncLoaderLogo();
         </div>
         <div class="experiment-tile-label"><span>Matter of Perspective</span><span>2026</span></div>
       </a>
-      <a class="project-tile experiment-tile" href="/test/experiments/unstable-continuity" aria-label="Unstable Continuity, experiment 002">
+      <a class="project-tile experiment-tile" href="/test/experiments/mismemories" aria-label="Mismemories, experiment 002">
         <div class="experiment-thumb"><img class="loaded" src="/test/media/unstable-continuity/upresunderground.webp" alt="A frame from the Underground neural motion study" width="1600" height="900" loading="lazy" decoding="async"></div>
-        <div class="experiment-tile-label"><span>Unstable Continuity</span><span>2026</span></div>
+        <div class="experiment-tile-label"><span>Mismemories</span><span>2026</span></div>
       </a>
     </div>
   </section>
@@ -367,7 +389,7 @@ syncLoaderLogo();
   <section id="neural" aria-labelledby="neural-heading">
     <article class="study neural-study">
       <div class="study-heading">
-        <div><a class="study-back" href="/test/experiments">Experiments <span aria-hidden="true">/</span> 002</a><h1 id="neural-heading">Unstable<br>Continuity</h1></div>
+        <div><a class="study-back" href="/test/experiments">Experiments <span aria-hidden="true">/</span> 002</a><h1 id="neural-heading">Mismemories</h1></div>
         <div class="study-summary"><div class="study-meta">2026</div><p>The city remains recognisable from one moment to the next, yet nothing within it is quite fixed. Faces, vehicles and architecture exchange their identities through a continuous process of reconstruction. The work explores what remains of a place when motion persists but its physical logic begins to dissolve.</p></div>
       </div>
       <div class="study-hero neural-hero"><video class="neural-video" id="neural-hero-film" data-source="https://media.tyronemoreno.com/motion/upresunderground-web.mp4" data-mobile="https://media.tyronemoreno.com/motion/phone/upresunderground-mobile.mp4" poster="/test/media/unstable-continuity/upresunderground.webp" muted loop playsinline controls preload="none" aria-label="Underground — widescreen study — neural motion study"></video></div>
@@ -663,7 +685,7 @@ syncLoaderLogo();
   function route() {
     const segment=location.pathname.replace(/^\/+|\/+$/g,'').toLowerCase().replace(/^test(?:\/|$)/,'');
     const hash=location.hash.slice(1).toLowerCase();
-    const requested=/^experiments\/unstable-continuity(?:\.html)?$/.test(segment)?'neural':/^experiments\/matter-of-perspective(?:\.html)?$/.test(segment)?'gaussian':pages.includes(segment.replace(/\.html$/,''))?segment.replace(/\.html$/,''):pages.includes(hash)?hash:'home';
+    const requested=/^experiments\/(?:mismemories|unstable-continuity)(?:\.html)?$/.test(segment)?'neural':/^experiments\/matter-of-perspective(?:\.html)?$/.test(segment)?'gaussian':pages.includes(segment.replace(/\.html$/,''))?segment.replace(/\.html$/,''):pages.includes(hash)?hash:'home';
     const page=publicPages.includes(requested)?requested:'home';
     root.classList.toggle('home-route',page==='home');
     if((requested==='work'&&!SHOW_WORK)||segment==='home') history.replaceState(null,'','/test/');
@@ -672,7 +694,7 @@ syncLoaderLogo();
       if(!a.hidden && a.getAttribute('href')===(page==='home'?'/test/':(page==='gaussian'||page==='neural')?'/test/experiments':'/test/'+page)) a.setAttribute('aria-current','page');
       else a.removeAttribute('aria-current');
     });
-    const seo = {"home":{"title":"LifeAfterLogic","description":"Independent creative studio exploring design, moving image, interactive experiences, emerging visual technologies and everything in between.","path":"/","robots":"noindex, nofollow"},"about":{"title":"About — LifeAfterLogic | Independent Creative Technology Studio","description":"LifeAfterLogic is an independent UK-based creative technology studio exploring design, moving image and interactive experiences. Available for projects worldwide.","path":"/about","robots":"noindex, nofollow"},"experiments":{"title":"Experiments — LifeAfterLogic","description":"Research and experiments in generative visuals, creative coding, AI-driven motion and interactive technology by LifeAfterLogic.","path":"/experiments","robots":"noindex, nofollow"},"work":{"title":"Work — LifeAfterLogic","description":"Selected work by LifeAfterLogic, an independent creative technology studio.","path":"/work","robots":"noindex, nofollow"},"gaussian":{"title":"Matter of Perspective — LifeAfterLogic","description":"A 60-second moving-image experiment built from footage, per-frame depth maps and a rotating ring of animated point clouds.","path":"/experiments/matter-of-perspective","robots":"noindex, nofollow"},"neural":{"title":"Unstable Continuity — LifeAfterLogic","description":"The city remains recognisable from one moment to the next, yet nothing within it is quite fixed. Faces, vehicles and architecture exchange their identities through a continuous process of reconstruction. The work explores what remains of a place when motion persists but its physical logic begins to dissolve.","path":"/experiments/unstable-continuity","robots":"noindex, nofollow"}}[page];
+    const seo = {"home":{"title":"LifeAfterLogic","description":"Independent creative studio exploring design, moving image, interactive experiences, emerging visual technologies and everything in between.","path":"/","robots":"noindex, nofollow"},"about":{"title":"About — LifeAfterLogic | Independent Creative Technology Studio","description":"LifeAfterLogic is an independent UK-based creative technology studio exploring design, moving image and interactive experiences. Available for projects worldwide.","path":"/about","robots":"noindex, nofollow"},"experiments":{"title":"Experiments — LifeAfterLogic","description":"Research and experiments in generative visuals, creative coding, AI-driven motion and interactive technology by LifeAfterLogic.","path":"/experiments","robots":"noindex, nofollow"},"work":{"title":"Work — LifeAfterLogic","description":"Selected work by LifeAfterLogic, an independent creative technology studio.","path":"/work","robots":"noindex, nofollow"},"gaussian":{"title":"Matter of Perspective — LifeAfterLogic","description":"A 60-second moving-image experiment built from footage, per-frame depth maps and a rotating ring of animated point clouds.","path":"/experiments/matter-of-perspective","robots":"noindex, nofollow"},"neural":{"title":"Mismemories — LifeAfterLogic","description":"The city remains recognisable from one moment to the next, yet nothing within it is quite fixed. Faces, vehicles and architecture exchange their identities through a continuous process of reconstruction. The work explores what remains of a place when motion persists but its physical logic begins to dissolve.","path":"/experiments/mismemories","robots":"noindex, nofollow"}}[page];
     document.title=seo.title;
     document.querySelector('meta[name="description"]').content=seo.description;
     document.querySelector('meta[name="robots"]').content=seo.robots;
@@ -770,7 +792,7 @@ loadHomeViewer();
 <script type="module">
 function loadExperimentMedia() {
   if (document.getElementById('experiments').hidden && document.getElementById('gaussian').hidden && document.getElementById('neural').hidden) return;
-  import('/test/experiment-media.js?v=002');
+  import('/test/experiment-media.js?v=004');
   if(!document.getElementById('neural').hidden)import('/test/neural-media.js?v=1');
 }
 window.addEventListener('lifeafterlogic:route-change', loadExperimentMedia);

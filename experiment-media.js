@@ -173,7 +173,7 @@
       const tail=heading.lastChild;
       if(tail?.nodeType!==Node.TEXT_NODE)continue;
       const correct=tail.textContent.match(/\S+$/)?.[0];
-      if(!correct || !["Perspective","Continuity"].includes(correct))continue;
+      if(!correct || !["Perspective","Mismemories"].includes(correct))continue;
       const variants=spellings(correct);
       heading.setAttribute("aria-label",Array.from(heading.childNodes,n=>n.nodeName==="BR"?" ":n.textContent).join("").trim());
       const word=document.createElement("span");word.className="typing-word";word.setAttribute("aria-hidden","true");
