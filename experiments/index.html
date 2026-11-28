@@ -380,6 +380,15 @@ main { padding-bottom: max(var(--gutter), 78px); }
 .neural-stills-collage .still-stack:nth-child(2){padding-top:clamp(20px,4vw,60px)}
 .neural-stills-collage .still-stack:nth-child(3){padding-top:clamp(8px,1.5vw,24px)}
 @media(max-width:600px){.neural-stills.neural-stills-collage{grid-template-columns:repeat(2,minmax(0,1fr))}.neural-stills-collage .still-stack:nth-child(n){padding:0}}
+
+.neural-stills.neural-stills-collage{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr) minmax(0,1fr)}
+.neural-stills-collage figure{position:relative}
+.neural-stills-collage .film-frame-fallback{position:absolute;top:0;left:0;width:100%;aspect-ratio:9/16;object-fit:contain;background:#080808;cursor:zoom-in}
+.film-frame-dialog{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;background:var(--page-bg);color:var(--page-fg)}
+.film-frame-dialog[open]{display:grid;place-items:center}
+.film-frame-dialog video{max-width:100%;max-height:100dvh;object-fit:contain;cursor:zoom-out}
+.film-frame-dialog button{position:absolute;right:15px;top:15px;background:var(--page-bg);color:var(--page-fg);border:0;font-size:24px;cursor:pointer}
+@media(max-width:600px){.neural-stills.neural-stills-collage{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -492,7 +501,7 @@ syncLoaderLogo();
       </div>
       <div class="study-gallery-heading"><h2>Film stills</h2><span>Selected frames</span></div>
       <div class="neural-stills neural-stills-collage" aria-label="Selected frames from the AnimateDiff motion studies">
-        <div class="still-stack"><figure><img src="/test/media/unstable-continuity/upresunderground.webp" data-film-still="upresunderground" alt="Selected frame from Underground / Widescreen" width="1600" height="900" loading="lazy" decoding="async"><figcaption>Underground / Widescreen</figcaption></figure><figure><img src="/test/media/unstable-continuity/highercar.webp" data-film-still="highercar" alt="Selected frame from Highercar" width="900" height="1600" loading="lazy" decoding="async"><figcaption>Highercar</figcaption></figure></div>
+        <div class="still-stack"><figure><img src="/test/media/unstable-continuity/highercar.webp" data-film-still="highercar" alt="Selected frame from Highercar" width="900" height="1600" loading="lazy" decoding="async"><figcaption>Highercar</figcaption></figure></div>
         <div class="still-stack"><figure><img src="/test/media/unstable-continuity/underground.webp" data-film-still="underground" alt="Selected frame from Underground" width="900" height="1600" loading="lazy" decoding="async"><figcaption>Underground</figcaption></figure><figure><img src="/test/media/unstable-continuity/citydreamer.webp" data-film-still="citydreamer" alt="Selected frame from City Dreamer" width="900" height="1600" loading="lazy" decoding="async"><figcaption>City Dreamer</figcaption></figure></div>
         <div class="still-stack"><figure><img src="/test/media/unstable-continuity/highstreet.webp" data-film-still="highstreet" alt="Selected frame from High Street" width="900" height="1600" loading="lazy" decoding="async"><figcaption>High Street</figcaption></figure><figure><img src="/test/media/unstable-continuity/sidetrack.webp" data-film-still="sidetrack" alt="Selected frame from Sidetrack" width="900" height="1600" loading="lazy" decoding="async"><figcaption>Sidetrack</figcaption></figure></div>
       </div>
@@ -895,7 +904,7 @@ loadHomeViewer();
 function loadExperimentMedia() {
   if (document.getElementById('experiments').hidden && document.getElementById('gaussian').hidden && document.getElementById('neural').hidden && document.getElementById('reset').hidden) return;
   import('/test/experiment-media.js?v=005');
-  if(!document.getElementById('neural').hidden)import('/test/neural-media.js?v=1');
+  if(!document.getElementById('neural').hidden){import('/test/neural-media.js?v=1');import('/test/neural-stills.js?v=1');}
   if(!document.getElementById('reset').hidden)import('/test/reset-media.js?v=2');
 }
 window.addEventListener('lifeafterlogic:route-change', loadExperimentMedia);
