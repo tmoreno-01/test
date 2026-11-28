@@ -364,6 +364,17 @@ main { padding-bottom: max(var(--gutter), 78px); }
  .neural-stills-collage figure:first-child{grid-column:auto}
  .neural-stills-collage .still-stack:first-child figure:first-child{grid-column:1/-1}
 }
+
+/* Reset: a curated live artwork presentation, not a version catalogue. */
+.reset-previews{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1.8vw,28px);align-items:start}
+.reset-previews figure:first-child{grid-column:1/-1}
+.reset-previews figure:first-child .reset-preview{aspect-ratio:2.1/1}
+.reset-previews .reset-preview{aspect-ratio:16/10;cursor:pointer}
+.reset-previews .reset-preview>span{background:#111;color:#aaa}
+.reset-previews figcaption{padding:9px 0 0;display:flex;flex-direction:row;align-items:center;justify-content:space-between}
+.reset-previews figcaption button{font-size:13px}
+.reset-previews figcaption>span{font-size:11px}
+@media(max-width:600px){.reset-previews{grid-template-columns:1fr}.reset-previews figure:first-child{grid-column:auto}.reset-previews figure:first-child .reset-preview{aspect-ratio:16/10}}
 </style>
 </head>
 <body>
@@ -489,23 +500,17 @@ syncLoaderLogo();
   </section>
   <section id="reset" aria-labelledby="reset-heading">
     <article class="study reset-study">
-      <div class="study-heading"><div><a class="study-back" href="/test/experiments">Experiments <span aria-hidden="true">/</span> 003</a><h1 id="reset-heading">Reset</h1></div><div class="study-summary"><div class="study-meta">2026 / Ongoing</div><p>Reset is a generative image system built around the idea of a composition that is never finished. A set of local rules governs the movement of structure, colour and pattern, allowing the image to reorganise itself over time. Each new seed establishes a different set of initial conditions, from which an independent visual system emerges.</p></div></div>
-      <div class="study-hero reset-stage" id="reset-stage"><div class="reset-stage-placeholder"><button type="button" id="reset-play">Run live study</button></div></div>
-      <div class="study-media-caption reset-controls"><span id="reset-current">025 — Continuum</span><div><span id="reset-seed"></span><button type="button" id="reset-reseed">New seed ↻</button><a id="reset-full" href="https://tmoreno-01.github.io/thelab/reset/versions/v.02/continuum.html#study=25" target="_blank" rel="noopener">Fullscreen ↗</a></div></div>
-      <div class="study-gallery-heading"><h2>Selected studies</h2><span>Live generative systems</span></div>
-      <div class="reset-previews"><figure><div class="reset-preview" data-study="19"><span>Live preview / 19</span></div><figcaption><button type="button">019 — Autogenesis ↗</button><span>Independent patterns and local feedback</span></figcaption></figure><figure><div class="reset-preview" data-study="21"><span>Live preview / 21</span></div><figcaption><button type="button">021 — Excitable Matter ↗</button><span>Cellular propagation and independent motion</span></figcaption></figure><figure><div class="reset-preview" data-study="24"><span>Live preview / 24</span></div><figcaption><button type="button">024 — Counterpoint ↗</button><span>Multiple motion families within one composition</span></figcaption></figure></div>
-      <div class="study-gallery-heading"><h2>Engine development</h2><span>v.02 / 001—025</span></div>
-      <p class="reset-note">Select any preserved study to run it above. Each selection generates a fresh seed; the latest studies also vary their compositional grammar.</p>
-      <div id="reset-study-buttons" class="reset-study-buttons" aria-label="All second-generation studies"></div>
+      <div class="study-heading"><div><a class="study-back" href="/test/experiments">Experiments <span aria-hidden="true">/</span> 003</a><h1 id="reset-heading">Reset</h1></div><div class="study-summary"><div class="study-meta">2026</div><p>Reset is a generative image system built around the idea of a composition that is never finished. A set of local rules governs the movement of structure, colour and pattern, allowing the image to reorganise itself over time. Each new seed establishes a different set of initial conditions, from which an independent visual system emerges.</p></div></div>
+      <div class="study-hero reset-stage" id="reset-stage"><div class="reset-stage-placeholder"><button type="button" id="reset-play">View artwork</button></div></div>
+      <div class="study-media-caption reset-controls"><span id="reset-current">Continuum</span><div><button type="button" id="reset-reseed">New composition ↻</button><a id="reset-full" href="https://tmoreno-01.github.io/thelab/reset/versions/v.02/continuum.html#study=25" target="_blank" rel="noopener">Fullscreen ↗</a></div></div>
+      <div class="study-gallery-heading"><h2>Variations</h2><span>Live generative compositions</span></div>
+      <div class="reset-previews"><figure><div class="reset-preview" data-study="19"><span>View composition</span></div><figcaption><button type="button">Autogenesis ↗</button><span>Independent patterns and local feedback</span></figcaption></figure><figure><div class="reset-preview" data-study="21"><span>View composition</span></div><figcaption><button type="button">Excitable Matter ↗</button><span>Cellular propagation and independent motion</span></figcaption></figure><figure><div class="reset-preview" data-study="24"><span>View composition</span></div><figcaption><button type="button">Counterpoint ↗</button><span>Multiple motion families within one composition</span></figcaption></figure></div>
       <div class="study-process"><h2>Process</h2><div>
       <p>Reset is implemented as a browser-native procedural engine, with JavaScript managing simulation state and WebGL2 fragment shaders rendering the evolving composition. Seeded randomisation determines the initial spatial arrangement, regional pattern grammars, scale, polarity and local motion parameters.</p>
-      <p>Early iterations investigated agent-based movement, persistent trails, regional memory and selective feedback. The second engine introduces a modular spatial architecture in which regions carry separate motion signatures, timing and state. Neighbouring regions exchange signals and pigment, while local cellular updates and previous-frame textures enable structures to propagate, fragment and reform.</p>
-      <p>Later studies develop independent motion families, multi-scale feedback, chromatic inheritance and contact-based particle dynamics. In the Continuum branch, a discrete occupancy grid constrains movement: particles can advance into vacancies or displace a connected chain, creating local interactions without applying the same motion to the entire composition.</p>
-      <p>The system is generated and rendered on the visitor's device rather than assembled from pre-rendered footage. The development archive preserves earlier approaches alongside the current engine, making the evolution of the rules as much a part of the work as the images themselves.</p>
+      <p>A modular spatial architecture combines agent-based movement, persistent trails, regional memory and selective feedback. Individual regions carry separate motion signatures, timing and state. Neighbouring regions exchange signals and pigment, while local cellular updates and previous-frame textures enable structures to propagate, fragment and reform.</p>
+      <p>Independent motion families operate alongside multi-scale feedback, chromatic inheritance and contact-based particle dynamics. In Continuum, a discrete occupancy grid constrains movement: particles can advance into vacancies or displace a connected chain, creating local interactions without applying the same motion to the entire composition.</p>
+      <p>The compositions are generated and rendered in real time on the visitor's device. New initial conditions produce distinct spatial arrangements, rhythms and interactions within the same underlying visual grammar.</p>
       </div></div>
-      <div class="study-gallery-heading"><h2>Development archive</h2><span>v.01 / 59 rounds / 196 entries</span></div>
-      <details id="reset-archive" class="reset-archive"><summary>Explore the original engine and its predecessors <span>196 entries</span></summary><div class="reset-search-row"><input id="reset-search" type="search" placeholder="Search study or round" aria-label="Search original studies"><span id="reset-archive-count" aria-live="polite"></span></div><div id="reset-archive-rows" class="reset-archive-rows"></div><button type="button" id="reset-more" hidden>Show more studies</button></details>
-      <div class="reset-archive-links"><a href="https://tmoreno-01.github.io/thelab/reset/versions/v.01/index.html" target="_blank" rel="noopener">Original interactive archive ↗</a><a href="https://tmoreno-01.github.io/thelab/reset/versions/v.02/index.html" target="_blank" rel="noopener">Second engine / lab ↗</a></div>
       <a class="contact-link study-return" href="/test/experiments"><span class="contact-label">All experiments</span><svg class="contact-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
     </article>
   </section>
@@ -886,7 +891,7 @@ function loadExperimentMedia() {
   if (document.getElementById('experiments').hidden && document.getElementById('gaussian').hidden && document.getElementById('neural').hidden && document.getElementById('reset').hidden) return;
   import('/test/experiment-media.js?v=004');
   if(!document.getElementById('neural').hidden)import('/test/neural-media.js?v=1');
-  if(!document.getElementById('reset').hidden)import('/test/reset-media.js?v=1');
+  if(!document.getElementById('reset').hidden)import('/test/reset-media.js?v=2');
 }
 window.addEventListener('lifeafterlogic:route-change', loadExperimentMedia);
 loadExperimentMedia();
