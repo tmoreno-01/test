@@ -350,6 +350,20 @@ main { padding-bottom: max(var(--gutter), 78px); }
  .neural-still-secondary{grid-template-columns:repeat(2,minmax(0,1fr))}
  .neural-stills figcaption{font-size:10px}
 }
+
+/* A staggered editorial collage, with three independent image stacks. */
+.neural-stills.neural-stills-collage{display:grid;grid-template-columns:minmax(0,4.5fr) minmax(0,4fr) minmax(0,3fr);gap:var(--tile-gap);align-items:start}
+.neural-stills-collage .still-stack{display:flex;flex-direction:column;gap:clamp(12px,1.6vw,24px);min-width:0}
+.neural-stills-collage .still-stack:nth-child(2){padding-top:clamp(20px,4vw,60px)}
+.neural-stills-collage .still-stack:nth-child(3){padding-top:clamp(8px,1.5vw,24px)}
+.neural-stills-collage figure{margin:0;min-width:0}
+.neural-stills-collage img{display:block;width:100%;height:auto;aspect-ratio:auto;object-fit:contain}
+@media(max-width:600px){
+ .neural-stills.neural-stills-collage{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .neural-stills-collage .still-stack:nth-child(n){display:contents;padding:0}
+ .neural-stills-collage figure:first-child{grid-column:auto}
+ .neural-stills-collage .still-stack:first-child figure:first-child{grid-column:1/-1}
+}
 </style>
 </head>
 <body>
@@ -461,15 +475,14 @@ syncLoaderLogo();
         <figure><div class="neural-portrait"><video class="neural-video" data-source="https://media.tyronemoreno.com/motion/sidetrack-web.mp4" data-mobile="https://media.tyronemoreno.com/motion/phone/sidetrack-mobile.mp4" poster="/test/media/unstable-continuity/sidetrack.webp" muted loop playsinline controls preload="none" aria-label="Sidetrack — neural motion study"></video></div><figcaption><span>05</span> Sidetrack</figcaption></figure>
       </div>
       <div class="study-gallery-heading"><h2>Selected imagery</h2><span>Film stills / Image studies</span></div>
-      <div class="neural-stills" aria-label="Selected film frames and related New York image studies">
-        <div class="neural-still-row neural-still-feature"><figure><img src="/test/media/unstable-continuity/highercar.webp" alt="Selected frame from Highercar" width="900" height="1600" loading="lazy" decoding="async"><figcaption>Highercar</figcaption></figure><figure><img src="/test/media/unstable-continuity/underground.webp" alt="Selected frame from Underground" width="900" height="1600" loading="lazy" decoding="async"><figcaption>Underground</figcaption></figure><figure><img src="/test/media/unstable-continuity/highstreet.webp" alt="Selected frame from High Street" width="900" height="1600" loading="lazy" decoding="async"><figcaption>High Street</figcaption></figure></div>
-        <div class="neural-still-row neural-still-secondary"><figure><img src="/test/media/unstable-continuity/citydreamer.webp" alt="Selected frame from City Dreamer" width="900" height="1600" loading="lazy" decoding="async"><figcaption>City Dreamer</figcaption></figure><figure><img src="/test/media/unstable-continuity/sidetrack.webp" alt="Selected frame from Sidetrack" width="900" height="1600" loading="lazy" decoding="async"><figcaption>Sidetrack</figcaption></figure><figure><img src="/test/media/unstable-continuity/motionnewyork_01.webp" alt="Pedestrians on Wall Street against a fragmented geometric cityscape" width="1024" height="1536" loading="lazy" decoding="async"><figcaption>New York / Image study 01</figcaption></figure><figure><img src="/test/media/unstable-continuity/motionnewyork_02.webp" alt="An overhead view of a city intersection distorted into horizontal bands" width="1024" height="1536" loading="lazy" decoding="async"><figcaption>New York / Image study 02</figcaption></figure></div>
+      <div class="neural-stills neural-stills-collage" aria-label="Selected film frames and related New York image studies">
+        <div class="still-stack"><figure><img src="/test/media/unstable-continuity/motionnewyork_01.webp" alt="Pedestrians on Wall Street against a fragmented geometric cityscape" width="1024" height="1536" loading="lazy" decoding="async"><figcaption>New York / Image study 01</figcaption></figure><figure><img src="/test/media/unstable-continuity/motionnewyork_02.webp" alt="An overhead view of a city intersection distorted into horizontal bands" width="1024" height="1536" loading="lazy" decoding="async"><figcaption>New York / Image study 02</figcaption></figure></div>
+        <div class="still-stack"><figure><img src="/test/media/unstable-continuity/underground.webp" alt="Selected frame from Underground" width="900" height="1600" loading="lazy" decoding="async"><figcaption>Underground</figcaption></figure><figure><img src="/test/media/unstable-continuity/highercar.webp" alt="Selected frame from Highercar" width="900" height="1600" loading="lazy" decoding="async"><figcaption>Highercar</figcaption></figure></div>
+        <div class="still-stack"><figure><img src="/test/media/unstable-continuity/highstreet.webp" alt="Selected frame from High Street" width="900" height="1600" loading="lazy" decoding="async"><figcaption>High Street</figcaption></figure><figure><img src="/test/media/unstable-continuity/citydreamer.webp" alt="Selected frame from City Dreamer" width="900" height="1600" loading="lazy" decoding="async"><figcaption>City Dreamer</figcaption></figure><figure><img src="/test/media/unstable-continuity/sidetrack.webp" alt="Selected frame from Sidetrack" width="900" height="1600" loading="lazy" decoding="async"><figcaption>Sidetrack</figcaption></figure></div>
       </div>
       <div class="study-process"><h2>Process</h2><div>
-        <p>Initially developed as part of RTNVE (Real-Time Neural Video Engine), the research investigates temporal coherence and continuous transformation within latent diffusion systems.</p>
         <p>A custom Python pipeline built around Stable Diffusion 1.5 and AnimateDiff V3 operates on a shared spatiotemporal latent representation. Overlapping temporal context windows are processed throughout the iterative denoising cycle, with their predictions combined across the sequence before reconstruction into pixel space.</p>
         <p>Experiments with context length, temporal overlap, classifier-free guidance, noise initialisation and loop scheduling explore the relationship between structural persistence and visual mutation. Further tests introduce interpolated text embeddings during synthesis, allowing the semantic composition of a scene to evolve within a single generation process.</p>
-        <p>The resulting films are computed offline. The research prioritises temporal complexity and visual fidelity over inference speed; real-time synthesis remains an unresolved objective.</p>
       </div></div>
       <a class="contact-link study-return" href="/test/experiments"><span class="contact-label">All experiments</span><svg class="contact-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
     </article>
