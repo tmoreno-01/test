@@ -252,8 +252,9 @@ fn spawnParticle(index: u32, oldSeed: f32) -> Particle {
   let r3 = hash11(base + 15.9);
   let r4 = hash11(base + 22.4);
   let r5 = hash11(base + 39.1);
-  let r6 = hash11(base + 51.8);
-  let angle = r1 * 6.28318530718;
+  let family = floor(f32(index) / 48.0);
+  let familyAngle = hash11(family * 17.31 + params.seed * 0.73) * 6.28318530718;
+  let angle = familyAngle + (r1 - 0.5) * 0.34;
   let direction = vec2<f32>(cos(angle), sin(angle));
   let tangent = vec2<f32>(-direction.y, direction.x);
   let radius = 0.006 + pow(r2, 2.1) * 0.052;
@@ -265,7 +266,7 @@ fn spawnParticle(index: u32, oldSeed: f32) -> Particle {
         + tangent * (0.055 + r4 * 0.28);
   p.age = 0.0;
   p.life = 3.6 + r5 * 6.8;
-  p.seed = r6;
+  p.seed = hash11(family * 9.71 + params.seed * 3.1);
   p.width = 0.16 + pow(r2, 3.0) * 1.35;
   p.ink = 0.045 + r4 * 0.105;
   p.pad = 0.0;
