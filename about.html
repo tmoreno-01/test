@@ -337,6 +337,19 @@ main { padding-bottom: max(var(--gutter), 78px); }
 
 /* Crop the source-frame edge on the Mismemories thumbnail only. */
 .experiment-tile[href="/test/experiments/mismemories"] .experiment-thumb img{inset:-2%;width:104%;height:104%;object-fit:cover;display:block;border:0;outline:0}
+
+/* Mismemories: full-resolution editorial stills, preserving source proportions. */
+.neural-stills{display:flex;flex-direction:column;gap:clamp(14px,2.2vw,32px)}
+.neural-still-row{display:grid;gap:var(--tile-gap);align-items:start}
+.neural-still-feature{grid-template-columns:repeat(3,minmax(0,1fr))}
+.neural-still-secondary{grid-template-columns:minmax(0,9fr) minmax(0,9fr) minmax(0,10.6667fr) minmax(0,10.6667fr)}
+.neural-stills .neural-still-row img{width:100%;height:auto;aspect-ratio:auto;object-fit:contain}
+.neural-stills .neural-still-row figcaption{padding-top:8px}
+@media(max-width:600px){
+ .neural-still-feature{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .neural-still-secondary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .neural-stills figcaption{font-size:10px}
+}
 </style>
 </head>
 <body>
@@ -447,11 +460,10 @@ syncLoaderLogo();
         <figure><div class="neural-portrait"><video class="neural-video" data-source="https://media.tyronemoreno.com/motion/underground-web.mp4" data-mobile="https://media.tyronemoreno.com/motion/phone/underground-mobile.mp4" poster="/test/media/unstable-continuity/underground.webp" muted loop playsinline controls preload="none" aria-label="Underground — neural motion study"></video></div><figcaption><span>04</span> Underground</figcaption></figure>
         <figure><div class="neural-portrait"><video class="neural-video" data-source="https://media.tyronemoreno.com/motion/sidetrack-web.mp4" data-mobile="https://media.tyronemoreno.com/motion/phone/sidetrack-mobile.mp4" poster="/test/media/unstable-continuity/sidetrack.webp" muted loop playsinline controls preload="none" aria-label="Sidetrack — neural motion study"></video></div><figcaption><span>05</span> Sidetrack</figcaption></figure>
       </div>
-      <div class="study-gallery-heading"><h2>Film stills</h2><span>Selected frames</span></div>
-      <div class="neural-stills" aria-label="Selected still frames from the motion studies">
-        <figure><img src="/test/media/unstable-continuity/highercar.webp" alt="Selected frame from Highercar" width="900" height="1600" loading="lazy" decoding="async"><figcaption>Highercar</figcaption></figure>
-        <figure><img src="/test/media/unstable-continuity/citydreamer.webp" alt="Selected frame from City Dreamer" width="900" height="1600" loading="lazy" decoding="async"><figcaption>City Dreamer</figcaption></figure>
-        <figure><img src="/test/media/unstable-continuity/sidetrack.webp" alt="Selected frame from Sidetrack" width="900" height="1600" loading="lazy" decoding="async"><figcaption>Sidetrack</figcaption></figure>
+      <div class="study-gallery-heading"><h2>Selected imagery</h2><span>Film stills / Image studies</span></div>
+      <div class="neural-stills" aria-label="Selected film frames and related New York image studies">
+        <div class="neural-still-row neural-still-feature"><figure><img src="/test/media/unstable-continuity/highercar.webp" alt="Selected frame from Highercar" width="900" height="1600" loading="lazy" decoding="async"><figcaption>Highercar</figcaption></figure><figure><img src="/test/media/unstable-continuity/underground.webp" alt="Selected frame from Underground" width="900" height="1600" loading="lazy" decoding="async"><figcaption>Underground</figcaption></figure><figure><img src="/test/media/unstable-continuity/highstreet.webp" alt="Selected frame from High Street" width="900" height="1600" loading="lazy" decoding="async"><figcaption>High Street</figcaption></figure></div>
+        <div class="neural-still-row neural-still-secondary"><figure><img src="/test/media/unstable-continuity/citydreamer.webp" alt="Selected frame from City Dreamer" width="900" height="1600" loading="lazy" decoding="async"><figcaption>City Dreamer</figcaption></figure><figure><img src="/test/media/unstable-continuity/sidetrack.webp" alt="Selected frame from Sidetrack" width="900" height="1600" loading="lazy" decoding="async"><figcaption>Sidetrack</figcaption></figure><figure><img src="/test/media/unstable-continuity/motionnewyork_01.webp" alt="Pedestrians on Wall Street against a fragmented geometric cityscape" width="1024" height="1536" loading="lazy" decoding="async"><figcaption>New York / Image study 01</figcaption></figure><figure><img src="/test/media/unstable-continuity/motionnewyork_02.webp" alt="An overhead view of a city intersection distorted into horizontal bands" width="1024" height="1536" loading="lazy" decoding="async"><figcaption>New York / Image study 02</figcaption></figure></div>
       </div>
       <div class="study-process"><h2>Process</h2><div>
         <p>Initially developed as part of RTNVE (Real-Time Neural Video Engine), the research investigates temporal coherence and continuous transformation within latent diffusion systems.</p>
