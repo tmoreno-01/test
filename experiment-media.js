@@ -100,8 +100,9 @@
     }
     function drawVariant(t) {
       const whole=!t.lastWhole && Math.random()<0.22;
-      const pool=whole?otherWords:t.variants;
-      const value=pick(pool.filter(v=>!t.recent.includes(v)));
+      const pool=whole?(t.correct==="Reset"?["Repeat","Restart","Return","Restore","Rewind","Reform","Rewrite","Renew","Recall","Rebuild","Reboot","Reorder","Reframe","Rerun"]:otherWords):t.variants;
+      const candidates=pool.filter(v=>v!==t.correct&&!t.recent.includes(v));
+      const value=pick(candidates.length?candidates:pool.filter(v=>v!==t.correct));
       t.lastWhole=whole;
       t.recent.push(value);
       if(t.recent.length>24)t.recent.shift();
@@ -169,11 +170,11 @@
       }
       wait(()=>edit(drawVariant(t)),betweenMs(1800,3500));
     }
-    for(const heading of document.querySelectorAll("#gaussian-heading,#neural-heading")){
+    for(const heading of document.querySelectorAll(".study-heading h1")){
       const tail=heading.lastChild;
       if(tail?.nodeType!==Node.TEXT_NODE)continue;
       const correct=tail.textContent.match(/\S+$/)?.[0];
-      if(!correct || !["Perspective","Mismemories"].includes(correct))continue;
+      if(!correct || correct.length<2)continue;
       const variants=spellings(correct);
       heading.setAttribute("aria-label",Array.from(heading.childNodes,n=>n.nodeName==="BR"?" ":n.textContent).join("").trim());
       const word=document.createElement("span");word.className="typing-word";word.setAttribute("aria-hidden","true");
