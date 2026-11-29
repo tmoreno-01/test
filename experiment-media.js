@@ -52,7 +52,7 @@
       opener=null;
     });
     window.addEventListener("lifeafterlogic:route-change",()=>{if(viewer.open)viewer.close();});
-    for(const image of document.querySelectorAll("#gaussian .film-collage img,#gaussian .study-gallery img,#neural .neural-stills img")){
+    for(const image of document.querySelectorAll("#gaussian .film-collage img,#gaussian .study-gallery img,#neural .neural-stills img,#neural .regional-still img")){
       image.tabIndex=0;
       image.setAttribute("role","button");
       image.setAttribute("aria-label","Enlarge image: "+image.alt);
