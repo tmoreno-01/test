@@ -483,6 +483,38 @@ main { padding-bottom: max(var(--gutter), 78px); }
  .neural-regional .regional-still{aspect-ratio:16/9}
  .neural-stills.neural-stills-collage{aspect-ratio:2/5}
 }
+
+/* Full-width experiment layouts. Scale geometry with the available content
+   width, rather than fixed CSS-pixel limits that collapse at browser zoom-out. */
+html:not(.home-route){--gutter:max(18px,2.45vw);--tile-gap:max(5px,.65vw)}
+#experiments{width:100%;max-width:none;margin-inline:0;container-type:inline-size}
+#experiments .experiment-grid{grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:auto;align-items:stretch}
+#experiments .experiment-grid>.experiment-tile:nth-child(n){grid-column:span 6;aspect-ratio:auto;height:26vw;height:26cqw;min-height:0;max-height:none;min-width:0}
+#experiments .experiment-grid>.experiment-tile:nth-child(4n+1){grid-column:span 7}
+#experiments .experiment-grid>.experiment-tile:nth-child(4n+2){grid-column:span 5}
+#experiments .experiment-grid>.experiment-tile:nth-child(4n+3){grid-column:span 5}
+#experiments .experiment-grid>.experiment-tile:nth-child(4n+4){grid-column:span 7}
+#experiments .experiment-grid>.experiment-tile:nth-child(2n+1):last-child{grid-column:1/-1}
+#experiments .experiment-tile-label{font-size:max(14px,1.15vw);padding:max(13px,1.4vw)}
+#experiments .experiment-tile-label span:last-child{font-size:max(10px,.65vw)}
+.study{width:100%;max-width:none;margin-inline:0;container-type:inline-size}
+@media(min-width:961px){
+ .study{padding-block-start:3.2vw;padding-block-end:2vw}
+ .study .study-heading{gap:3cqw;padding-bottom:2.7cqw}
+ .study .study-heading h1{font-size:7.5cqw}
+ .neural-study .study-heading h1{font-size:5.7cqw}
+ .study .study-back{font-size:max(12px,.8cqw);margin-bottom:2cqw}
+ .study .study-summary .study-meta{font-size:max(12px,.85cqw);margin-bottom:.65cqw}
+ .study .study-summary p,.study .study-process p,.study .study-intro p{font-size:max(15px,1.15cqw);max-width:60ch}
+ .study h2{font-size:3cqw}
+ .study .study-gallery-heading{margin:5.2cqw 0 1.2cqw}
+ .study .study-process{margin-top:5.2cqw;padding:2.3cqw 0 3.5cqw}
+ .study .study-media-caption,.study .neural-loops figcaption{font-size:max(11px,.75cqw)}
+}
+@media(max-width:600px){
+ #experiments .experiment-grid{grid-template-columns:minmax(0,1fr)}
+ #experiments .experiment-grid>.experiment-tile:nth-child(n),#experiments .experiment-grid>.experiment-tile:nth-child(2n+1):last-child{grid-column:1;height:auto;aspect-ratio:16/9}
+}
 </style>
 </head>
 <body>
