@@ -515,6 +515,9 @@ html:not(.home-route){--gutter:max(18px,2.45vw);--tile-gap:max(5px,.65vw)}
  #experiments .experiment-grid{grid-template-columns:minmax(0,1fr)}
  #experiments .experiment-grid>.experiment-tile:nth-child(n),#experiments .experiment-grid>.experiment-tile:nth-child(2n+1):last-child{grid-column:1;height:auto;aspect-ratio:16/9}
 }
+
+.study .study-process:has(+ .study-gallery-heading){padding-bottom:clamp(12px,1.2vw,24px)}
+.study .study-process + .study-gallery-heading{margin-top:clamp(24px,3vw,54px)}
 </style>
 </head>
 <body>
@@ -596,6 +599,7 @@ syncLoaderLogo();
         <div id="gaussian-live" class="study-live"><div class="media-placeholder"><span>Loading spatial study</span></div></div>
       </div>
       <div class="study-media-caption"><span id="gaussian-media-label">Orbit film / 60 seconds / 30 fps</span></div>
+      <div class="study-process"><h2>Process</h2><div><p>Reconstruction begins with two textures for each frame of footage, one for colour and one for depth. A WebGL vertex shader takes each sampled pixel’s position, its depth and the camera intrinsics to calculate a point in 3D. The corresponding colour pixel supplies the colour of the point.</p><p>During rendering, the GPU draws each point as a soft-edged disc. Its diameter on screen depends on the spacing between samples, the scene scale and the distance to the render camera. Seen from the original viewpoint, neighbouring discs overlap to reconstruct the image. From an oblique angle, foreground paint and distant foliage separate in depth, exposing areas the footage never captured.</p><p>Each clip has its own position, rotation and scale within the ring. The clips play simultaneously, so a single virtual camera can frame movement from several recordings in the same shot.</p></div></div>
       <div class="study-gallery-heading"><h2>Film stills</h2></div>
       <div class="film-collage" aria-label="Selected frames from Matter of Perspective">
         <img src="/test/media/matter-of-perspective/still-yellow-1920.webp" alt="A yellow passage opens onto a narrow bridge of floating points" width="1920" height="1080" loading="lazy" decoding="async">
@@ -604,7 +608,7 @@ syncLoaderLogo();
       </div>
       <div class="study-gallery-heading"><h2>Inside the studio</h2><span>Development views / 01—02</span></div>
       <div class="study-gallery" id="gaussian-gallery" aria-label="Two views of the ring in the scene editor"><figure><img src="/test/media/matter-of-perspective/process-01.webp" width="1800" height="982" loading="lazy" alt="Side view of overlapping point clouds with individual scene controls open"><figcaption>From the side, painted walls overlap. Each clip has its own scale, dot size and rotation.</figcaption></figure><figure><img src="/test/media/matter-of-perspective/process-02.webp" width="1800" height="992" loading="lazy" alt="Oblique overhead view of the ring with the alignment panel open"><figcaption>Seen from above, the space between clips becomes visible.</figcaption></figure></div>
-      <div class="study-process"><h2>Process</h2><div><p>Reconstruction begins with two textures for each frame of footage, one for colour and one for depth. A WebGL vertex shader takes each sampled pixel’s position, its depth and the camera intrinsics to calculate a point in 3D. The corresponding colour pixel supplies the colour of the point.</p><p>During rendering, the GPU draws each point as a soft-edged disc. Its diameter on screen depends on the spacing between samples, the scene scale and the distance to the render camera. Seen from the original viewpoint, neighbouring discs overlap to reconstruct the image. From an oblique angle, foreground paint and distant foliage separate in depth, exposing areas the footage never captured.</p><p>Each clip has its own position, rotation and scale within the ring. The clips play simultaneously, so a single virtual camera can frame movement from several recordings in the same shot.</p></div></div>
+      
 
       <a class="contact-link study-return" href="/test/experiments"><span class="contact-label">All experiments</span><svg class="contact-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
     </article>
@@ -629,6 +633,10 @@ syncLoaderLogo();
         <figure class="regional-film"><video class="neural-video" data-source="https://lifeafterlogic.com/media/mismemories/regional.mp4" poster="/test/media/mismemories-studies/regional.webp" muted loop playsinline controls preload="none" aria-label="Regional — neural motion study"></video></figure>
         <figure class="regional-still"><img id="regional-still" src="/test/media/mismemories-studies/regional.webp" alt="Selected frame from Regional" width="1280" height="720" loading="lazy" decoding="async"></figure>
       </div>
+      <div class="study-process"><h2>Process</h2><div>
+        <p>A custom Python pipeline built around Stable Diffusion operates on a shared spatiotemporal latent representation. Overlapping temporal context windows are processed throughout the iterative denoising cycle, with their predictions combined across the sequence before reconstruction into pixel space.</p>
+        <p>Experiments with context length, temporal overlap, classifier-free guidance, noise initialisation and loop scheduling explore the relationship between structural persistence and visual mutation. Further tests introduce interpolated text embeddings during synthesis, allowing the semantic composition of a scene to evolve within a single generation process.</p>
+      </div></div>
       <div class="study-gallery-heading"><h2>Film stills</h2></div>
       <div class="neural-stills neural-stills-collage" aria-label="Selected frames from the neural motion studies">
         <figure><img src="/test/media/unstable-continuity/highercar.webp" data-film-still="highercar" alt="Selected frame from Highercar" width="900" height="1600" loading="lazy" decoding="async"></figure>
@@ -637,10 +645,7 @@ syncLoaderLogo();
         <figure><img src="/test/media/unstable-continuity/citydreamer.webp" data-film-still="citydreamer" alt="Selected frame from City Dreamer" width="900" height="1600" loading="lazy" decoding="async"></figure>
         <figure><img src="/test/media/unstable-continuity/sidetrack.webp" data-film-still="sidetrack" alt="Selected frame from Sidetrack" width="900" height="1600" loading="lazy" decoding="async"></figure>
       </div>
-      <div class="study-process"><h2>Process</h2><div>
-        <p>A custom Python pipeline built around Stable Diffusion operates on a shared spatiotemporal latent representation. Overlapping temporal context windows are processed throughout the iterative denoising cycle, with their predictions combined across the sequence before reconstruction into pixel space.</p>
-        <p>Experiments with context length, temporal overlap, classifier-free guidance, noise initialisation and loop scheduling explore the relationship between structural persistence and visual mutation. Further tests introduce interpolated text embeddings during synthesis, allowing the semantic composition of a scene to evolve within a single generation process.</p>
-      </div></div>
+      
       <a class="contact-link study-return" href="/test/experiments"><span class="contact-label">All experiments</span><svg class="contact-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
     </article>
   </section>
@@ -650,18 +655,19 @@ syncLoaderLogo();
       <div class="study-hero reset-stage" id="reset-stage"><div class="reset-stage-placeholder"><button type="button" id="reset-play">View artwork</button></div></div>
       <div class="study-media-caption reset-controls"><span id="reset-current">Live system</span><div><button type="button" id="reset-pause" aria-pressed="false">Pause</button><button type="button" id="reset-reseed">New composition ↻</button><a id="reset-full" href="/test/media/reset/versions/v.03/final.html#study=10" target="_blank" rel="noopener">Fullscreen ↗</a></div></div>
       <div class="reset-editorial"><h2>An image with a history.</h2><p>Rigid graphic structures coexist with organic processes of growth, decay and renewal. The artwork has no fixed sequence or predetermined final composition. Its present state is shaped by what has happened before.</p></div>
-      <div class="study-gallery-heading"><h2>Variations</h2></div>
-      <div class="reset-previews">
-        <figure><div class="reset-preview" data-study="10" data-seed="19373" data-layout="offset-atria"><span>View composition</span></div><figcaption><button type="button" aria-label="View variation 01">01 ↗</button></figcaption></figure>
-        <figure><div class="reset-preview" data-study="10" data-seed="4291" data-layout="faulted-spines"><span>View composition</span></div><figcaption><button type="button" aria-label="View variation 02">02 ↗</button></figcaption></figure>
-        <figure><div class="reset-preview" data-study="10" data-seed="73882" data-layout="unequal-register"><span>View composition</span></div><figcaption><button type="button" aria-label="View variation 03">03 ↗</button></figcaption></figure>
-      </div>
       <div class="study-process"><h2>Process</h2><div>
         <p>A custom JavaScript simulation and WebGL2 rendering engine combine a spatial ecology with a modular graphic language. Each digital agent carries a mutable genome with inheritable behavioural capabilities. Agents acquire resources, expend energy, learn from local conditions and reproduce when resources and space permit. Mutation, selection and occasional genetic recombination alter the population across generations.</p>
         <p>The genetic composition of local populations influences pattern, density, scale, colour, movement, rhythm and feedback. Neighbouring regions exchange material and signals; temporary alliances can coordinate their rhythms before separating again. Previous-frame sampling allows selected structures to propagate and reconstruct without sacrificing the precision of the underlying pixel geometry.</p>
         <p>Environmental conditions shift over time. Populations can lose capabilities, become extinct within a region or recolonise it from adjacent territory. Residual traces influence later inhabitants, while bounded immigration helps maintain diversity. Complexity can increase or decrease as conditions change rather than following a predetermined progression.</p>
         <p>From the initial procedural studies to the final evolutionary engine, the research explores how much control can be relinquished without losing formal coherence. The work runs locally in the browser, with no prerecorded sequence or remote simulation. It evolves while active; pausing or scrolling away retains the current session, and refreshing begins a new world.</p>
       </div></div>
+      <div class="study-gallery-heading"><h2>Variations</h2></div>
+      <div class="reset-previews">
+        <figure><div class="reset-preview" data-study="10" data-seed="19373" data-layout="offset-atria"><span>View composition</span></div><figcaption><button type="button" aria-label="View variation 01">01 ↗</button></figcaption></figure>
+        <figure><div class="reset-preview" data-study="10" data-seed="4291" data-layout="faulted-spines"><span>View composition</span></div><figcaption><button type="button" aria-label="View variation 02">02 ↗</button></figcaption></figure>
+        <figure><div class="reset-preview" data-study="10" data-seed="73882" data-layout="unequal-register"><span>View composition</span></div><figcaption><button type="button" aria-label="View variation 03">03 ↗</button></figcaption></figure>
+      </div>
+      
 
       <a class="contact-link study-return" href="/test/experiments"><span class="contact-label">All experiments</span><svg class="contact-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
     </article>
