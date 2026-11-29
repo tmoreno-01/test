@@ -525,7 +525,7 @@ syncLoaderLogo();
         <figure><div class="neural-portrait"><video class="neural-video" data-source="https://media.tyronemoreno.com/motion/sidetrack-web.mp4" data-mobile="https://media.tyronemoreno.com/motion/phone/sidetrack-mobile.mp4" poster="/test/media/unstable-continuity/sidetrack.webp" muted loop playsinline controls preload="none" aria-label="Sidetrack — neural motion study"></video></div><figcaption><span>05</span> Sidetrack</figcaption></figure>
       </div>
       <div class="study-gallery-heading"><h2>Film stills</h2><span>Selected frames</span></div>
-      <div class="neural-stills neural-stills-collage" aria-label="Selected frames from the AnimateDiff motion studies">
+      <div class="neural-stills neural-stills-collage" aria-label="Selected frames from the neural motion studies">
         <figure><img src="/test/media/unstable-continuity/highercar.webp" data-film-still="highercar" alt="Selected frame from Highercar" width="900" height="1600" loading="lazy" decoding="async"></figure>
         <figure><img src="/test/media/unstable-continuity/underground.webp" data-film-still="underground" alt="Selected frame from Underground" width="900" height="1600" loading="lazy" decoding="async"></figure>
         <figure><img src="/test/media/unstable-continuity/highstreet.webp" data-film-still="highstreet" alt="Selected frame from High Street" width="900" height="1600" loading="lazy" decoding="async"></figure>
@@ -533,7 +533,7 @@ syncLoaderLogo();
         <figure><img src="/test/media/unstable-continuity/sidetrack.webp" data-film-still="sidetrack" alt="Selected frame from Sidetrack" width="900" height="1600" loading="lazy" decoding="async"></figure>
       </div>
       <div class="study-process"><h2>Process</h2><div>
-        <p>A custom Python pipeline built around Stable Diffusion 1.5 and AnimateDiff V3 operates on a shared spatiotemporal latent representation. Overlapping temporal context windows are processed throughout the iterative denoising cycle, with their predictions combined across the sequence before reconstruction into pixel space.</p>
+        <p>A custom Python pipeline built around Stable Diffusion operates on a shared spatiotemporal latent representation. Overlapping temporal context windows are processed throughout the iterative denoising cycle, with their predictions combined across the sequence before reconstruction into pixel space.</p>
         <p>Experiments with context length, temporal overlap, classifier-free guidance, noise initialisation and loop scheduling explore the relationship between structural persistence and visual mutation. Further tests introduce interpolated text embeddings during synthesis, allowing the semantic composition of a scene to evolve within a single generation process.</p>
       </div></div>
       <a class="contact-link study-return" href="/test/experiments"><span class="contact-label">All experiments</span><svg class="contact-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
