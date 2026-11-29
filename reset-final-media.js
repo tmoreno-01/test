@@ -18,7 +18,7 @@
    // Retain the actual ecosystem when off-screen; only a deliberate reseed destroys it.
    message(frame,'study-visibility',{visible:playing});
    if(pause){pause.textContent=paused?'Resume':'Pause';pause.setAttribute('aria-pressed',String(paused));}
-   caption.textContent=paused?'Paused · current state retained':'Live system / 010';
+   caption.textContent=paused?'Paused · current state retained':'Live system';
    const candidate=on&&!playing&&!motion.matches&&!full?previews.filter(p=>(ratios.get(p)||0)>.18).sort((a,b)=>ratios.get(b)-ratios.get(a))[0]:null;
    if(activePreview!==candidate){if(activePreview){const old=activePreview.querySelector('iframe');message(old,'study-visibility',{visible:false});old?.remove();}activePreview=candidate||null;}
    if(activePreview&&!activePreview.querySelector('iframe')){const p=activePreview,f=makeFrame(Number(p.dataset.seed),p.dataset.layout);p.append(f);f.addEventListener('load',()=>message(f,'study-visibility',{visible:activePreview===p&&!document.hidden&&!page.hidden}));}
