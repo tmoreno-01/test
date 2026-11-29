@@ -366,15 +366,15 @@ main { padding-bottom: max(var(--gutter), 78px); }
 }
 
 /* Reset: a curated live artwork presentation, not a version catalogue. */
-.reset-previews{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1.8vw,28px);align-items:start}
-.reset-previews figure:first-child{grid-column:1/-1}
-.reset-previews figure:first-child .reset-preview{aspect-ratio:2.1/1}
+.reset-previews{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--tile-gap);align-items:start}
+
+
 .reset-previews .reset-preview{aspect-ratio:16/10;cursor:pointer}
 .reset-previews .reset-preview>span{background:#111;color:#aaa}
 .reset-previews figcaption{padding:9px 0 0;display:flex;flex-direction:row;align-items:center;justify-content:space-between}
 .reset-previews figcaption button{font-size:13px}
 .reset-previews figcaption>span{font-size:11px}
-@media(max-width:600px){.reset-previews{grid-template-columns:1fr}.reset-previews figure:first-child{grid-column:auto}.reset-previews figure:first-child .reset-preview{aspect-ratio:16/10}}
+@media(max-width:800px){.reset-previews{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:600px){.reset-previews{grid-template-columns:repeat(2,minmax(0,1fr))}.reset-previews .reset-preview{aspect-ratio:1/1}}
 
 .neural-stills.neural-stills-collage{grid-template-columns:minmax(0,1.18fr) minmax(0,1fr) minmax(0,1.08fr)}
 .neural-stills-collage .still-stack:nth-child(2){padding-top:clamp(20px,4vw,60px)}
