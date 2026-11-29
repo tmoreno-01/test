@@ -1,0 +1,84 @@
+name: Validate RESET test presentation
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/reset-presentation.yml'
+permissions:
+  contents: write
+jobs:
+  presentation:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          npm install --no-save playwright
+          npx playwright install chromium
+          mkdir -p /tmp/reset-site
+          ln -s "$GITHUB_WORKSPACE" /tmp/reset-site/test
+          python3 -m http.server 8765 --directory /tmp/reset-site &
+          node <<'NODE'
+          const {chromium}=require('playwright');
+          const assert=require('node:assert/strict');
+          (async()=>{
+            const b=await chromium.launch({args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+            const root='http://127.0.0.1:8765/test/';
+            try{
+              for(const [seed,layout] of [[19373,'offset-atria'],[4291,'faulted-spines'],[73882,'unequal-register']]){
+                const p=await b.newPage({viewport:{width:1200,height:760}});
+                await p.goto(root+'media/reset/versions/v.03/final.html#study=10&seed='+seed+'&layout='+layout+'&validate=1');
+                await p.waitForFunction(()=>window.__resetDiagnostics?.().gpu&&window.__resetDiagnostics().frames>2);
+                const d=await p.evaluate(()=>window.__resetAdvance(12));
+                assert.equal(d.study,10);assert.equal(d.seed,seed);assert.equal(d.layout,layout);
+                await p.locator('#art').screenshot({path:'/tmp/reset-'+seed+'.png'});await p.close();
+              }
+              const p=await b.newPage({viewport:{width:1440,height:1000}});const errors=[];
+              p.on('pageerror',e=>errors.push(e.message));
+              await p.goto(root+'experiments/reset/');
+              await p.locator('#reset-stage').scrollIntoViewIfNeeded();
+              await p.waitForFunction(()=>document.querySelector('#reset-stage iframe')?.contentWindow.__resetDiagnostics?.().gpu,null,{timeout:60000});
+              const before=await p.evaluate(()=>{const f=document.querySelector('#reset-stage iframe');window.__heroTest=f;return f.contentWindow.__resetDiagnostics().seed});
+              await p.locator('#reset-pause').click();
+              await p.waitForTimeout(250);
+              const paused=await p.evaluate(()=>document.querySelector('#reset-stage iframe').contentWindow.__resetDiagnostics().frames);
+              await p.waitForTimeout(500);
+              assert.equal(await p.evaluate(()=>document.querySelector('#reset-stage iframe').contentWindow.__resetDiagnostics().frames),paused);
+              await p.locator('#reset .study-process').scrollIntoViewIfNeeded();
+              assert.equal(await p.evaluate(()=>document.querySelector('#reset-stage iframe')===window.__heroTest),true);
+              await p.locator('#reset-stage').scrollIntoViewIfNeeded();
+              await p.locator('#reset-pause').click();
+              await p.locator('#reset-reseed').click();
+              await p.waitForFunction(s=>{let d=document.querySelector('#reset-stage iframe')?.contentWindow.__resetDiagnostics?.();return d&&d.seed!==s&&d.gpu},before);
+              assert.deepEqual(errors,[]);await p.screenshot({path:'/tmp/reset-test-page.png',fullPage:true});
+              const m=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});await m.goto(root+'experiments/reset/');
+              await m.locator('#reset-stage').scrollIntoViewIfNeeded();
+              await m.waitForFunction(()=>document.querySelector('#reset-stage iframe')?.contentWindow.__resetDiagnostics?.().gpu,null,{timeout:60000});
+              assert.ok(await m.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+              await m.screenshot({path:'/tmp/reset-test-mobile.png',fullPage:true});
+            }finally{await b.close()}
+          })().catch(e=>{console.error(e);process.exit(1)});
+          NODE
+      - name: Prepare selected rendered stills
+        run: |
+          python -m pip install pillow --quiet
+          python - <<'PY'
+          from PIL import Image
+          import os
+          for seed in (19373,4291,73882):
+              im=Image.open('/tmp/reset-%s.png'%seed).convert('RGB')
+              im.save('media/reset/seed-%s.webp'%seed,quality=91,method=6)
+          im=Image.open('/tmp/reset-19373.png').convert('RGB')
+          im.save('media/reset/cover-final.webp',quality=91,method=6)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add media/reset/seed-*.webp media/reset/cover-final.webp
+          git diff --cached --quiet || (git commit -m "Add actual RESET 010 rendered stills" && git push)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reset-presentation
+          path: /tmp/reset-*.png
