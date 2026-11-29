@@ -414,6 +414,14 @@ main { padding-bottom: max(var(--gutter), 78px); }
  grid-template-areas:"feature feature" "a b" "c d";
  }
 }
+
+/* Curated landscape studies. Equal outer edges, no iteration labels. */
+#neural-extra[hidden]{display:none!important}
+.neural-extra-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--tile-gap);align-items:stretch}
+.neural-extra-grid figure{margin:0;min-width:0;aspect-ratio:16/9;background:#080808;overflow:hidden}
+.neural-extra-grid figure:first-child{grid-column:1/-1}
+.neural-extra-grid video{display:block;width:100%;height:100%;object-fit:contain}
+@media(max-width:600px){.neural-extra-grid{grid-template-columns:1fr}.neural-extra-grid figure:first-child{grid-column:auto}}
 </style>
 </head>
 <body>
@@ -523,6 +531,14 @@ syncLoaderLogo();
         <figure><div class="neural-portrait"><video class="neural-video" data-source="https://media.tyronemoreno.com/motion/highstreet-web.mp4" data-mobile="https://media.tyronemoreno.com/motion/phone/highstreet-mobile.mp4" poster="/test/media/unstable-continuity/highstreet.webp" muted loop playsinline controls preload="none" aria-label="High Street — neural motion study"></video></div><figcaption><span>03</span> High Street</figcaption></figure>
         <figure><div class="neural-portrait"><video class="neural-video" data-source="https://media.tyronemoreno.com/motion/underground-web.mp4" data-mobile="https://media.tyronemoreno.com/motion/phone/underground-mobile.mp4" poster="/test/media/unstable-continuity/underground.webp" muted loop playsinline controls preload="none" aria-label="Underground — neural motion study"></video></div><figcaption><span>04</span> Underground</figcaption></figure>
         <figure><div class="neural-portrait"><video class="neural-video" data-source="https://media.tyronemoreno.com/motion/sidetrack-web.mp4" data-mobile="https://media.tyronemoreno.com/motion/phone/sidetrack-mobile.mp4" poster="/test/media/unstable-continuity/sidetrack.webp" muted loop playsinline controls preload="none" aria-label="Sidetrack — neural motion study"></video></div><figcaption><span>05</span> Sidetrack</figcaption></figure>
+      </div>
+      <div id="neural-extra" hidden>
+        <div class="study-gallery-heading"><h2>Further studies</h2></div>
+        <div class="neural-extra-grid" aria-label="Further neural motion studies">
+          <figure><video class="neural-video" data-source="/test/media/mismemories-studies/regional.mp4" data-poster="/test/media/mismemories-studies/regional.webp" muted loop playsinline controls preload="none" aria-label="Night traffic"></video></figure>
+          <figure><video class="neural-video" data-source="/test/media/mismemories-studies/highercar-soft.mp4" data-poster="/test/media/mismemories-studies/highercar-soft.webp" muted loop playsinline controls preload="none" aria-label="Spatial deformation"></video></figure>
+          <figure><video class="neural-video" data-source="/test/media/mismemories-studies/multires.mp4" data-poster="/test/media/mismemories-studies/multires.webp" muted loop playsinline controls preload="none" aria-label="Urban reconstruction"></video></figure>
+        </div>
       </div>
       <div class="study-gallery-heading"><h2>Film stills</h2><span>Selected frames</span></div>
       <div class="neural-stills neural-stills-collage" aria-label="Selected frames from the neural motion studies">
@@ -931,7 +947,7 @@ loadHomeViewer();
 function loadExperimentMedia() {
   if (document.getElementById('experiments').hidden && document.getElementById('gaussian').hidden && document.getElementById('neural').hidden && document.getElementById('reset').hidden) return;
   import('/test/experiment-media.js?v=005');
-  if(!document.getElementById('neural').hidden){import('/test/neural-media.js?v=1');import('/test/neural-stills.js?v=1');}
+  if(!document.getElementById('neural').hidden){import('/test/neural-media.js?v=2');import('/test/neural-stills.js?v=1');}
   if(!document.getElementById('reset').hidden)import('/test/reset-media.js?v=2');
 }
 window.addEventListener('lifeafterlogic:route-change', loadExperimentMedia);

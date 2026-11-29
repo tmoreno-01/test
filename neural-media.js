@@ -2,6 +2,17 @@
   const section = document.getElementById("neural");
   if (!section) return;
   const videos = Array.from(section.querySelectorAll("video.neural-video"));
+  const extra = section.querySelector("#neural-extra");
+  if (extra) {
+    const extraVideos = [...extra.querySelectorAll("video[data-poster]")];
+    Promise.all(extraVideos.map(async v => {
+      try {
+        const responses = await Promise.all([fetch(v.dataset.source,{method:"HEAD"}),fetch(v.dataset.poster,{method:"HEAD"})]);
+        if (!responses.every(r=>r.ok)) return false;
+        v.poster=v.dataset.poster; return true;
+      } catch (_) { return false; }
+    })).then(ready=>{if(ready.every(Boolean))extra.hidden=false;});
+  }
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const small = matchMedia("(max-width: 760px), (pointer: coarse)");
   const ratios = new Map(videos.map(video => [video, 0]));
