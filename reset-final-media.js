@@ -11,7 +11,7 @@
  function message(f,type,data){if(f?.contentWindow)f.contentWindow.postMessage({type,...data},location.origin);}
  function makeFrame(s,l,preview=true){const f=document.createElement('iframe');f.title='RESET — live evolutionary composition';f.allowFullscreen=true;f.src=source(s,l,preview);return f;}
  function heroOn(){return !page.hidden&&!document.hidden&&!paused&&(manual||!motion.matches)&&(visible||full);}
- function mount(){if(frame)return;const f=makeFrame(seed,layout,false);frame=f;hero.append(f);f.addEventListener('load',()=>{if(frame===f){message(f,'study-visibility',{visible:heroOn()});message(f,'study-quality',{fullscreen:full,full});}});}
+ function mount(){if(frame)return;const f=makeFrame(seed,layout,false);frame=f;hero.append(f);f.addEventListener('load',()=>{if(frame===f){const back=f.contentDocument?.getElementById('back');if(back)back.hidden=true;message(f,'study-visibility',{visible:heroOn()});message(f,'study-quality',{fullscreen:full,full});}});}
  function sync(){
    const on=!page.hidden&&!document.hidden,playing=heroOn();
    if(playing)mount();
