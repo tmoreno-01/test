@@ -390,15 +390,29 @@ main { padding-bottom: max(var(--gutter), 78px); }
 .film-frame-dialog button{position:absolute;right:15px;top:15px;background:var(--page-bg);color:var(--page-fg);border:0;font-size:24px;cursor:pointer}
 @media(max-width:600px){.neural-stills.neural-stills-collage{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-/* Captionless collage with a shared bottom edge and varied image scale. */
-.neural-stills.neural-stills-collage{grid-template-columns:minmax(0,1.94fr) minmax(0,1fr) minmax(0,1.07fr);align-items:end;gap:var(--tile-gap,12px)}
-.neural-stills-collage .still-stack:nth-child(n){padding:0;gap:var(--tile-gap,12px)}
-.neural-stills-collage figure{position:relative;aspect-ratio:9/16;overflow:hidden}
-.neural-stills-collage figure img,.neural-stills-collage .film-frame-fallback{display:block;width:100%;height:100%;aspect-ratio:9/16;object-fit:cover}
+/* Edge-aligned editorial mosaic: a large portrait and four smaller crops. */
+.neural-stills.neural-stills-collage{
+ display:grid;width:100%;aspect-ratio:4/3;
+ grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);
+ grid-template-rows:repeat(2,minmax(0,1fr));
+ grid-template-areas:"feature a b" "feature c d";
+ align-items:stretch;gap:var(--tile-gap,12px);
+}
+.neural-stills-collage figure{position:relative;margin:0;min-width:0;min-height:0;aspect-ratio:auto;overflow:hidden;background:#080808}
+.neural-stills-collage figure:nth-child(1){grid-area:feature}
+.neural-stills-collage figure:nth-child(2){grid-area:a}
+.neural-stills-collage figure:nth-child(3){grid-area:b}
+.neural-stills-collage figure:nth-child(4){grid-area:c}
+.neural-stills-collage figure:nth-child(5){grid-area:d}
+.neural-stills-collage figure img,.neural-stills-collage figure .film-frame-fallback{
+ position:absolute;inset:0;display:block;width:100%;height:100%;aspect-ratio:auto;object-fit:cover;object-position:50% 50%;
+}
 @media(max-width:600px){
- .neural-stills.neural-stills-collage{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
- .neural-stills-collage .still-stack:nth-child(n){display:contents}
- .neural-stills-collage .still-stack:first-child figure:first-child{grid-column:1/-1}
+ .neural-stills.neural-stills-collage{
+ aspect-ratio:2/5;grid-template-columns:repeat(2,minmax(0,1fr));
+ grid-template-rows:minmax(0,2fr) repeat(2,minmax(0,1fr));
+ grid-template-areas:"feature feature" "a b" "c d";
+ }
 }
 </style>
 </head>
@@ -512,9 +526,11 @@ syncLoaderLogo();
       </div>
       <div class="study-gallery-heading"><h2>Film stills</h2><span>Selected frames</span></div>
       <div class="neural-stills neural-stills-collage" aria-label="Selected frames from the AnimateDiff motion studies">
-        <div class="still-stack"><figure><img src="/test/media/unstable-continuity/highercar.webp" data-film-still="highercar" alt="Selected frame from Highercar" width="900" height="1600" loading="lazy" decoding="async"></figure></div>
-        <div class="still-stack"><figure><img src="/test/media/unstable-continuity/underground.webp" data-film-still="underground" alt="Selected frame from Underground" width="900" height="1600" loading="lazy" decoding="async"></figure><figure><img src="/test/media/unstable-continuity/citydreamer.webp" data-film-still="citydreamer" alt="Selected frame from City Dreamer" width="900" height="1600" loading="lazy" decoding="async"></figure></div>
-        <div class="still-stack"><figure><img src="/test/media/unstable-continuity/highstreet.webp" data-film-still="highstreet" alt="Selected frame from High Street" width="900" height="1600" loading="lazy" decoding="async"></figure><figure><img src="/test/media/unstable-continuity/sidetrack.webp" data-film-still="sidetrack" alt="Selected frame from Sidetrack" width="900" height="1600" loading="lazy" decoding="async"></figure></div>
+        <figure><img src="/test/media/unstable-continuity/highercar.webp" data-film-still="highercar" alt="Selected frame from Highercar" width="900" height="1600" loading="lazy" decoding="async"></figure>
+        <figure><img src="/test/media/unstable-continuity/underground.webp" data-film-still="underground" alt="Selected frame from Underground" width="900" height="1600" loading="lazy" decoding="async"></figure>
+        <figure><img src="/test/media/unstable-continuity/highstreet.webp" data-film-still="highstreet" alt="Selected frame from High Street" width="900" height="1600" loading="lazy" decoding="async"></figure>
+        <figure><img src="/test/media/unstable-continuity/citydreamer.webp" data-film-still="citydreamer" alt="Selected frame from City Dreamer" width="900" height="1600" loading="lazy" decoding="async"></figure>
+        <figure><img src="/test/media/unstable-continuity/sidetrack.webp" data-film-still="sidetrack" alt="Selected frame from Sidetrack" width="900" height="1600" loading="lazy" decoding="async"></figure>
       </div>
       <div class="study-process"><h2>Process</h2><div>
         <p>A custom Python pipeline built around Stable Diffusion 1.5 and AnimateDiff V3 operates on a shared spatiotemporal latent representation. Overlapping temporal context windows are processed throughout the iterative denoising cycle, with their predictions combined across the sequence before reconstruction into pixel space.</p>
