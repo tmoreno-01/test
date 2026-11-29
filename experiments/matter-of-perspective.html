@@ -518,6 +518,19 @@ html:not(.home-route){--gutter:max(18px,2.45vw);--tile-gap:max(5px,.65vw)}
 
 .study .study-process:has(+ .study-gallery-heading){padding-bottom:clamp(12px,1.2vw,24px)}
 .study .study-process + .study-gallery-heading{margin-top:clamp(24px,3vw,54px)}
+/* Explicit two-column rows; never allow the third experiment into row one. */
+#experiments .experiment-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-auto-flow:row;grid-auto-rows:auto;width:100%;gap:var(--tile-gap)}
+#experiments .experiment-grid > a.experiment-tile:nth-child(n){grid-column:auto;grid-row:auto;aspect-ratio:auto;height:22vw;height:22cqw;width:100%;min-height:0;max-height:none}
+#experiments .experiment-grid > a.experiment-tile:nth-child(1){grid-column:1;grid-row:1}
+#experiments .experiment-grid > a.experiment-tile:nth-child(2){grid-column:2;grid-row:1}
+#experiments .experiment-grid > a.experiment-tile:nth-child(3){grid-column:1;grid-row:2}
+#experiments .experiment-grid > a.experiment-tile:nth-child(4){grid-column:2;grid-row:2}
+#experiments .experiment-grid > a.experiment-tile:nth-child(odd):last-child{grid-column:1/-1}
+@media(max-width:600px){
+ #experiments .experiment-grid{grid-template-columns:minmax(0,1fr)}
+ #experiments .experiment-grid > a.experiment-tile:nth-child(n){grid-column:1;grid-row:auto;height:auto;aspect-ratio:16/9}
+ #experiments .experiment-grid > a.experiment-tile:nth-child(odd):last-child{grid-column:1}
+}
 </style>
 </head>
 <body>
