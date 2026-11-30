@@ -632,7 +632,6 @@ syncLoaderLogo();
         <div class="experiment-thumb"><img class="loaded" src="/test/media/unstable-continuity/upresunderground.webp" alt="A frame from the Underground neural motion study" width="1600" height="900" loading="lazy" decoding="async"></div>
         <div class="experiment-tile-label"><span>Mismemories</span><span>2026</span></div>
       </a>
-      <a class="project-tile experiment-tile" data-standalone-study href="/test/experiments/negative-city/" aria-label="Negative City, experiment 004"><div class="experiment-thumb"><img class="loaded" src="/test/media/negative-city/cover.svg" alt="Architectural city fragments on black" width="980" height="400" loading="lazy" decoding="async"></div><div class="experiment-tile-label"><span>Negative City</span><span>2026</span></div></a>
 
     </div>
   </section>
@@ -1026,7 +1025,6 @@ syncLoaderLogo();
     if(e.button!==0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const href=a.getAttribute('href');
     if(href==='/test/')return; // Use the separate lightweight staging homepage.
-    if(a.hasAttribute('data-standalone-study'))return;
     e.preventDefault();
     if(location.pathname!==href || location.hash) history.pushState(null,'',href);
     route();
