@@ -1,4 +1,4 @@
-name: RESET social media pack
+name: RESET social media pack v2
 on:
   workflow_dispatch:
   push:
@@ -12,18 +12,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - format: portrait
-            width: 1080
-            height: 1920
-          - format: landscape
-            width: 1920
-            height: 1080
+          - {format: portrait, width: 1080, height: 1920, seed: 65039, layout: offset-atria, still_seed: 65081, still_layout: braided-spines}
+          - {format: portrait, width: 1080, height: 1920, seed: 65103, layout: braided-spines, still_seed: 65047, still_layout: interlocked-courts}
+          - {format: portrait, width: 1080, height: 1920, seed: 65060, layout: interlocked-courts, still_seed: 65091, still_layout: staggered-terraces}
+          - {format: landscape, width: 1920, height: 1080, seed: 65035, layout: asymmetric-crossing, still_seed: 65125, still_layout: offset-register}
+          - {format: landscape, width: 1920, height: 1080, seed: 65083, layout: tributaries, still_seed: 65147, still_layout: faulted-spines}
+          - {format: landscape, width: 1920, height: 1080, seed: 65127, layout: staggered-terraces, still_seed: 65041, still_layout: orthogonal-delta}
     runs-on: ubuntu-24.04
-    timeout-minutes: 150
+    timeout-minutes: 240
     env:
       FORMAT: ${{ matrix.format }}
       WIDTH: ${{ matrix.width }}
       HEIGHT: ${{ matrix.height }}
+      SEED: ${{ matrix.seed }}
+      LAYOUT: ${{ matrix.layout }}
+      STILL_SEED: ${{ matrix.still_seed }}
+      STILL_LAYOUT: ${{ matrix.still_layout }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -35,6 +39,7 @@ jobs:
           npx playwright install --with-deps chromium
           sudo apt-get update -qq
           sudo apt-get install -y ffmpeg
+          python3 -m pip install pillow numpy --quiet
       - name: Prepare a capture-only copy of the final engine
         run: |
           python3 - <<'PY'
@@ -57,7 +62,12 @@ jobs:
             if(!gpu)throw new Error('WebGL2 renderer unavailable');
             update(dt);gpu.draw();stats.frames++;
           };
-          window.__socialInfo=()=>({seed,layout,width:W,height:H,elapsed,gpu:!!gpu,frames:stats.frames});
+          window.__socialInfo=()=>({seed,layout,width:W,height:H,elapsed,gpu:!!gpu,frames:stats.frames,character:character.name,temperament:temperament.name,palette:palette.map(c=>c.map(Math.round))});
+          window.__socialStillAdvance=(seconds)=>{
+            if(!gpu)throw new Error('WebGL2 renderer unavailable');
+            for(let i=0;i<Math.round(seconds*10);i++){update(.1);if(i%10===9)gpu.draw();}
+            gpu.draw();
+          };
           """
           s=s.replace('</script></body></html>',hook+'</script></body></html>')
           p.with_name('social-capture.html').write_text(s)
@@ -65,7 +75,7 @@ jobs:
           mkdir -p /tmp/reset-site
           ln -s "$GITHUB_WORKSPACE" /tmp/reset-site/test
           python3 -m http.server 8765 --directory /tmp/reset-site > /tmp/reset-server.log 2>&1 &
-          mkdir -p "pack/$FORMAT"
+          mkdir -p "pack/$FORMAT/videos/seed-$SEED" "pack/$FORMAT/stills/seed-$STILL_SEED"
       - name: Render 40 seconds of actual RESET at 30 fps
         run: |
           node <<'NODE'
@@ -76,8 +86,8 @@ jobs:
           const assert=require('node:assert/strict');
           (async()=>{
             const w=+process.env.WIDTH,h=+process.env.HEIGHT,format=process.env.FORMAT;
-            const fps=30,frames=40*fps,seed=19373,layout='offset-atria';
-            const dir='pack/'+format;
+            const fps=30,frames=40*fps,seed=+process.env.SEED,layout=process.env.LAYOUT;
+            const dir='pack/'+format+'/videos/seed-'+seed;
             const browser=await chromium.launch({args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
             let enc;
             try{
@@ -89,13 +99,12 @@ jobs:
               assert.equal(info.width,w);assert.equal(info.height,h);assert.equal(info.seed,seed);
               // Warm up the actual evolving artwork; no frame duplication or optical interpolation.
               for(let j=0;j<60;j++)await p.evaluate(()=>window.__socialStep(1/30));
-              const file=dir+'/RESET-'+w+'x'+h+'-40s.mp4';
+              const file=dir+'/RESET-seed-'+seed+'-'+w+'x'+h+'-40s.mp4';
               enc=spawn('ffmpeg',['-hide_banner','-loglevel','error','-y','-f','image2pipe','-framerate','30','-c:v','png','-i','pipe:0','-an','-c:v','libx264','-preset','fast','-crf','15','-pix_fmt','yuv420p','-movflags','+faststart',file],{stdio:['pipe','inherit','inherit']});
               const done=once(enc,'close');
               for(let i=0;i<frames;i++){
                 const data=await p.evaluate(()=>{window.__socialStep(1/30);return document.querySelector('#art').toDataURL('image/png').split(',')[1]});
                 const png=Buffer.from(data,'base64');
-                if([0,240,480,720,960,1199].includes(i))fs.writeFileSync(dir+'/RESET-'+w+'x'+h+'-still-'+String(i).padStart(4,'0')+'.png',png);
                 if(!enc.stdin.write(png))await once(enc.stdin,'drain');
                 if(i%60===0)console.log('Frame',i,'/',frames,format);
               }
@@ -105,6 +114,92 @@ jobs:
             }finally{if(enc&&!enc.stdin.destroyed)enc.stdin.destroy();await browser.close()}
           })().catch(e=>{console.error(e);process.exit(1)});
           NODE
+      - name: Render separate high-resolution still seed
+        run: |
+          node <<'NODE'
+          const {chromium}=require('playwright');
+          const fs=require('node:fs');
+          const assert=require('node:assert/strict');
+          (async()=>{
+            const w=6144,h=4096,seed=+process.env.STILL_SEED,layout=process.env.STILL_LAYOUT;
+            const browser=await chromium.launch({args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
+            try{
+              const p=await browser.newPage({viewport:{width:1000,height:700},deviceScaleFactor:1});
+              p.on('pageerror',e=>console.error('PAGE ERROR',e.message));
+              await p.goto('http://127.0.0.1:8765/test/media/reset/versions/v.03/social-capture.html#study=10&seed='+seed+'&layout='+layout+'&captureW='+w+'&captureH='+h,{timeout:240000});
+              await p.waitForFunction(()=>window.__socialInfo?.().gpu,null,{timeout:240000});
+              for(const [index,advance] of [12,18].entries()){
+                const result=await p.evaluate(seconds=>{
+                  window.__socialStillAdvance(seconds);
+                  return {info:window.__socialInfo(),data:document.querySelector('#art').toDataURL('image/png').split(',')[1]};
+                },advance);
+                assert.equal(result.info.width,w);assert.equal(result.info.height,h);assert.equal(result.info.seed,seed);assert.equal(result.info.layout,layout);
+                fs.writeFileSync('/tmp/reset-still-'+index+'.png',Buffer.from(result.data,'base64'));
+                fs.writeFileSync('/tmp/reset-still-'+index+'.json',JSON.stringify(result.info));
+                console.log('Captured genuine native render',result.info);
+              }
+            }finally{await browser.close()}
+          })().catch(e=>{console.error(e);process.exit(1)});
+          NODE
+      - name: Select contrasting close-ups and export social copies and 4K masters
+        run: |
+          python3 - <<'PY'
+          import os,json
+          from pathlib import Path
+          from PIL import Image
+          import numpy as np
+          w,h=int(os.environ['WIDTH']),int(os.environ['HEIGHT'])
+          seed=int(os.environ['STILL_SEED'])
+          dest=Path('pack')/os.environ['FORMAT']/'stills'/('seed-'+str(seed))
+          results=[]
+          previous=None
+          for index in (0,1):
+              source=Image.open('/tmp/reset-still-%d.png'%index).convert('RGB')
+              info=json.loads(Path('/tmp/reset-still-%d.json'%index).read_text())
+              sw,sh=source.size
+              assert (sw,sh)==(6144,4096)
+              # First crop uses exactly the requested native 4K pixels.
+              # Second crop is a 2x tighter macro, with a nearest-neighbour 4K version.
+              cw,ch=(w*2,h*2) if index==0 else (w,h)
+              # Evaluate reduced proxies of each candidate, then crop ORIGINAL pixels.
+              proxy=source.resize((sw//4,sh//4),Image.Resampling.BOX)
+              ar=np.asarray(proxy,dtype=np.float32)/255
+              lum=ar.mean(axis=2);chrom=(ar.max(axis=2)-ar.min(axis=2))
+              pw,ph=cw//4,ch//4
+              best=None
+              for y in sorted(set(range(0,sh-ch+1,max(1,ch//8)))|{sh-ch}):
+                  for x in sorted(set(range(0,sw-cw+1,max(1,cw//8)))|{sw-cw}):
+                      a=lum[y//4:y//4+ph,x//4:x//4+pw]
+                      c=chrom[y//4:y//4+ph,x//4:x//4+pw]
+                      bright=a>.22
+                      occupancy=bright.mean()
+                      if not .045<occupancy<.88:continue
+                      blocks=[b for row in np.array_split(a,4,axis=0) for b in np.array_split(row,4,axis=1)]
+                      edges=np.array([(np.abs(np.diff(b,axis=0)).mean()+np.abs(np.diff(b,axis=1)).mean())/2 for b in blocks])
+                      means=np.array([b.mean() for b in blocks])
+                      ex=np.abs(np.diff(a,axis=1)).mean()
+                      ey=np.abs(np.diff(a,axis=0)).mean()
+                      # Reward multiple structures, transitions, colour and local contrast.
+                      # Penalise uniform strips, empty patches and nearly solid slabs.
+                      score=5*min(ex,ey)+1.5*(ex+ey)+2*edges.std()+2.5*means.std()+1.4*(edges>.025).mean()+2*(c>.13).mean()-.6*abs(occupancy-.38)-.6*((means<.015)|(means>.90)).mean()
+                      if previous:
+                          px,py,pcw,pch=previous
+                          overlap=max(0,min(x+cw,px+pcw)-max(x,px))*max(0,min(y+ch,py+pch)-max(y,py))/(cw*ch)
+                          score-=.7*overlap
+                      if best is None or score>best[0]:best=(float(score),x,y)
+              assert best is not None,'No nonempty crop found'
+              score,x,y=best;previous=(x,y,cw,ch)
+              crop=source.crop((x,y,x+cw,y+ch))
+              base='RESET-seed-%d-%s'%(seed,'detail' if index==0 else 'macro')
+              # No invented detail, AI upscaling, interpolation or sharpening.
+              master=crop if index==0 else crop.resize((w*2,h*2),Image.Resampling.NEAREST)
+              social=crop.resize((w,h),Image.Resampling.NEAREST) if index==0 else crop
+              master.save(dest/(base+'-%dx%d.png'%(w*2,h*2)))
+              social.save(dest/(base+'-%dx%d.png'%(w,h)))
+              results.append(dict(source=info,crop=[x,y,cw,ch],score=score,master='native original pixels' if index==0 else '2x nearest-neighbour enlargement of native macro pixels'))
+              print(base,crop.size,master.size,social.size,score)
+          (dest/'stills.json').write_text(json.dumps(results,indent=2))
+          PY
       - name: Verify MP4 dimensions duration and frame count
         run: |
           python3 - <<'PY'
@@ -114,12 +209,17 @@ jobs:
           v=json.loads(subprocess.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_streams','-of','json',str(p)]))['streams'][0]
           assert (v['width'],v['height'])==(int(os.environ['WIDTH']),int(os.environ['HEIGHT'])),v
           assert v['nb_frames']=='1200' and abs(float(v['duration'])-40)<.001 and v['avg_frame_rate']=='30/1',v
-          assert len(list(Path('pack').rglob('*.png')))==6
+          from PIL import Image
+          files=list(Path('pack').rglob('*.png'))
+          assert len(files)==4,files
+          sizes=[Image.open(p).size for p in files]
+          w,h=int(os.environ['WIDTH']),int(os.environ['HEIGHT'])
+          assert sizes.count((w,h))==2 and sizes.count((w*2,h*2))==2,sizes
           print(p,v['width'],v['height'],v['duration'],v['nb_frames'])
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: RESET-${{ matrix.format }}
+          name: RESET-v2-${{ matrix.format }}-${{ matrix.seed }}
           path: pack/
           if-no-files-found: error
           retention-days: 14
@@ -129,16 +229,16 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          pattern: RESET-*
+          pattern: RESET-v2-*
           path: RESET-social-pack
           merge-multiple: true
       - run: |
-          test "$(find RESET-social-pack -name '*.mp4' | wc -l)" -eq 2
-          test "$(find RESET-social-pack -name '*.png' | wc -l)" -eq 12
-          printf 'RESET / LifeAfterLogic\n40-second videos, 30 fps, silent H.264 MP4.\nSix lossless PNG stills per orientation.\nActual RESET engine, seed 19373, offset-atria.\nNo added text or effects.\n' > RESET-social-pack/README.txt
+          test "$(find RESET-social-pack -name '*.mp4' | wc -l)" -eq 6
+          test "$(find RESET-social-pack -name '*.png' | wc -l)" -eq 24
+          printf 'RESET / LifeAfterLogic — social pack v2\nSix distinct video seeds, three per orientation. Each video: 40 seconds, 30 fps, silent H.264 MP4.\nTwelve close-up stills from six additional seeds, each supplied in social and 4K PNG sizes.\nDetail masters are native crops; tighter macro masters are 2x nearest-neighbour enlargements preserving the original pixel geometry, not newly invented detail.\nAll images and videos are actual RESET v.03 final engine output. No overlays or added effects.\nSeed, layout and capture details are recorded in each folder.\n' > RESET-social-pack/README.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: RESET-social-media-pack
+          name: RESET-social-media-pack-v2
           path: RESET-social-pack/
           retention-days: 14
           if-no-files-found: error
