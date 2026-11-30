@@ -1,0 +1,216 @@
+name: RESET Reels pack v4 — Coarse Edition
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/reset-reels-pack-v3.yml'
+permissions:
+  contents: read
+jobs:
+  capture:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {format: portrait, width: 1080, height: 1920, native_w: 1080, native_h: 1920, coarse: 1.35, capture_density: 0.82, cell: 9, character: monumental, seed: 173921, layout: monolith, colour: 1}
+          - {format: portrait, width: 1080, height: 1920, native_w: 1080, native_h: 1920, coarse: 1.35, capture_density: 0.82, cell: 9, character: monumental, seed: 184733, layout: faulted-spines, colour: 1}
+          - {format: portrait, width: 1080, height: 1920, native_w: 1080, native_h: 1920, coarse: 1.40, capture_density: 0.78, cell: 10, character: monumental, seed: 196613, layout: cantilever, colour: 1}
+          - {format: portrait, width: 1080, height: 1920, native_w: 1080, native_h: 1920, coarse: 1.35, capture_density: 0.82, cell: 9, character: sparse, seed: 208447, layout: offset-courtyard, colour: 1}
+          - {format: portrait, width: 1080, height: 1920, native_w: 1080, native_h: 1920, coarse: 1.45, capture_density: 0.82, cell: 10, character: sparse, seed: 219877, layout: nested-core, colour: 0}
+          - {format: portrait, width: 1080, height: 1920, native_w: 1080, native_h: 1920, coarse: 1.35, capture_density: 0.80, cell: 9, character: monumental, seed: 231019, layout: asymmetric-crossing, colour: 1}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    env:
+      FORMAT: ${{ matrix.format }}
+      WIDTH: ${{ matrix.width }}
+      HEIGHT: ${{ matrix.height }}
+      SEED: ${{ matrix.seed }}
+      LAYOUT: ${{ matrix.layout }}
+      NATIVE_W: ${{ matrix.native_w }}
+      NATIVE_H: ${{ matrix.native_h }}
+      COARSE: ${{ matrix.coarse }}
+      CAPTURE_DENSITY: ${{ matrix.capture_density }}
+      CAPTURE_CELL: ${{ matrix.cell }}
+      CAPTURE_CHARACTER: ${{ matrix.character }}
+      COLOUR: ${{ matrix.colour }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browser and encoder
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          python3 -m pip install pillow numpy --quiet
+      - name: Prepare a capture-only copy of the final engine
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('media/reset/versions/v.03/final.html')
+          s=p.read_text()
+          old='const aspect=pick(mode===0?'
+          assert old in s
+          # Preserve the original PRNG draw, then override only the canvas aspect.
+          s=s.replace('const aspect=pick(mode===0?', 'const originalAspect=pick(mode===0?',1)
+          old='),cellSize=I(4,6);'
+          assert old in s
+          s=s.replace(old,'),aspect=Number(q.get("captureW"))/Number(q.get("captureH")),cellSize=Number(q.get("captureCell"))||I(4,6);',1)
+          old="const target=q.has('cpu')?650:preview?850:(navigator.maxTouchPoints>0&&screen.width<800?850:1200);"
+          assert old in s
+          s=s.replace(old,'const target=Number(q.get("captureW"));',1)
+          assert s.count('requestAnimationFrame(frame);')==2
+          s=s.replace('requestAnimationFrame(frame);','')
+          hook="""window.__socialStep=(dt)=>{
+            if(!gpu)throw new Error('WebGL2 renderer unavailable');
+            update(dt);gpu.draw();stats.frames++;
+          };
+          window.__socialInfo=()=>({seed,layout,width:W,height:H,elapsed,gpu:!!gpu,frames:stats.frames,character:character.name,temperament:temperament.name,palette:palette.map(c=>c.map(Math.round))});
+          window.__socialStillAdvance=(seconds)=>{
+            if(!gpu)throw new Error('WebGL2 renderer unavailable');
+            for(let i=0;i<Math.round(seconds*10);i++){update(.1);if(i%10===9)gpu.draw();}
+            gpu.draw();
+          };
+          """
+          s=s.replace('</script></body></html>',hook+'</script></body></html>')
+          old="const character=characters[(Math.imul(seed^seed>>>16,0x45d9f3b)>>>0)%characters.length];"
+          assert old in s
+          s=s.replace(old,"const character=characters.find(c=>c.name===q.get('captureCharacter'))||characters[(Math.imul(seed^seed>>>16,0x45d9f3b)>>>0)%characters.length];",1)
+          old="const density=F(.60,1.58),tempo=F(.61,1.40),residence=F(.65,1.8),style=I(0,3),polarity=R()<.14,scaleSeed=F(.65,1.45);"
+          assert old in s
+          s=s.replace(old,"const density=Number(q.get('captureDensity'))||F(.60,1.58),coarseScale=Number(q.get('captureCoarse'))||1,tempo=F(.61,1.40),residence=F(.65,1.8),style=I(0,3),polarity=R()<.14,scaleSeed=F(.65,1.45);",1)
+          old="const unit=Math.max(1,Math.round(W/700)),pitch=Math.max(4,Math.round((layout==='interlace'?11:layout==='constellation'?6:8)*unit/density))"
+          assert old in s
+          s=s.replace(old,"const unit=Math.max(1,Math.round(W/700*coarseScale)),pitch=Math.max(4,Math.round((layout==='interlace'?11:layout==='constellation'?6:8)*unit/density))",1)
+          old="I(4,Math.max(5,Math.round(W/90)))*character.scale*F(.67,1.7)/(density*character.density)))"
+          assert old in s
+          s=s.replace(old,"I(4,Math.max(5,Math.round(W/90)))*character.scale*F(.67,1.7)/(density*character.density)*coarseScale))",1)
+          s=s.replace("m.pitch=I(8,20);m.frame=false","m.pitch=Math.round(I(8,20)*coarseScale);m.frame=false",1)
+          s=s.replace("m.pitch=I(5,16);m.frame=false","m.pitch=Math.round(I(5,16)*coarseScale);m.frame=false",1)
+          s=s.replace("m.fill=F(.55,.98)","m.fill=F(.43,.82)",1)
+          s=s.replace("m.pitch*.48","m.pitch*.62",1)
+          s=s.replace("m.pitch*.65","m.pitch*.78",1)
+          old="(hasGenes?(.97+genes[6]*.65)*F(.85,1.16):F(...temperament.scale))),3,28)"
+          assert old in s
+          s=s.replace(old,"(hasGenes?(.97+genes[6]*.65)*F(.85,1.16):F(...temperament.scale))),3,Number(q.get('captureMaxPitch'))||28)",1)
+          p.with_name('social-capture.html').write_text(s)
+          PY
+          mkdir -p /tmp/reset-site
+          ln -s "$GITHUB_WORKSPACE" /tmp/reset-site/test
+          python3 -m http.server 8765 --directory /tmp/reset-site > /tmp/reset-server.log 2>&1 &
+          mkdir -p "pack/reels/seed-$SEED-coarse" "pack/stills/seed-$SEED-coarse"
+      - name: Render 40 seconds of actual RESET at 30 fps
+        run: |
+          node <<'NODE'
+          const {chromium}=require('playwright');
+          const fs=require('node:fs');
+          const {spawn}=require('node:child_process');
+          const {once}=require('node:events');
+          const assert=require('node:assert/strict');
+          (async()=>{
+            const w=+process.env.WIDTH,h=+process.env.HEIGHT,nw=+process.env.NATIVE_W,nh=+process.env.NATIVE_H,coarse=+process.env.COARSE,cell=+process.env.CAPTURE_CELL,format=process.env.FORMAT;
+            const fps=30,frames=40*fps,seed=+process.env.SEED,layout=process.env.LAYOUT;
+            const dir='pack/reels/seed-'+seed+'-coarse',stills='pack/stills/seed-'+seed+'-coarse';
+            const browser=await chromium.launch({args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
+            let enc;
+            try{
+              const p=await browser.newPage({viewport:{width:nw,height:nh},deviceScaleFactor:1});
+              p.on('pageerror',e=>console.error('PAGE ERROR',e.message));
+              await p.goto('http://127.0.0.1:8765/test/media/reset/versions/v.03/social-capture.html#study=10&seed='+seed+'&layout='+layout+'&captureW='+nw+'&captureH='+nh+'&captureCell='+cell+'&captureCoarse='+coarse+'&captureDensity='+process.env.CAPTURE_DENSITY+'&captureCharacter='+process.env.CAPTURE_CHARACTER+'&captureMaxPitch=44&colour='+process.env.COLOUR,{timeout:240000});
+              await p.waitForFunction(()=>window.__socialInfo?.().gpu,null,{timeout:240000});
+              const info=await p.evaluate(()=>window.__socialInfo());
+              assert.equal(info.width,nw);assert.equal(info.height,nh);assert.equal(info.seed,seed);
+              // Warm up the actual evolving artwork; no frame duplication or optical interpolation.
+              for(let j=0;j<60;j++)await p.evaluate(()=>window.__socialStep(1/30));
+              const file=dir+'/RESET-seed-'+seed+'-coarse-'+w+'x'+h+'-40s.mp4';
+              enc=spawn('ffmpeg',['-hide_banner','-loglevel','error','-y','-f','image2pipe','-framerate','30','-c:v','png','-i','pipe:0','-an','-vf','scale='+w+':'+h+':flags=neighbor','-c:v','libx264','-preset','medium','-crf','15','-maxrate','20M','-bufsize','40M','-profile:v','high','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',file],{stdio:['pipe','inherit','inherit']});
+              const done=once(enc,'close');
+              for(let i=0;i<frames;i++){
+                const data=await p.evaluate(()=>{window.__socialStep(1/30);return document.querySelector('#art').toDataURL('image/png').split(',')[1]});
+                const png=Buffer.from(data,'base64');
+                if([300,870].includes(i))fs.writeFileSync('/tmp/reset-reel-frame-'+i+'.png',png);
+                if(!enc.stdin.write(png))await once(enc.stdin,'drain');
+                if(i%60===0)console.log('Frame',i,'/',frames,format);
+              }
+              enc.stdin.end();const [code]=await done;assert.equal(code,0);
+              const final=await p.evaluate(()=>window.__socialInfo());assert.ok(final.elapsed>=41.9);
+              fs.writeFileSync(dir+'/capture.json',JSON.stringify({source:'RESET v.03 final, real engine',seed,layout,format,width:w,height:h,nativeWidth:nw,nativeHeight:nh,coarseScale:coarse,captureCell:cell,captureCharacter:process.env.CAPTURE_CHARACTER,captureDensity:+process.env.CAPTURE_DENSITY,fps,frames,duration:40,simulation:final},null,2));
+            }finally{if(enc&&!enc.stdin.destroyed)enc.stdin.destroy();await browser.close()}
+          })().catch(e=>{console.error(e);process.exit(1)});
+          NODE
+      - name: Extract two actual reel close-ups
+        run: |
+          python3 - <<'PY'
+          import os,json
+          from pathlib import Path
+          from PIL import Image
+          import numpy as np
+          w,h=int(os.environ['WIDTH']),int(os.environ['HEIGHT'])
+          nw,nh=int(os.environ['NATIVE_W']),int(os.environ['NATIVE_H'])
+          seed=os.environ['SEED'];density=os.environ['COARSE']
+          dest=Path('pack/stills')/('seed-'+seed+'-coarse')
+          results=[]
+          for frame in (300,870):
+              source=Image.open('/tmp/reset-reel-frame-%d.png'%frame).convert('RGB')
+              assert source.size==(nw,nh)
+              # Crop genuine rendered frames, not different seeds or invented detail.
+              cw,ch=nw//2,nh//2
+              ar=np.asarray(source,dtype=np.float32)/255
+              best=None
+              for y in range(0,nh-ch+1,max(1,ch//6)):
+                  for x in range(0,nw-cw+1,max(1,cw//6)):
+                      a=ar[y:y+ch,x:x+cw]; lum=a.mean(axis=2)
+                      occ=(lum>.2).mean()
+                      ex=np.abs(np.diff(lum,axis=1)).mean();ey=np.abs(np.diff(lum,axis=0)).mean()
+                      score=4*min(ex,ey)+1.2*(ex+ey)+lum.std()+.7*(a.max(axis=2)-a.min(axis=2)).mean()-.8*abs(occ-.36)
+                      if best is None or score>best[0]:best=(score,x,y)
+              _,x,y=best
+              crop=source.crop((x,y,x+cw,y+ch)).resize((w,h),Image.Resampling.NEAREST)
+              crop.save(dest/('RESET-'+seed+'-coarse-closeup-'+str(frame)+'.png'))
+              results.append(dict(frame=frame,seconds=frame/30,crop=[x,y,cw,ch],native_size=[nw,nh]))
+          (dest/'stills.json').write_text(json.dumps(results,indent=2))
+          PY
+      - name: Verify MP4 dimensions duration and frame count
+        run: |
+          python3 - <<'PY'
+          import os,json,subprocess
+          from pathlib import Path
+          p=next(Path('pack').rglob('*.mp4'))
+          v=json.loads(subprocess.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_streams','-of','json',str(p)]))['streams'][0]
+          assert (v['width'],v['height'])==(int(os.environ['WIDTH']),int(os.environ['HEIGHT'])),v
+          assert v['nb_frames']=='1200' and abs(float(v['duration'])-40)<.001 and v['avg_frame_rate']=='30/1',v
+          from PIL import Image
+          files=list(Path('pack').rglob('*.png'))
+          assert len(files)==2,files
+          sizes=[Image.open(p).size for p in files]
+          w,h=int(os.environ['WIDTH']),int(os.environ['HEIGHT'])
+          assert sizes.count((w,h))==2,sizes
+          print(p,v['width'],v['height'],v['duration'],v['nb_frames'])
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RESET-v4-reel-${{ matrix.seed }}
+          path: pack/
+          if-no-files-found: error
+          retention-days: 14
+  pack:
+    needs: capture
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: RESET-v4-reel-*
+          path: RESET-social-pack
+          merge-multiple: true
+      - run: |
+          test "$(find RESET-social-pack -name '*.mp4' | wc -l)" -eq 6
+          test "$(find RESET-social-pack -name '*.png' | wc -l)" -eq 12
+          printf 'RESET / LifeAfterLogic — Reels pack v4: Coarse Edition\nSix 40-second vertical videos, 1080x1920 at 30 fps, rendered at full delivery resolution. The visual composition itself is made substantially sparser: larger motif pitch, heavier structural grid, fewer micro-details, lower fill and monumental/sparse characters. Fresh seeds and varied architectural layouts. Twelve close-ups extracted from actual reel frames. Based on RESET 010; capture-only changes. Production artwork untouched.\n' > RESET-social-pack/README.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RESET-Reels-pack-v4
+          path: RESET-social-pack/
+          retention-days: 14
+          if-no-files-found: error
