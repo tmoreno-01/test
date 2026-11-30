@@ -7,7 +7,7 @@
  const source=(seed,layout,preview=true)=>local+'#study=10&seed='+seed+'&layout='+encodeURIComponent(layout)+(preview?'&preview=1':'');
  const play=page.querySelector('#reset-play'),link=page.querySelector('#reset-full'),reseed=page.querySelector('#reset-reseed'),pause=page.querySelector('#reset-pause'),caption=page.querySelector('#reset-current');
  const previews=[...page.querySelectorAll('.reset-preview')],ratios=new Map(previews.map(p=>[p,0]));
- let seed=fresh(),layout=pick(),frame=null,visible=false,manual=false,paused=false,full=false,active=null,variationFrame=null,cssFull=false,restoreStyle=null,oldOverflow='';
+ let seed=fresh(),layout=pick(),frame=null,visible=false,manual=false,paused=false,full=false,active=null,variationFrame=null,stillFrame=null,cssFull=false,restoreStyle=null,oldOverflow='';
  const usedSeeds=new Set([seed]),usedLayouts=new Set([layout]);
  for(const p of previews){
    let s,l;do{s=fresh();}while(usedSeeds.has(s));usedSeeds.add(s);
@@ -67,7 +67,7 @@
    if(restoreStyle!==null){if(restoreStyle)target.setAttribute('style',restoreStyle);else target.removeAttribute('style');restoreStyle=null;}
    document.documentElement.style.overflow=oldOverflow;
    exitSurface.hidden=true;
-   if(target===overlay){variationFrame?.remove();variationFrame=null;overlay.hidden=true;}
+   if(target===overlay){variationFrame?.remove();variationFrame=null;stillFrame?.remove();stillFrame=null;overlay.hidden=true;}
    message(frame,'study-quality',{fullscreen:false,full:false});
    link.textContent='Fullscreen ↗';sync();
  }
@@ -76,18 +76,20 @@
    if(document.fullscreenElement===active&&document.exitFullscreen){try{await document.exitFullscreen();}catch(_){return;}}
    finishFullscreen();
  }
- async function openFullscreen(target,p){
+ async function openFullscreen(target,p,still){
    if(active){await closeFullscreen();return;}
    active=target;full=target===hero;
    oldOverflow=document.documentElement.style.overflow;document.documentElement.style.overflow='hidden';
    if(full){manual=true;paused=false;mount();exitSurface.hidden=false;link.textContent='Exit fullscreen';}
    else{
      overlay.hidden=false;
+     if(still){stillFrame=document.createElement('img');stillFrame.src=still;stillFrame.alt='RESET selected state';stillFrame.style.cssText='display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;';overlay.append(stillFrame);}else{
      const f=makeFrame(Number(p.dataset.seed),p.dataset.layout,false);
      f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;';
      variationFrame=f;
      f.addEventListener('load',()=>{if(variationFrame!==f)return;const back=f.contentDocument?.getElementById('back');if(back)back.hidden=true;message(f,'study-quality',{fullscreen:true,full:true});message(f,'study-visibility',{visible:active===overlay&&!document.hidden&&!page.hidden});});
      overlay.append(f);
+     }
    }
    sync();message(frame,'study-quality',{fullscreen:full,full});
    if(target.requestFullscreen){try{await target.requestFullscreen();return;}catch(_){}}
@@ -110,6 +112,80 @@
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active&&cssFull)closeFullscreen();});
  document.addEventListener('fullscreenchange',()=>{if(active&&!document.fullscreenElement&&!cssFull)finishFullscreen();});
  if('IntersectionObserver' in window){const io=new IntersectionObserver(entries=>{for(const e of entries){if(e.target===hero)visible=e.isIntersecting;else ratios.set(e.target,e.intersectionRatio);}sync();},{threshold:[0,.08,.18,.4,.7,1]});io.observe(hero);previews.forEach(p=>io.observe(p));}else{const measure=()=>{for(const p of [hero,...previews]){const r=p.getBoundingClientRect(),area=Math.max(0,Math.min(r.right,innerWidth)-Math.max(r.left,0))*Math.max(0,Math.min(r.bottom,innerHeight)-Math.max(r.top,0)),ratio=r.width*r.height?area/(r.width*r.height):0;if(p===hero)visible=ratio>0;else ratios.set(p,ratio);}sync();};window.addEventListener('scroll',measure,{passive:true});window.addEventListener('resize',measure,{passive:true});measure();}
+ // Selected states and genuine engine excerpts, separate from random live previews.
+ const process=page.querySelector('.study-process');
+ if(process){
+   const style=document.createElement('style');
+   style.textContent=`
+   #reset .reset-selected{margin-top:clamp(42px,6vw,94px)}
+   #reset .reset-selected h2,#reset .reset-code h2{font-weight:400;letter-spacing:-.045em;margin:0 0 18px}
+   #reset .reset-still-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--tile-gap,12px)}
+   #reset .reset-still-grid figure{margin:0;min-width:0}
+   #reset .reset-still-grid figure:first-child{grid-column:1/-1}
+   #reset .reset-still-grid button{display:block;width:100%;padding:0;border:0;background:#050505;cursor:zoom-in;aspect-ratio:16/9;overflow:hidden}
+   #reset .reset-still-grid img{display:block;width:100%;height:100%;object-fit:contain}
+   #reset .reset-still-grid figcaption{display:flex;justify-content:space-between;padding:8px 0 16px;font-size:12px;opacity:.7}
+   #reset .reset-code{margin:clamp(28px,4vw,62px) 0;border-top:1px solid color-mix(in srgb,currentColor 19%,transparent);padding-top:24px}
+   #reset .reset-code-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--tile-gap,12px)}
+   #reset .reset-code figure{margin:0;min-width:0;background:#080808;color:#e1e0d9;border:1px solid #252525}
+   #reset .reset-code figcaption{display:flex;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid #252525;color:#b7b7b7;font:11px monospace}
+   #reset .reset-code pre{margin:0;padding:20px 16px;overflow:auto;font:clamp(10px,1vw,14px)/1.65 monospace;tab-size:2;white-space:pre}
+   #reset .reset-code .syntax{color:#df8fba}
+   #reset .reset-code .number{color:#b4cd96}
+   #reset .reset-code p{font-size:12px;line-height:1.5;margin:0;padding:0 16px 16px;color:#a9a9a9}
+   @media(max-width:600px){#reset .reset-still-grid,#reset .reset-code-grid{grid-template-columns:1fr}}
+   `;
+   document.head.append(style);
+   const selected=document.createElement('section');selected.className='reset-selected';
+   selected.innerHTML='<h2>Selected states</h2><div class="reset-still-grid"></div>';
+   process.before(selected);
+   const grid=selected.querySelector('.reset-still-grid');
+   const states=[['seed-19373.webp','19373'],['seed-4291.webp','4291'],['seed-73882.webp','73882'],['state-01.webp','54127'],['state-02.webp','82519'],['state-03.webp','31789'],['state-04.webp','90217'],['state-05.webp','67421'],['state-06.webp','13697']];
+   states.forEach(([file,s],index)=>{
+     const figure=document.createElement('figure'),button=document.createElement('button'),img=document.createElement('img'),cap=document.createElement('figcaption');
+     const url='/test/media/reset/'+file;button.type='button';button.setAttribute('aria-label','Fullscreen selected state '+(index+1));img.alt='RESET selected state, seed '+s;img.loading='lazy';img.decoding='async';
+     cap.innerHTML='<span>STATE '+String(index+1).padStart(2,'0')+'</span><span>SEED '+s+'</span>';
+     img.addEventListener('error',()=>figure.remove(),{once:true});button.addEventListener('click',()=>openFullscreen(overlay,null,url));button.append(img);figure.append(button,cap);grid.append(figure);img.src=url;
+   });
+   const code=document.createElement('section');code.className='reset-code';
+   code.innerHTML='<h2>System excerpts</h2><div class="reset-code-grid"></div>';
+   const excerpts=[
+     ['01 / GENETIC INHERITANCE','ecology-final.js',`const g = parent
+  ? parent.g.slice()
+  : new Float32Array(56);
+
+if (parent && partner) {
+  for (let i = 0; i < g.length; i++)
+    if (R() < .24) g[i] = partner.g[i];
+  modules =
+    (modules & Math.floor(R()*8)) |
+    (partner.modules & Math.floor(R()*8));
+  stats.hybridBirths++;
+}`,'Genome recombination and inherited behavioural modules.'],
+     ['02 / ENVIRONMENTAL FEEDBACK','ecology-final.js',`const supply =
+  (.025 + .065*(conduct[k] || 0)
+    + .028*(external ? external[r] || 0 : 0))
+  * (.8 + .4*refuge[k]);
+
+food[k] = clamp(food[k] + dt*4*(
+  supply*climate[r]*(1-food[k])
+  - (1-Math.min(1,climate[r]))*.12*food[k]
+));
+ghost[k] *= Math.exp(-dt*4/120);
+signalNext[k] = clamp(s + dt*4*(
+  .23*(total/Math.max(n,1)-s) - .14*s
+));`,'Resource renewal, decay and diffusion through neighbouring cells.']
+   ];
+   for(const [title,file,sourceCode,description] of excerpts){
+     const figure=document.createElement('figure'),cap=document.createElement('figcaption'),pre=document.createElement('pre'),desc=document.createElement('p');
+     cap.innerHTML='<span>'+title+'</span><span>'+file+'</span>';
+     // Token highlighting; text is never interpreted as HTML.
+     const parts=sourceCode.split(/(\\b(?:const|new|if|for|let)\\b|\\b\\d+(?:\\.\\d+)?\\b|\\.\\d+)/g);
+     for(const part of parts){const span=document.createElement('span');span.textContent=part;if(/^(const|new|if|for|let)$/.test(part))span.className='syntax';else if(/^\\d|^\\.\\d/.test(part))span.className='number';pre.append(span);}
+     desc.textContent=description;figure.append(cap,pre,desc);code.querySelector('.reset-code-grid').append(figure);
+   }
+   process.after(code);
+ }
  document.addEventListener('visibilitychange',sync);window.addEventListener('lifeafterlogic:route-change',sync);motion.addEventListener?.('change',sync);
  link.href=source(seed,layout,false);sync();
 })();
