@@ -1,0 +1,50 @@
+name: Render RESET selected states
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/reset-selected-states.yml'
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          mkdir -p /tmp/reset-site
+          ln -s "$GITHUB_WORKSPACE" /tmp/reset-site/test
+          python3 -m http.server 8765 --directory /tmp/reset-site &
+          node <<'NODE'
+          const {chromium}=require('playwright');
+          (async()=>{
+            const b=await chromium.launch({args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+            const states=[[54127,'braided-spines',12],[82519,'open-court',18],[31789,'strata',15],[90217,'interlocked-courts',20],[67421,'archipelago',16],[13697,'asymmetric-loom',14]];
+            try {
+              for (const [i,[seed,layout,age]] of states.entries()){
+                const p=await b.newPage({viewport:{width:1200,height:675},deviceScaleFactor:1});
+                await p.goto('http://127.0.0.1:8765/test/media/reset/versions/v.03/final.html#study=10&seed='+seed+'&layout='+layout+'&validate=1');
+                await p.waitForFunction(()=>window.__resetDiagnostics?.().gpu&&window.__resetDiagnostics().frames>2,null,{timeout:90000});
+                await p.evaluate(age=>{document.getElementById('back')?.remove();window.__resetAdvance(age)},age);
+                await p.locator('#art').screenshot({path:'/tmp/state-'+String(i+1).padStart(2,'0')+'.png',timeout:90000});
+                await p.close();
+              }
+            }finally{await b.close()}
+          })().catch(e=>{console.error(e);process.exit(1)});
+          NODE
+          python -m pip install pillow --quiet
+          python - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          for f in sorted(Path('/tmp').glob('state-*.png')):
+              Image.open(f).convert('RGB').save(Path('media/reset')/(f.stem+'.webp'),quality=94,method=6)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add media/reset/state-*.webp
+          git diff --cached --quiet || (git commit -m "Add six captured RESET evolutionary states" && git pull --rebase && git push)
