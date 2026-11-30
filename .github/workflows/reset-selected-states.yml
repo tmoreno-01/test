@@ -1,4 +1,4 @@
-name: Render five RESET microstructure details
+name: Render three new RESET stills from distinct seeds
 on:
   workflow_dispatch:
   push:
@@ -12,11 +12,11 @@ concurrency:
 jobs:
   render:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        panel: [1, 2, 3, 4, 5]
+        panel: [1, 2, 5]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,7 +26,7 @@ jobs:
         run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
-          python -m pip install pillow --quiet
+          python -m pip install pillow numpy --quiet
       - name: Render native canvas without animation overhead
         env:
           PANEL: ${{ matrix.panel }}
@@ -50,13 +50,11 @@ jobs:
           const assert=require('node:assert/strict');
           (async()=>{
             const panel=Number(process.env.PANEL);
-            const [seed,layout,width,age]=[
-              [31789,'strata',5120,5],
-              [54127,'braided-spines',4096,5],
-              [82519,'open-court',4096,5],
-              [67421,'archipelago',4096,5],
-              [73882,'unequal-register',4096,5]
-            ][panel-1];
+            const [seed,layout,width,age]=({
+              1:[61039,'woven',5120,12],
+              2:[61045,'orthogonal-delta',6144,8],
+              5:[61031,'interlace',6144,10]
+            })[panel];
             const browser=await chromium.launch({args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
             try{
               const p=await browser.newPage({viewport:{width:1000,height:700},deviceScaleFactor:1});
@@ -83,32 +81,38 @@ jobs:
           mkdir -p detail
           python - <<'PY'
           import os
-          from PIL import Image, ImageFilter, ImageStat
+          from PIL import Image
           from pathlib import Path
+          import numpy as np
           panel=int(os.environ['PANEL'])
-          specs=[(.46,.51,.18,2.1),(.68,.72,.14,1.08),(.72,.68,.17,1.32),(.72,.57,.16,1.32),(.77,.76,.13,1.32)]
-          cx,cy,fraction,aspect=specs[panel-1]
+          fraction,aspect={1:(.22,2.4),2:(.085,1.92),5:(.085,.97)}[panel]
           im=Image.open('/tmp/master.png').convert('RGB')
           w,h=im.size
-          assert w==(5120 if panel==1 else 4096)
+          assert w==(5120 if panel==1 else 6144)
           cw=min(round(w*fraction),int(h*aspect));ch=round(cw/aspect)
+          # Survey the actual canvas for nonuniform, intricate structures, not
+          # empty regions or repetitive bright slabs. Keep native crop pixels.
           best=None
-          for dx in (-.09,-.045,0,.045,.09):
-              for dy in (-.09,-.045,0,.045,.09):
-                  x=max(0,min(w-cw,round(w*(cx+dx)-cw/2)))
-                  y=max(0,min(h-ch,round(h*(cy+dy)-ch/2)))
+          for y in range(int(h*.04),h-ch-int(h*.04)+1,max(1,ch//3)):
+              for x in range(int(w*.04),w-cw-int(w*.04)+1,max(1,cw//3)):
                   crop=im.crop((x,y,x+cw,y+ch))
-                  grey=crop.convert('L')
-                  edge=ImageStat.Stat(grey.filter(ImageFilter.FIND_EDGES)).mean[0]
-                  mean=ImageStat.Stat(grey).mean[0]
-                  sat=ImageStat.Stat(crop.convert('HSV')).mean[1]
-                  score=edge+.14*sat-.14*abs(mean-73)-10*(abs(dx)+abs(dy))
+                  ar=np.asarray(crop,dtype=np.float32)/255
+                  lum=ar.mean(axis=2)
+                  bright=lum>.35
+                  occupancy=bright.mean()
+                  if not .12<occupancy<.68:continue
+                  edge=(np.abs(np.diff(lum,axis=0)).mean()+np.abs(np.diff(lum,axis=1)).mean())/2
+                  chroma=((ar.max(axis=2)-ar.min(axis=2))>.18).mean()
+                  tiles=np.array([v.mean() for row in np.array_split(bright,4,axis=0) for v in np.array_split(row,5,axis=1)])
+                  varied=tiles.std()
+                  filled=((tiles>.82)|(tiles<.025)).mean()
+                  score=3*edge+2.5*chroma+1.4*varied-.7*filled-.4*abs(occupancy-.35)
                   if best is None or score>best[0]:best=(score,crop,x,y)
+          assert best is not None,'No interesting populated crop found'
           score,crop,x,y=best
-          assert score>5,'Insufficient visual content'
-          out=Path('detail')/('gallery-detail-%02d.webp'%panel)
+          out=Path('detail')/('stills-v14-%02d.webp'%panel)
           crop.save(out,lossless=True,method=6)
-          print(out,crop.size,'native master',w,h,'crop',x,y,'score',round(score,2))
+          print(out,crop.size,'native master',w,h,'crop',x,y,'score',round(score,3))
           PY
       - uses: actions/upload-artifact@v4
         with:
@@ -126,8 +130,31 @@ jobs:
           path: media/reset
           merge-multiple: true
       - run: |
-          test "$(find media/reset -maxdepth 1 -name 'gallery-detail-*.webp' | wc -l)" -eq 5
+          python3 - <<'PY'
+          from pathlib import Path
+          import re,base64
+          root=Path('media/reset')
+          assets={i:root/('stills-v14-%02d.webp'%i) for i in (1,2,5)}
+          assert all(p.is_file() and p.stat().st_size>100 for p in assets.values())
+          paths=[Path('about.html'),Path('about/index.html'),Path('experiments.html')]+list(Path('experiments').rglob('*.html'))
+          labels={1:'Evolving violet and coral woven structures',2:'Close-up of orange and gold cellular interactions',5:'Close-up of blue and cyan interlaced pixel structures'}
+          changed=[]
+          for p in paths:
+              c=p.read_text()
+              if 'data-gallery-version="stills-14-layout"' not in c:continue
+              for i,asset in assets.items():
+                  path='/test/'+asset.as_posix()
+                  data=base64.b64encode(asset.read_bytes()).decode()
+                  pattern=r'<figure><a href="[^"]+" class="reset-detail-link" aria-label="Enlarge RESET artwork detail '+str(i)+r'"><img[^>]*></a></figure>'
+                  replacement='<figure><a href="'+path+'" class="reset-detail-link" aria-label="Enlarge RESET artwork detail '+str(i)+'"><img src="data:image/webp;base64,'+data+'" alt="'+labels[i]+'" loading="lazy" decoding="async"></a></figure>'
+                  c,count=re.subn(pattern,lambda m:replacement,c)
+                  assert count==1,(p,i,count)
+              c=c.replace('data-gallery-version="stills-14-layout"','data-gallery-version="stills-14-native"')
+              p.write_text(c)
+              changed.append(p)
+          assert len(changed)==12,changed
+          PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add media/reset/gallery-detail-*.webp
-          git diff --cached --quiet || (git commit -m "Publish five native-resolution RESET microstructure crops" && git pull --rebase && git push)
+          git add media/reset/stills-v14-*.webp about.html about/index.html experiments.html experiments/
+          git diff --cached --quiet || (git commit -m "Publish three distinct native RESET microstructure stills" && git pull --rebase && git push)
