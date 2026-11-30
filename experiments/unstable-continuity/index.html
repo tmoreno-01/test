@@ -496,6 +496,11 @@ html:not(.home-route){--gutter:max(18px,2.45vw);--tile-gap:max(5px,.65vw)}
  #experiments .experiment-grid{grid-template-columns:minmax(0,1fr)}
  #experiments .experiment-grid > a.experiment-tile{grid-column:auto;grid-row:auto;height:auto;aspect-ratio:16/9}
 }
+/* Every variation has a real, seed-specific visual even when its simulation is paused. */
+.reset-previews .reset-preview > img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;pointer-events:none;background:#050505}
+.reset-previews .reset-preview > iframe{opacity:0;transition:opacity 160ms ease}
+.reset-previews .reset-preview > iframe.is-ready{opacity:1}
+@media(prefers-reduced-motion:reduce){.reset-previews .reset-preview > iframe{transition:none}}
 </style>
 </head>
 <body>
@@ -638,9 +643,9 @@ syncLoaderLogo();
       
       <div class="study-gallery-heading"><h2>Variations</h2></div>
       <div class="reset-previews">
-        <figure><div class="reset-preview" data-study="10" data-seed="19373" data-layout="offset-atria"><span>View composition</span></div><figcaption><button type="button" aria-label="View variation 01">01 ↗</button></figcaption></figure>
-        <figure><div class="reset-preview" data-study="10" data-seed="4291" data-layout="faulted-spines"><span>View composition</span></div><figcaption><button type="button" aria-label="View variation 02">02 ↗</button></figcaption></figure>
-        <figure><div class="reset-preview" data-study="10" data-seed="73882" data-layout="unequal-register"><span>View composition</span></div><figcaption><button type="button" aria-label="View variation 03">03 ↗</button></figcaption></figure>
+        <figure><div class="reset-preview" data-study="10" data-seed="19373" data-layout="offset-atria"><img src="/test/media/reset/seed-19373.webp" alt="Reset — variation 01" loading="lazy" decoding="async"></div><figcaption><button type="button" aria-label="View variation 01">01 ↗</button></figcaption></figure>
+        <figure><div class="reset-preview" data-study="10" data-seed="4291" data-layout="faulted-spines"><img src="/test/media/reset/seed-4291.webp" alt="Reset — variation 02" loading="lazy" decoding="async"></div><figcaption><button type="button" aria-label="View variation 02">02 ↗</button></figcaption></figure>
+        <figure><div class="reset-preview" data-study="10" data-seed="73882" data-layout="unequal-register"><img src="/test/media/reset/seed-73882.webp" alt="Reset — variation 03" loading="lazy" decoding="async"></div><figcaption><button type="button" aria-label="View variation 03">03 ↗</button></figcaption></figure>
       </div>
       
 
@@ -1030,7 +1035,7 @@ function loadExperimentMedia() {
   if (document.getElementById('experiments').hidden && document.getElementById('gaussian').hidden && document.getElementById('neural').hidden && document.getElementById('reset').hidden) return;
   import('/test/experiment-media.js?v=006');
   if(!document.getElementById('neural').hidden){import('/test/neural-media.js?v=3');import('/test/neural-stills.js?v=1');}
-  if(!document.getElementById('reset').hidden)import('/test/reset-final-media.js?v=1');
+  if(!document.getElementById('reset').hidden)import('/test/reset-final-media.js?v=2');
 }
 window.addEventListener('lifeafterlogic:route-change', loadExperimentMedia);
 loadExperimentMedia();

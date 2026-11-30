@@ -21,7 +21,12 @@
    caption.textContent=paused?'Paused · current state retained':'Live system';
    const candidate=on&&!playing&&!motion.matches&&!full?previews.filter(p=>(ratios.get(p)||0)>.18).sort((a,b)=>ratios.get(b)-ratios.get(a))[0]:null;
    if(activePreview!==candidate){if(activePreview){const old=activePreview.querySelector('iframe');message(old,'study-visibility',{visible:false});old?.remove();}activePreview=candidate||null;}
-   if(activePreview&&!activePreview.querySelector('iframe')){const p=activePreview,f=makeFrame(Number(p.dataset.seed),p.dataset.layout);p.append(f);f.addEventListener('load',()=>message(f,'study-visibility',{visible:activePreview===p&&!document.hidden&&!page.hidden}));}
+   if(activePreview&&!activePreview.querySelector('iframe')){const p=activePreview,f=makeFrame(Number(p.dataset.seed),p.dataset.layout);p.append(f);f.addEventListener('load',()=>{
+       const on=activePreview===p&&!document.hidden&&!page.hidden;
+       message(f,'study-visibility',{visible:on});
+       // Preserve the seed still underneath until the simulation has painted.
+       if(on&&f.contentDocument?.querySelector('canvas'))setTimeout(()=>{if(activePreview===p&&f.isConnected&&!document.hidden&&!page.hidden)f.classList.add('is-ready');},220);
+     });}
  }
  function update(s,l,scroll=false){seed=s;layout=l;manual=true;paused=false;if(frame){frame.remove();frame=null;}link.href=source(seed,layout,false);if(scroll)hero.scrollIntoView({behavior:motion.matches?'instant':'smooth',block:'start'});sync();}
  for(const p of previews){const card=p.closest('figure'),open=()=>update(Number(p.dataset.seed),p.dataset.layout,true);card.querySelector('button').addEventListener('click',open);p.addEventListener('click',open);}
