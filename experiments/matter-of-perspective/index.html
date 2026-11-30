@@ -659,7 +659,7 @@ syncLoaderLogo();
         <figure><div class="neural-portrait"><video class="neural-video" data-source="https://media.tyronemoreno.com/motion/sidetrack-web.mp4" data-mobile="https://media.tyronemoreno.com/motion/phone/sidetrack-mobile.mp4" poster="/test/media/unstable-continuity/sidetrack.webp" muted loop playsinline controls preload="none" aria-label="Sidetrack — neural motion study"></video></div><figcaption>Sidetrack</figcaption></figure>
       </div>
       <div class="neural-regional" aria-label="Regional motion study and selected frame">
-        <figure class="regional-film"><video class="neural-video" data-source="https://lifeafterlogic.com/media/mismemories/regional.mp4" poster="/test/media/mismemories-studies/regional.webp" muted loop playsinline controls preload="none" aria-label="Regional — neural motion study"></video></figure>
+        <figure class="regional-film"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/regional-hq.mp4" poster="/test/media/mismemories-studies/regional.webp" muted loop playsinline controls preload="none" aria-label="Regional — neural motion study"></video></figure>
         <figure class="regional-still"><img id="regional-still" src="/test/media/mismemories-studies/regional.webp" alt="Selected frame from Regional" width="1280" height="720" loading="lazy" decoding="async"></figure>
       </div>
       
@@ -1084,7 +1084,7 @@ loadHomeViewer();
 function loadExperimentMedia() {
   if (document.getElementById('experiments').hidden && document.getElementById('gaussian').hidden && document.getElementById('neural').hidden && document.getElementById('reset').hidden) return;
   import('/test/experiment-media.js?v=007');
-  if(!document.getElementById('neural').hidden){import('/test/neural-media.js?v=3');import('/test/neural-stills.js?v=1');}
+  if(!document.getElementById('neural').hidden){import('/test/neural-media.js?v=4');import('/test/neural-stills.js?v=1');}
   if(!document.getElementById('reset').hidden)import('/test/reset-final-media-detail-v11.js');
 }
 window.addEventListener('lifeafterlogic:route-change', loadExperimentMedia);
