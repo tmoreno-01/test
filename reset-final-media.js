@@ -116,9 +116,11 @@
    #reset .reset-still-grid button{display:block;width:100%;height:100%;padding:0;border:0;background:#050505;cursor:zoom-in;overflow:hidden}
    #reset .reset-still-grid img{display:block;width:100%;height:100%;object-fit:cover;image-rendering:auto}
    #reset .reset-still-grid figure:nth-child(1) img,#reset .reset-still-grid figure:nth-child(3) img{object-fit:contain}
-   #reset .reset-still-grid figure:nth-child(2) img.is-fallback{object-position:50% 42%;transform:scale(1.45)}
-   #reset .reset-still-grid figure:nth-child(4) img.is-fallback{object-position:47% 56%;transform:scale(1.65)}
-   #reset .reset-still-grid figure:nth-child(5) img.is-fallback{object-position:55% 48%;transform:scale(1.4)}
+   /* The macro exports already contain the crop. Preserve their pixel edges. */
+   #reset .reset-still-grid figure:nth-child(2) img,#reset .reset-still-grid figure:nth-child(5) img{image-rendering:pixelated}
+   #reset .reset-still-grid figure:nth-child(2) img.is-fallback{object-position:center;transform-origin:61% 75%;transform:scale(3.4)}
+   #reset .reset-still-grid figure:nth-child(4) img{object-position:47% 56%;transform:scale(1.35)}
+   #reset .reset-still-grid figure:nth-child(5) img.is-fallback{object-position:70% 65%;transform-origin:67% 73%;transform:scale(2.9)}
    @media(max-width:600px){
      #reset .reset-still-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:55cqw 56cqw 48cqw}
      #reset .reset-still-grid figure:nth-child(1){grid-column:1/-1}
@@ -141,16 +143,16 @@
    const grid=selected.querySelector('.reset-still-grid');
    // Full compositions and native-resolution, deliberately framed detail exports.
    const states=[
-     ['gallery-hd-01.webp','gallery-01.webp','Wide composition'],
-     ['gallery-hd-02.webp','gallery-02.webp','Close-up of fine architectural structures'],
-     ['gallery-hd-03.webp','gallery-03.webp','Vertical composition'],
-     ['gallery-hd-04.webp','gallery-04.webp','Close-up of interlocking patterns and colour'],
-     ['gallery-hd-05.webp','gallery-05.webp','Close-up of dense vertical structures']
+     ['gallery-01.webp',null,'Wide composition'],
+     ['gallery-macro-02.webp','gallery-02.webp','Extreme close-up of fine architectural structures'],
+     ['gallery-03.webp',null,'Vertical composition'],
+     ['gallery-04.webp',null,'Close-up of interlocking patterns and colour'],
+     ['gallery-macro-05.webp','gallery-05.webp','Extreme close-up of dense vertical structures']
    ];
    states.forEach(([file,fallback,description],index)=>{
      const figure=document.createElement('figure'),button=document.createElement('button'),img=document.createElement('img');
      const base='/test/media/reset/';button.type='button';button.setAttribute('aria-label','Enlarge RESET artwork '+(index+1));img.alt='RESET — '+description;img.loading='lazy';img.decoding='async';
-     img.addEventListener('error',()=>{if(!img.classList.contains('is-fallback')){img.classList.add('is-fallback');img.src=base+fallback;}});
+     img.addEventListener('error',()=>{if(fallback&&!img.classList.contains('is-fallback')){img.classList.add('is-fallback');img.src=base+fallback;}});
      button.addEventListener('click',()=>openFullscreen(overlay,null,img.currentSrc||img.src));button.append(img);figure.append(button);grid.append(figure);img.src=base+file;
    });
    const code=document.createElement('section');code.className='reset-code';

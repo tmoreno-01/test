@@ -1,4 +1,4 @@
-name: Render RESET gallery at native resolution
+name: Render RESET macro details
 on:
   workflow_dispatch:
   push:
@@ -18,16 +18,22 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: |
+      - name: Install renderer
+        run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
+          python -m pip install pillow --quiet
+      - name: Capture native-resolution pixels directly
+        run: |
           python3 - <<'PY'
           from pathlib import Path
           p=Path('media/reset/versions/v.03/final.html')
           source=p.read_text()
           old="const target=q.has('cpu')?650:preview?850:(navigator.maxTouchPoints>0&&screen.width<800?850:1200);"
           assert old in source
-          source=source.replace(old,"const target=q.get('captureWidth')==='3000'?3000:2400;")
+          source=source.replace(old,"const target=4096;")
+          assert 'requestAnimationFrame(frame);' in source
+          source=source.replace('requestAnimationFrame(frame);','')
           p.with_name('gallery-capture.html').write_text(source)
           PY
           mkdir -p /tmp/reset-site
@@ -35,56 +41,68 @@ jobs:
           python3 -m http.server 8765 --directory /tmp/reset-site &
           node <<'NODE'
           const {chromium}=require('playwright');
+          const fs=require('node:fs');
           const assert=require('node:assert/strict');
           (async()=>{
-            const b=await chromium.launch({args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-            const states=[
-              [31789,'strata',15,2400],
-              [54127,'braided-spines',12,3000],
-              [82519,'open-court',18,2400],
-              [67421,'archipelago',16,3000],
-              [73882,'unequal-register',18,3000]
-            ];
-            try{
-              for(const [i,[seed,layout,age,width]] of states.entries()){
-                const p=await b.newPage({viewport:{width,height:Math.round(width*.625)},deviceScaleFactor:1});
-                await p.goto('http://127.0.0.1:8765/test/media/reset/versions/v.03/gallery-capture.html#study=10&seed='+seed+'&layout='+layout+'&validate=1&captureWidth='+width);
-                await p.waitForFunction(()=>window.__resetDiagnostics?.().gpu&&window.__resetDiagnostics().frames>2,null,{timeout:180000});
-                const size=await p.locator('#art').evaluate(c=>({width:c.width,height:c.height}));
-                assert.equal(size.width,width);
-                await p.setViewportSize(size);
-                await p.evaluate(age=>{document.getElementById('back')?.remove();window.__resetAdvance(age)},age);
-                await p.locator('#art').screenshot({path:'/tmp/master-'+String(i+1).padStart(2,'0')+'.png',timeout:180000});
-                await p.close();
-              }
-            }finally{await b.close()}
+            const states=[[2,54127,'braided-spines',8],[5,73882,'unequal-register',8]];
+            for(const [i,seed,layout,age] of states){
+              const browser=await chromium.launch({args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
+              try{
+                const p=await browser.newPage({viewport:{width:1000,height:700},deviceScaleFactor:1});
+                p.on('pageerror',e=>console.error(e));
+                await p.goto('http://127.0.0.1:8765/test/media/reset/versions/v.03/gallery-capture.html#study=10&seed='+seed+'&layout='+layout+'&validate=1',{timeout:240000});
+                await p.waitForFunction(()=>typeof window.__resetAdvance==='function',null,{timeout:240000});
+                const result=await p.evaluate(age=>{
+                  const c=document.querySelector('#art');
+                  if(c.width!==4096)throw Error('Unexpected native canvas width: '+c.width);
+                  // No animation loop competing for CPU/GPU time during capture.
+                  window.__resetAdvance(age);
+                  return {width:c.width,height:c.height,png:c.toDataURL('image/png')};
+                },age);
+                assert.equal(result.width,4096);
+                assert.ok(result.png.startsWith('data:image/png;base64,'));
+                fs.writeFileSync('/tmp/master-'+i+'.png',Buffer.from(result.png.split(',')[1],'base64'));
+                console.log('Captured',i,result.width,result.height);
+              }finally{await browser.close()}
+            }
           })().catch(e=>{console.error(e);process.exit(1)});
           NODE
-          python -m pip install pillow --quiet
+      - name: Frame and export two macro crops
+        run: |
           python - <<'PY'
-          from PIL import Image
+          from PIL import Image, ImageFilter, ImageStat
           from pathlib import Path
-          # Detail exports use actual source pixels. No interpolation or upscaling.
-          # Centre x/y, fraction of source width, target aspect.
-          crops={2:(.53,.46,.48,1.08),4:(.47,.55,.49,1.32),5:(.58,.51,.48,1.32)}
-          for i in range(1,6):
-              im=Image.open('/tmp/master-%02d.png'%i).convert('RGB')
+          # Select a dense local structure near the art-directed focal point.
+          # Crop real pixels, never resize or interpolate the exported image.
+          specs={2:(.61,.75,1.08),5:(.67,.73,1.32)}
+          for i,(cx,cy,aspect) in specs.items():
+              im=Image.open('/tmp/master-%d.png'%i).convert('RGB')
               w,h=im.size
-              assert w==(3000 if i in crops else 2400)
-              if i in crops:
-                  cx,cy,fraction,aspect=crops[i]
-                  cw=min(round(w*fraction),round(h*aspect))
-                  ch=round(cw/aspect)
-                  left=max(0,min(w-cw,round(w*cx-cw/2)))
-                  top=max(0,min(h-ch,round(h*cy-ch/2)))
-                  im=im.crop((left,top,left+cw,top+ch))
-                  assert min(im.size)>=700
-              out=Path('media/reset')/('gallery-hd-%02d.webp'%i)
-              im.save(out,lossless=True,method=6)
-              print(out,im.size)
+              assert w==4096
+              cw=1120
+              ch=round(cw/aspect)
+              assert ch<=h
+              best=None
+              for dx in (-.12,-.06,0,.06,.12):
+                  for dy in (-.12,-.06,0,.06,.12):
+                      left=max(0,min(w-cw,round(w*(cx+dx)-cw/2)))
+                      top=max(0,min(h-ch,round(h*(cy+dy)-ch/2)))
+                      crop=im.crop((left,top,left+cw,top+ch))
+                      sample=crop.resize((224,round(224/aspect)),Image.Resampling.BOX)
+                      grey=sample.convert('L')
+                      mean=ImageStat.Stat(grey).mean[0]
+                      edge=ImageStat.Stat(grey.filter(ImageFilter.FIND_EDGES)).mean[0]
+                      saturation=ImageStat.Stat(sample.convert('HSV')).mean[1]
+                      score=edge+.13*saturation-.16*abs(mean-65)-8*(abs(dx)+abs(dy))
+                      if best is None or score>best[0]:best=(score,crop,left,top)
+              score,crop,left,top=best
+              assert score>5, 'Capture has insufficient visual detail'
+              out=Path('media/reset')/('gallery-macro-%02d.webp'%i)
+              crop.save(out,lossless=True,method=6)
+              print(out,crop.size,'source',w,h,'crop',left,top,'score',round(score,2))
           PY
           rm media/reset/versions/v.03/gallery-capture.html
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add media/reset/gallery-hd-*.webp
-          git diff --cached --quiet || (git commit -m "Export two full RESET compositions and three native pixel detail crops" && git pull --rebase && git push)
+          git add media/reset/gallery-macro-*.webp
+          git diff --cached --quiet || (git commit -m "Add two native 4096px RESET macro crops" && git pull --rebase && git push)
