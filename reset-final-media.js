@@ -74,7 +74,7 @@
    if(full){mount();exitSurface.hidden=false;fullLabel.textContent='Exit fullscreen';}
    else{
      overlay.hidden=false;
-     if(still){stillFrame=document.createElement('img');stillFrame.src=still;stillFrame.alt='RESET selected state';stillFrame.style.cssText='display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;';overlay.append(stillFrame);}else{
+     if(still){stillFrame=document.createElement('img');stillFrame.src=still;stillFrame.alt='RESET selected state';stillFrame.style.cssText='display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;pointer-events:none;';overlay.append(stillFrame);}else{
      const f=makeFrame(Number(p.dataset.seed),p.dataset.layout,false);
      f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;';
      variationFrame=f;
@@ -135,29 +135,19 @@
    selected.innerHTML='<h2>Selected states</h2><div class="reset-still-grid"></div>';
    process.before(selected);
    const grid=selected.querySelector('.reset-still-grid');
-   // All five are local details. Crop the existing clean native images
-   // immediately if the new ultra-resolution exports have not deployed yet.
+   // These are the five published, native-resolution detail crops, not full images.
    const states=[
-     ['gallery-detail-01.webp','gallery-01.webp','Fine interlocking horizontal traces',.46,.51,.18,2.1],
-     ['gallery-detail-02.webp','gallery-02.webp','Blue microstructure and pixel lattice',.68,.72,.14,1.08],
-     ['gallery-detail-03.webp','gallery-03.webp','Red and white mutations at a structural boundary',.72,.68,.17,1.32],
-     ['gallery-detail-04.webp','gallery-04.webp','Orange and cyan fragments and construction lines',.72,.57,.16,1.32],
-     ['gallery-detail-05.webp','gallery-05.webp','Green and white dense vertical microstructure',.77,.76,.13,1.32]
+     ['gallery-detail-01.webp','Horizontal traces and mutation'],
+     ['gallery-detail-02.webp','Blue lattice and microstructure'],
+     ['gallery-detail-03.webp','Pigment at a structural boundary'],
+     ['gallery-detail-04.webp','Fragmented construction lines'],
+     ['gallery-detail-05.webp','Dense green and white microstructure']
    ];
-   states.forEach(([file,fallback,description,cx,cy,fraction,aspect],index)=>{
+   states.forEach(([file,description],index)=>{
      const figure=document.createElement('figure'),button=document.createElement('button'),img=document.createElement('img');
-     const base='/test/media/reset/';let fallbackPending=false,usingFallback=false;
+     const url='/test/media/reset/'+file+'?v=detail-final';
      button.type='button';button.setAttribute('aria-label','Enlarge RESET detail '+(index+1));img.alt='RESET — '+description;img.loading='lazy';img.decoding='async';
-     img.addEventListener('error',()=>{if(!usingFallback){usingFallback=true;fallbackPending=true;img.src=base+fallback;}});
-     img.addEventListener('load',()=>{
-       if(!fallbackPending)return;fallbackPending=false;
-       const w=img.naturalWidth,h=img.naturalHeight,cw=Math.min(Math.round(w*fraction),Math.floor(h*aspect)),ch=Math.round(cw/aspect);
-       const x=Math.max(0,Math.min(w-cw,Math.round(w*cx-cw/2))),y=Math.max(0,Math.min(h-ch,Math.round(h*cy-ch/2)));
-       const canvas=document.createElement('canvas');canvas.width=cw;canvas.height=ch;
-       const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(img,x,y,cw,ch,0,0,cw,ch);
-       img.src=canvas.toDataURL('image/png');
-     });
-     button.addEventListener('click',()=>openFullscreen(overlay,null,img.currentSrc||img.src));button.append(img);figure.append(button);grid.append(figure);img.src=base+file;
+     button.addEventListener('click',()=>openFullscreen(overlay,null,url));button.append(img);figure.append(button);grid.append(figure);img.src=url;
    });
    const code=document.createElement('section');code.className='reset-code';
    code.innerHTML='<h2>System excerpts</h2><div class="reset-code-grid"></div>';
