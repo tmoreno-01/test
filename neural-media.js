@@ -77,37 +77,5 @@
     if (motion.matches) videos.forEach(video => video.pause());
     else { active.clear(); sync(); }
   });
-  // Upgrade the local preview to a full-resolution frame, selected from the source film.
-  const regionalStill=section.querySelector("#regional-still");
-  const regionalFilm=section.querySelector(".regional-film video");
-  let regionalReady=false;
-  let regionalPending=false;
-  async function loadRegionalStill(){
-    if(!regionalStill||!regionalFilm||regionalReady||regionalPending||section.hidden||document.hidden)return;
-    regionalPending=true;
-    const v=document.createElement("video");
-    v.crossOrigin="anonymous";v.muted=true;v.playsInline=true;v.preload="auto";
-    const wait=(name,act)=>new Promise((resolve,reject)=>{
-      const done=()=>{clearTimeout(timer);v.removeEventListener(name,ok);v.removeEventListener("error",bad);};
-      const ok=()=>{done();resolve();};const bad=()=>{done();reject(Error(name));};
-      const timer=setTimeout(bad,10000);v.addEventListener(name,ok,{once:true});v.addEventListener("error",bad,{once:true});act();
-    });
-    try{
-      await wait("loadeddata",()=>{v.src=regionalFilm.dataset.source;v.load();});
-      await wait("seeked",()=>{v.currentTime=Math.min(3.5,Math.max(0,v.duration-.1));});
-      const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);
-      const blob=await new Promise(resolve=>c.toBlob(resolve,"image/webp",.94));
-      if(blob){
-        const frameURL=URL.createObjectURL(blob);
-        regionalStill.src=frameURL;
-        regionalFilm.poster=frameURL;
-        regionalReady=true;
-      }
-    }catch(_){/* Keep the genuine locally extracted preview on failure. */}
-    finally{regionalPending=false;v.pause();v.removeAttribute("src");v.load();}
-  }
-  if(regionalStill&&"IntersectionObserver" in window){
-    const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)&&!section.hidden&&!document.hidden){loadRegionalStill().then(()=>{if(regionalReady)io.disconnect();});}},{rootMargin:"80px"});io.observe(regionalStill);
-  }else if(regionalStill)loadRegionalStill();
   sync();
 })();

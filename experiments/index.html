@@ -444,13 +444,13 @@ main { padding-bottom: max(var(--gutter), 78px); }
 .study-process{margin-top:clamp(40px,5.2vw,78px)}
 .neural-study .study-heading h1{font-size:clamp(34px,5.7vw,94px)}
 .neural-study .study-media-caption{padding:9px 0 0}
-.neural-study .neural-loops{grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--tile-gap)}
+.neural-study .neural-loops.neural-motion-collage{grid-template-columns:minmax(0,1fr);gap:var(--tile-gap)}
+.neural-motion-row{display:grid;gap:var(--tile-gap);align-items:start;min-width:0}
+.neural-motion-row--portraits{grid-template-columns:repeat(4,minmax(0,1fr))}
+.neural-motion-row--mixed{grid-template-columns:minmax(0,81fr) minmax(0,256fr)}
+.neural-landscape{aspect-ratio:16/9;background:#080808;overflow:hidden}
+.neural-landscape video{display:block;width:100%;height:100%;object-fit:contain}
 .neural-study .neural-loops figcaption{font-size:11px;padding:8px 0 0}
-.neural-regional{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:var(--tile-gap);margin-top:clamp(18px,2vw,32px);align-items:stretch}
-.neural-regional figure{position:relative;margin:0;min-width:0;min-height:0;overflow:hidden;background:#080808}
-.neural-regional .regional-film{aspect-ratio:16/9}
-.neural-regional video,.neural-regional img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
-.neural-regional img{cursor:zoom-in;object-position:center}
 .neural-stills.neural-stills-collage{aspect-ratio:16/10}
 @media(min-width:601px) and (max-width:960px){
  .neural-study .study-heading h1{font-size:clamp(34px,5.5vw,74px)}
@@ -458,11 +458,11 @@ main { padding-bottom: max(var(--gutter), 78px); }
 @media(max-width:600px){
  .study-heading h1{font-size:clamp(40px,10vw,72px)}
  .neural-study .study-heading h1{font-size:clamp(34px,9.5vw,60px)}
- .neural-study .neural-loops{grid-template-columns:repeat(6,minmax(0,1fr))}
- .neural-study .neural-loops figure{grid-column:span 2}
- .neural-study .neural-loops figure:nth-child(n+4){grid-column:span 3}
- .neural-regional{grid-template-columns:1fr}
- .neural-regional .regional-still{aspect-ratio:16/9}
+ .neural-study .neural-loops.neural-motion-collage{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .neural-motion-row{display:contents}
+ .neural-motion-row--portraits figure{grid-column:span 2}
+ .neural-motion-row--portraits figure:nth-child(4),.neural-motion-row--mixed figure{grid-column:span 3}
+ .neural-motion-row--mixed .regional-film{grid-column:1/-1}
  .neural-stills.neural-stills-collage{aspect-ratio:2/5}
 }
 
@@ -671,16 +671,17 @@ syncLoaderLogo();
       <div class="study-hero neural-hero"><video class="neural-video" id="neural-hero-film" data-source="https://media.tyronemoreno.com/motion/upresunderground-web.mp4" data-mobile="https://media.tyronemoreno.com/motion/phone/upresunderground-mobile.mp4" poster="/test/media/unstable-continuity/upresunderground.webp" muted loop playsinline controls preload="none" aria-label="Underground — widescreen study — neural motion study"></video></div>
       <div class="study-media-caption"><span>Underground</span></div>
       <div class="study-gallery-heading"><h2>Motion studies</h2></div>
-      <div class="neural-loops" aria-label="Selected neural video loops">
-        <figure><div class="neural-portrait"><video class="neural-video" data-source="https://media.tyronemoreno.com/motion/highercar-web.mp4" data-mobile="https://media.tyronemoreno.com/motion/phone/highercar-mobile.mp4" poster="/test/media/unstable-continuity/highercar.webp" muted loop playsinline controls preload="none" aria-label="Highercar — neural motion study"></video></div><figcaption>Highercar</figcaption></figure>
-        <figure><div class="neural-portrait"><video class="neural-video" data-source="https://media.tyronemoreno.com/motion/citydreamer-web.mp4" data-mobile="https://media.tyronemoreno.com/motion/phone/citydreamer-mobile.mp4" poster="/test/media/unstable-continuity/citydreamer.webp" muted loop playsinline controls preload="none" aria-label="City Dreamer — neural motion study"></video></div><figcaption>City Dreamer</figcaption></figure>
-        <figure><div class="neural-portrait"><video class="neural-video" data-source="https://media.tyronemoreno.com/motion/highstreet-web.mp4" data-mobile="https://media.tyronemoreno.com/motion/phone/highstreet-mobile.mp4" poster="/test/media/unstable-continuity/highstreet.webp" muted loop playsinline controls preload="none" aria-label="High Street — neural motion study"></video></div><figcaption>High Street</figcaption></figure>
-        <figure><div class="neural-portrait"><video class="neural-video" data-source="https://media.tyronemoreno.com/motion/underground-web.mp4" data-mobile="https://media.tyronemoreno.com/motion/phone/underground-mobile.mp4" poster="/test/media/unstable-continuity/underground.webp" muted loop playsinline controls preload="none" aria-label="Underground — neural motion study"></video></div><figcaption>Underground</figcaption></figure>
-        <figure><div class="neural-portrait"><video class="neural-video" data-source="https://media.tyronemoreno.com/motion/sidetrack-web.mp4" data-mobile="https://media.tyronemoreno.com/motion/phone/sidetrack-mobile.mp4" poster="/test/media/unstable-continuity/sidetrack.webp" muted loop playsinline controls preload="none" aria-label="Sidetrack — neural motion study"></video></div><figcaption>Sidetrack</figcaption></figure>
-      </div>
-      <div class="neural-regional" aria-label="Regional motion study and selected frame">
-        <figure class="regional-film"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/regional-hq.mp4" poster="/test/media/mismemories-studies/regional.webp" muted loop playsinline controls preload="none" aria-label="Regional — neural motion study"></video></figure>
-        <figure class="regional-still"><img id="regional-still" src="/test/media/mismemories-studies/regional.webp" alt="Selected frame from Regional" width="1280" height="720" loading="lazy" decoding="async"></figure>
+      <div class="neural-loops neural-motion-collage" aria-label="Selected neural video loops">
+        <div class="neural-motion-row neural-motion-row--portraits">
+          <figure><div class="neural-portrait"><video class="neural-video" data-source="https://media.tyronemoreno.com/motion/highercar-web.mp4" data-mobile="https://media.tyronemoreno.com/motion/phone/highercar-mobile.mp4" poster="/test/media/unstable-continuity/highercar.webp" muted loop playsinline controls preload="none" aria-label="Highercar — neural motion study"></video></div><figcaption>Highercar</figcaption></figure>
+          <figure><div class="neural-portrait"><video class="neural-video" data-source="https://media.tyronemoreno.com/motion/citydreamer-web.mp4" data-mobile="https://media.tyronemoreno.com/motion/phone/citydreamer-mobile.mp4" poster="/test/media/unstable-continuity/citydreamer.webp" muted loop playsinline controls preload="none" aria-label="City Dreamer — neural motion study"></video></div><figcaption>City Dreamer</figcaption></figure>
+          <figure><div class="neural-portrait"><video class="neural-video" data-source="https://media.tyronemoreno.com/motion/highstreet-web.mp4" data-mobile="https://media.tyronemoreno.com/motion/phone/highstreet-mobile.mp4" poster="/test/media/unstable-continuity/highstreet.webp" muted loop playsinline controls preload="none" aria-label="High Street — neural motion study"></video></div><figcaption>High Street</figcaption></figure>
+          <figure><div class="neural-portrait"><video class="neural-video" data-source="https://media.tyronemoreno.com/motion/underground-web.mp4" data-mobile="https://media.tyronemoreno.com/motion/phone/underground-mobile.mp4" poster="/test/media/unstable-continuity/underground.webp" muted loop playsinline controls preload="none" aria-label="Underground — neural motion study"></video></div><figcaption>Underground</figcaption></figure>
+        </div>
+        <div class="neural-motion-row neural-motion-row--mixed">
+          <figure><div class="neural-portrait"><video class="neural-video" data-source="https://media.tyronemoreno.com/motion/sidetrack-web.mp4" data-mobile="https://media.tyronemoreno.com/motion/phone/sidetrack-mobile.mp4" poster="/test/media/unstable-continuity/sidetrack.webp" muted loop playsinline controls preload="none" aria-label="Sidetrack — neural motion study"></video></div><figcaption>Sidetrack</figcaption></figure>
+          <figure class="regional-film"><div class="neural-landscape"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/regional-hq.mp4" poster="/test/media/mismemories-studies/regional.webp" muted loop playsinline controls preload="none" aria-label="Regional — neural motion study"></video></div><figcaption>Regional</figcaption></figure>
+        </div>
       </div>
       
       <div class="study-gallery-heading"><h2>Film stills</h2></div>
@@ -1105,7 +1106,7 @@ loadHomeViewer();
 function loadExperimentMedia() {
   if (document.getElementById('experiments').hidden && document.getElementById('gaussian').hidden && document.getElementById('neural').hidden && document.getElementById('reset').hidden) return;
   import('/test/experiment-media.js?v=007');
-  if(!document.getElementById('neural').hidden){import('/test/neural-media.js?v=4');import('/test/neural-stills.js?v=1');}
+  if(!document.getElementById('neural').hidden){import('/test/neural-media.js?v=5');import('/test/neural-stills.js?v=1');}
   if(!document.getElementById('reset').hidden)import('/test/reset-final-media-detail-v11.js');
 }
 window.addEventListener('lifeafterlogic:route-change', loadExperimentMedia);
