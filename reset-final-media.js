@@ -108,12 +108,23 @@
    style.textContent=`
    #reset .reset-selected{margin-top:clamp(42px,6vw,94px)}
    #reset .reset-selected h2,#reset .reset-code h2{font-weight:400;letter-spacing:-.045em;margin:0 0 18px}
-   #reset .reset-still-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--tile-gap,12px)}
-   #reset .reset-still-grid figure{margin:0;min-width:0}
-   #reset .reset-still-grid figure:first-child{grid-column:1/-1}
-   #reset .reset-still-grid button{display:block;width:100%;padding:0;border:0;background:#050505;cursor:zoom-in;aspect-ratio:16/9;overflow:hidden}
-   #reset .reset-still-grid img{display:block;width:100%;height:100%;object-fit:contain}
-   #reset .reset-still-grid figcaption{display:flex;justify-content:space-between;padding:8px 0 16px;font-size:12px;opacity:.7}
+   #reset .reset-still-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:31cqw 25cqw;gap:var(--tile-gap,12px)}
+   #reset .reset-still-grid figure{margin:0;min-width:0;min-height:0;overflow:hidden;background:#050505}
+   #reset .reset-still-grid figure:nth-child(1){grid-column:span 8}
+   #reset .reset-still-grid figure:nth-child(2){grid-column:span 4}
+   #reset .reset-still-grid figure:nth-child(n+3){grid-column:span 4}
+   #reset .reset-still-grid button{display:block;width:100%;height:100%;padding:0;border:0;background:#050505;cursor:zoom-in;overflow:hidden}
+   #reset .reset-still-grid img{display:block;width:100%;height:100%;object-fit:cover;image-rendering:auto}
+   #reset .reset-still-grid figure:nth-child(1) img{object-position:center}
+   #reset .reset-still-grid figure:nth-child(2) img{object-position:50% 45%;transform:scale(1.13)}
+   #reset .reset-still-grid figure:nth-child(3) img{object-position:54% 50%;transform:scale(1.12)}
+   #reset .reset-still-grid figure:nth-child(4) img{object-position:46% 56%;transform:scale(1.26)}
+   #reset .reset-still-grid figure:nth-child(5) img{object-position:55% 48%;transform:scale(1.09)}
+   @media(max-width:600px){
+     #reset .reset-still-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:55cqw 56cqw 48cqw}
+     #reset .reset-still-grid figure:nth-child(1){grid-column:1/-1}
+     #reset .reset-still-grid figure:nth-child(n+2){grid-column:span 1}
+   }
    #reset .reset-code{margin:clamp(28px,4vw,62px) 0;border-top:1px solid color-mix(in srgb,currentColor 19%,transparent);padding-top:24px}
    #reset .reset-code-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--tile-gap,12px)}
    #reset .reset-code figure{margin:0;min-width:0;background:#080808;color:#e1e0d9;border:1px solid #252525}
@@ -122,19 +133,26 @@
    #reset .reset-code .syntax{color:#df8fba}
    #reset .reset-code .number{color:#b4cd96}
    #reset .reset-code p{font-size:12px;line-height:1.5;margin:0;padding:0 16px 16px;color:#a9a9a9}
-   @media(max-width:600px){#reset .reset-still-grid,#reset .reset-code-grid{grid-template-columns:1fr}#reset .reset-code figcaption{flex-wrap:wrap;gap:5px}#reset .reset-code pre{font-size:11px}}
+   @media(max-width:600px){#reset .reset-code-grid{grid-template-columns:1fr}#reset .reset-code figcaption{flex-wrap:wrap;gap:5px}#reset .reset-code pre{font-size:11px}}
    `;
    document.head.append(style);
    const selected=document.createElement('section');selected.className='reset-selected';
    selected.innerHTML='<h2>Selected states</h2><div class="reset-still-grid"></div>';
    process.before(selected);
    const grid=selected.querySelector('.reset-still-grid');
-   const states=[['seed-19373.webp','19373'],['seed-4291.webp','4291'],['seed-73882.webp','73882'],['state-01.webp','54127'],['state-02.webp','82519'],['state-03.webp','31789'],['state-04.webp','90217'],['state-05.webp','67421'],['state-06.webp','13697']];
-   states.forEach(([file,s],index)=>{
-     const figure=document.createElement('figure'),button=document.createElement('button'),img=document.createElement('img'),cap=document.createElement('figcaption');
-     const url='/test/media/reset/'+file;button.type='button';button.setAttribute('aria-label','Fullscreen selected state '+(index+1));img.alt='RESET selected state, seed '+s;img.loading='lazy';img.decoding='async';
-     cap.innerHTML='<span>STATE '+String(index+1).padStart(2,'0')+'</span><span>SEED '+s+'</span>';
-     img.addEventListener('error',()=>figure.remove(),{once:true});button.addEventListener('click',()=>openFullscreen(overlay,null,url));button.append(img);figure.append(button,cap);grid.append(figure);img.src=url;
+   // Five curated renders; the original clean captures are retained as fallbacks.
+   const states=[
+     ['gallery-01.webp','state-03.webp'],
+     ['gallery-02.webp','state-01.webp'],
+     ['gallery-03.webp','state-02.webp'],
+     ['gallery-04.webp','state-05.webp'],
+     ['gallery-05.webp','state-06.webp']
+   ];
+   states.forEach(([file,fallback],index)=>{
+     const figure=document.createElement('figure'),button=document.createElement('button'),img=document.createElement('img');
+     const base='/test/media/reset/';button.type='button';button.setAttribute('aria-label','Enlarge RESET artwork '+(index+1));img.alt='RESET artwork detail '+(index+1);img.loading='lazy';img.decoding='async';
+     img.addEventListener('error',()=>{if(!img.src.endsWith(fallback))img.src=base+fallback;});
+     button.addEventListener('click',()=>openFullscreen(overlay,null,img.currentSrc||img.src));button.append(img);figure.append(button);grid.append(figure);img.src=base+file;
    });
    const code=document.createElement('section');code.className='reset-code';
    code.innerHTML='<h2>System excerpts</h2><div class="reset-code-grid"></div>';
