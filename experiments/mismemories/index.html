@@ -502,6 +502,40 @@ html:not(.home-route){--gutter:max(18px,2.45vw);--tile-gap:max(5px,.65vw)}
 .reset-previews .reset-preview > iframe.is-ready{opacity:1}
 @media(prefers-reduced-motion:reduce){.reset-previews .reset-preview > iframe{transition:none}}
 </style>
+<style>
+/* RESET: shared contact-link icon system and responsive artwork presentation. */
+#reset .reset-stage-placeholder{background:#050505 url('/test/media/reset/cover-final.webp') center/contain no-repeat}
+#reset .reset-controls{justify-content:flex-end;padding:6px 0 0;gap:0}
+#reset .reset-controls>div{justify-content:flex-end;gap:clamp(18px,2.4vw,38px);flex-wrap:nowrap}
+#reset .reset-controls .contact-link,#reset .reset-previews .contact-link{display:inline-flex;align-items:center;gap:10px;min-height:44px;border:0;font-size:13px;line-height:1}
+#reset .reset-controls .contact-arrow,#reset .reset-previews .contact-arrow{width:13px;height:13px}
+#reset .reset-controls .refresh-icon{width:14px;height:14px;flex:none;margin-bottom:3px}
+#reset .reset-previews figcaption{padding:0;justify-content:flex-end}
+#reset .reset-preview{aspect-ratio:16/10}
+#reset .reset-preview>img{object-fit:contain}
+#reset .reset-stage:fullscreen{width:100%;height:100%;aspect-ratio:auto}
+@media(max-width:1024px){
+ #reset .study-heading{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:24px;align-items:end}
+ #reset .study-heading h1{font-size:clamp(48px,8vw,88px)}
+ #reset .study-summary p{font-size:15px;line-height:1.55}
+ #reset .reset-previews{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+ #reset .reset-editorial{gap:24px;margin:48px 0}
+}
+@media(max-width:600px){
+ #reset .study-heading{grid-template-columns:minmax(0,1fr);gap:14px;padding-bottom:20px}
+ #reset .study-heading h1{font-size:clamp(48px,12vw,72px)}
+ #reset .study-meta{text-align:left;margin-bottom:8px}
+ #reset .study-back{margin-bottom:16px}
+ #reset .reset-stage{aspect-ratio:16/10}
+ #reset .reset-previews{grid-template-columns:minmax(0,1fr);gap:12px}
+ #reset .reset-previews .reset-preview{aspect-ratio:16/10}
+ #reset .reset-editorial{grid-template-columns:minmax(0,1fr);gap:12px;margin:32px 0}
+ #reset .reset-editorial h2{font-size:32px}
+ #reset .study-gallery-heading{margin:32px 0 12px}
+ #reset .reset-controls>div{gap:20px}
+ #reset .reset-controls .contact-link,#reset .reset-previews .contact-link{font-size:13px}
+}
+</style>
 </head>
 <body>
 <div id="site-loader" aria-hidden="true"><img class="loader-image" width="76" height="76" alt="" decoding="sync" fetchpriority="high"></div>
@@ -637,15 +671,15 @@ syncLoaderLogo();
   <section id="reset" aria-labelledby="reset-heading">
     <article class="study reset-study">
       <div class="study-heading"><div><a class="study-back" href="/test/experiments">Experiments <span aria-hidden="true">/</span> 003</a><h1 id="reset-heading">Reset</h1></div><div class="study-summary"><div class="study-meta">2026</div><p>RESET is an autonomous evolutionary artwork in which an image becomes an environment for digital life. Populations reproduce, mutate and adapt, continually reshaping the composition through their interactions. Each refresh establishes a different world with its own unfolding history.</p></div></div>
-      <div class="study-hero reset-stage" id="reset-stage"><div class="reset-stage-placeholder"><button type="button" id="reset-play">View artwork</button></div></div>
-      <div class="study-media-caption reset-controls"><span id="reset-current">Live system</span><div><button type="button" id="reset-pause" aria-pressed="false">Pause</button><button type="button" id="reset-reseed">New composition ↻</button><a id="reset-full" href="/test/media/reset/versions/v.03/final.html#study=10" target="_blank" rel="noopener">Fullscreen ↗</a></div></div>
+      <div class="study-hero reset-stage" id="reset-stage"><div class="reset-stage-placeholder" aria-hidden="true"></div></div>
+      <div class="study-media-caption reset-controls"><div><button type="button" class="contact-link" id="reset-reseed"><span class="contact-label">Refresh</span><svg class="refresh-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M13 6A5.2 5.2 0 1 0 13 10M13 2v4H9"/></svg></button><a class="contact-link" id="reset-full" href="/test/media/reset/versions/v.03/final.html#study=10" target="_blank" rel="noopener"><span class="contact-label">Fullscreen</span><svg class="contact-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M3 13 13 3M3 3h10v10"/></svg></a></div></div>
       <div class="reset-editorial"><h2>An image with a history.</h2><p>Rigid graphic structures coexist with organic processes of growth, decay and renewal. The artwork has no fixed sequence or predetermined final composition. Its present state is shaped by what has happened before.</p></div>
       
       <div class="study-gallery-heading"><h2>Variations</h2></div>
       <div class="reset-previews">
-        <figure><div class="reset-preview" data-study="10" data-seed="19373" data-layout="offset-atria"><img src="/test/media/reset/seed-19373.webp" alt="Reset — variation 01" loading="lazy" decoding="async"></div><figcaption><button type="button" aria-label="View variation 01">01 ↗</button></figcaption></figure>
-        <figure><div class="reset-preview" data-study="10" data-seed="4291" data-layout="faulted-spines"><img src="/test/media/reset/seed-4291.webp" alt="Reset — variation 02" loading="lazy" decoding="async"></div><figcaption><button type="button" aria-label="View variation 02">02 ↗</button></figcaption></figure>
-        <figure><div class="reset-preview" data-study="10" data-seed="73882" data-layout="unequal-register"><img src="/test/media/reset/seed-73882.webp" alt="Reset — variation 03" loading="lazy" decoding="async"></div><figcaption><button type="button" aria-label="View variation 03">03 ↗</button></figcaption></figure>
+        <figure><div class="reset-preview" data-study="10" data-seed="19373" data-layout="offset-atria"><img src="/test/media/reset/seed-19373.webp" alt="Reset — variation 01" loading="lazy" decoding="async"></div><figcaption><button class="contact-link" type="button" aria-label="Fullscreen variation 01"><span class="contact-label">01</span><svg class="contact-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M3 13 13 3M3 3h10v10"/></svg></button></figcaption></figure>
+        <figure><div class="reset-preview" data-study="10" data-seed="4291" data-layout="faulted-spines"><img src="/test/media/reset/seed-4291.webp" alt="Reset — variation 02" loading="lazy" decoding="async"></div><figcaption><button class="contact-link" type="button" aria-label="Fullscreen variation 02"><span class="contact-label">02</span><svg class="contact-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M3 13 13 3M3 3h10v10"/></svg></button></figcaption></figure>
+        <figure><div class="reset-preview" data-study="10" data-seed="73882" data-layout="unequal-register"><img src="/test/media/reset/seed-73882.webp" alt="Reset — variation 03" loading="lazy" decoding="async"></div><figcaption><button class="contact-link" type="button" aria-label="Fullscreen variation 03"><span class="contact-label">03</span><svg class="contact-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M3 13 13 3M3 3h10v10"/></svg></button></figcaption></figure>
       </div>
       
 
@@ -1033,12 +1067,13 @@ loadHomeViewer();
 <script type="module">
 function loadExperimentMedia() {
   if (document.getElementById('experiments').hidden && document.getElementById('gaussian').hidden && document.getElementById('neural').hidden && document.getElementById('reset').hidden) return;
-  import('/test/experiment-media.js?v=006');
+  import('/test/experiment-media.js?v=007');
   if(!document.getElementById('neural').hidden){import('/test/neural-media.js?v=3');import('/test/neural-stills.js?v=1');}
-  if(!document.getElementById('reset').hidden)import('/test/reset-final-media.js?v=3');
+  if(!document.getElementById('reset').hidden)import('/test/reset-final-media.js?v=4');
 }
 window.addEventListener('lifeafterlogic:route-change', loadExperimentMedia);
 loadExperimentMedia();
 </script>
+<script src="/test/experiment-titles.js?v=1" defer></script>
 </body>
 </html>

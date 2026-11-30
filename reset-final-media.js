@@ -5,9 +5,9 @@
  const layouts=['columns','strata','territories','continuous','woven','archipelago','faultline','monolith','register','crossroads','constellation','interlace','cantilever','offset-register','nested-core','tributaries','asymmetric-loom','open-court','longitudinal','chambers','split-axis','keystone','orthogonal-delta','counterweight','stepped-court','broken-register','nested-bands','asymmetric-crossing','buttress','braided-spines','inset-chambers','offset-courtyard','staggered-terraces','split-cantilever','faulted-spines','offset-atria','unequal-register','interlocked-courts'];
  const motion=matchMedia('(prefers-reduced-motion: reduce)'),fresh=()=>crypto.getRandomValues(new Uint32Array(1))[0],pick=()=>layouts[Math.floor(Math.random()*layouts.length)];
  const source=(seed,layout,preview=true)=>local+'#study=10&seed='+seed+'&layout='+encodeURIComponent(layout)+(preview?'&preview=1':'');
- const play=page.querySelector('#reset-play'),link=page.querySelector('#reset-full'),reseed=page.querySelector('#reset-reseed'),pause=page.querySelector('#reset-pause'),caption=page.querySelector('#reset-current');
+ const link=page.querySelector('#reset-full'),reseed=page.querySelector('#reset-reseed'),fullLabel=link.querySelector('.contact-label');
  const previews=[...page.querySelectorAll('.reset-preview')],ratios=new Map(previews.map(p=>[p,0]));
- let seed=fresh(),layout=pick(),frame=null,visible=false,manual=false,paused=false,full=false,active=null,variationFrame=null,stillFrame=null,cssFull=false,restoreStyle=null,oldOverflow='';
+ let seed=fresh(),layout=pick(),frame=null,visible=false,full=false,active=null,variationFrame=null,stillFrame=null,cssFull=false,restoreStyle=null,oldOverflow='';
  const usedSeeds=new Set([seed]),usedLayouts=new Set([layout]);
  for(const p of previews){
    let s,l;do{s=fresh();}while(usedSeeds.has(s));usedSeeds.add(s);
@@ -25,18 +25,16 @@
  hero.append(exitSurface);
  function message(f,type,data){if(f?.contentWindow)f.contentWindow.postMessage({type,...data},location.origin);}
  function makeFrame(s,l,preview=true){const f=document.createElement('iframe');f.title='RESET — live evolutionary composition';f.allowFullscreen=true;f.src=source(s,l,preview);return f;}
- function heroOn(){return !page.hidden&&!document.hidden&&!paused&&(manual||!motion.matches)&&(visible||full)&&(!active||active===hero);}
- function mount(){if(frame)return;const f=makeFrame(seed,layout,false);frame=f;hero.append(f);f.addEventListener('load',()=>{if(frame===f){const back=f.contentDocument?.getElementById('back');if(back)back.hidden=true;message(f,'study-visibility',{visible:heroOn()});message(f,'study-quality',{fullscreen:full,full});}});}
- function previewOn(p){return !page.hidden&&!document.hidden&&!motion.matches&&!active&&(ratios.get(p)||0)>.08;}
+ function heroOn(){return !page.hidden&&!document.hidden&&(visible||full)&&(!active||active===hero);}
+ function mount(){if(frame)return;const f=makeFrame(seed,layout,false);frame=f;f.addEventListener('load',()=>{if(frame===f){const back=f.contentDocument?.getElementById('back');if(back)back.hidden=true;message(f,'study-visibility',{visible:heroOn()});message(f,'study-quality',{fullscreen:full,full});}});hero.append(f);}
+ function previewOn(p){return !page.hidden&&!document.hidden&&!active&&(ratios.get(p)||0)>.08;}
  function sync(){
    if(page.hidden&&active){closeFullscreen();return;}
    const playing=heroOn();
    message(variationFrame,'study-visibility',{visible:!!active&&active===overlay&&!document.hidden&&!page.hidden});
-   if(playing)mount();
+   if(!page.hidden&&!document.hidden&&!active)mount();
    // Retain the actual ecosystem when off-screen; only a deliberate reseed destroys it.
    message(frame,'study-visibility',{visible:playing});
-   if(pause){pause.textContent=paused?'Resume':'Pause';pause.setAttribute('aria-pressed',String(paused));}
-   caption.textContent=paused?'Paused · current state retained':'Live system';
    // Every visible variation has its own live frame; do not compete for one slot.
    for(const p of previews){
      let f=p.querySelector('iframe');
@@ -44,7 +42,7 @@
        if(f){
          message(f,'study-visibility',{visible:false});
          // Release off-screen GPU contexts; retain visible frames across tab switches.
-         if(page.hidden||active||motion.matches||(ratios.get(p)||0)<=.08)f.remove();
+         if(page.hidden||active||(ratios.get(p)||0)<=.08)f.remove();
        }
        continue;
      }
@@ -53,14 +51,12 @@
      f.addEventListener('load',()=>{
        if(!f.isConnected)return;
        message(f,'study-visibility',{visible:previewOn(p)});
-       if(f.contentDocument?.querySelector('canvas'))setTimeout(()=>{
-         if(f.isConnected)f.classList.add('is-ready');
-       },220);
+       if(f.contentDocument?.querySelector('canvas'))f.classList.add('is-ready');
      });
      p.append(f);
    }
  }
- function update(s,l){seed=s;layout=l;manual=true;paused=false;if(frame){frame.remove();frame=null;}link.href=source(seed,layout,false);sync();}
+ function update(s,l){seed=s;layout=l;if(frame){frame.remove();frame=null;}link.href=source(seed,layout,false);sync();}
  function finishFullscreen(){
    if(!active)return;
    const target=active;active=null;full=false;cssFull=false;
@@ -69,7 +65,7 @@
    exitSurface.hidden=true;
    if(target===overlay){variationFrame?.remove();variationFrame=null;stillFrame?.remove();stillFrame=null;overlay.hidden=true;}
    message(frame,'study-quality',{fullscreen:false,full:false});
-   link.textContent='Fullscreen ↗';sync();
+   fullLabel.textContent='Fullscreen';sync();
  }
  async function closeFullscreen(){
    if(!active)return;
@@ -80,7 +76,7 @@
    if(active){await closeFullscreen();return;}
    active=target;full=target===hero;
    oldOverflow=document.documentElement.style.overflow;document.documentElement.style.overflow='hidden';
-   if(full){manual=true;paused=false;mount();exitSurface.hidden=false;link.textContent='Exit fullscreen';}
+   if(full){mount();exitSurface.hidden=false;fullLabel.textContent='Exit fullscreen';}
    else{
      overlay.hidden=false;
      if(still){stillFrame=document.createElement('img');stillFrame.src=still;stillFrame.alt='RESET selected state';stillFrame.style.cssText='display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;';overlay.append(stillFrame);}else{
@@ -100,12 +96,10 @@
  }
  for(const p of previews){
    const card=p.closest('figure'),button=card.querySelector('button'),open=()=>openFullscreen(overlay,p);
-   button.setAttribute('aria-label','Fullscreen variation '+button.textContent.trim().split(' ')[0]);
+   button.setAttribute('aria-label','Fullscreen variation '+button.querySelector('.contact-label').textContent.trim());
    button.addEventListener('click',open);p.addEventListener('click',open);
  }
  reseed.addEventListener('click',()=>update(fresh(),pick()));
- play.addEventListener('click',()=>{manual=true;paused=false;sync();});
- pause?.addEventListener('click',()=>{manual=true;paused=!paused;sync();});
  link.addEventListener('click',e=>{e.preventDefault();openFullscreen(hero);});
  exitSurface.addEventListener('click',e=>{e.stopPropagation();closeFullscreen();});
  overlay.addEventListener('click',closeFullscreen);
@@ -133,7 +127,7 @@
    #reset .reset-code .syntax{color:#df8fba}
    #reset .reset-code .number{color:#b4cd96}
    #reset .reset-code p{font-size:12px;line-height:1.5;margin:0;padding:0 16px 16px;color:#a9a9a9}
-   @media(max-width:600px){#reset .reset-still-grid,#reset .reset-code-grid{grid-template-columns:1fr}}
+   @media(max-width:600px){#reset .reset-still-grid,#reset .reset-code-grid{grid-template-columns:1fr}#reset .reset-code figcaption{flex-wrap:wrap;gap:5px}#reset .reset-code pre{font-size:11px}}
    `;
    document.head.append(style);
    const selected=document.createElement('section');selected.className='reset-selected';
@@ -186,6 +180,6 @@ signalNext[k] = clamp(s + dt*4*(
    }
    process.after(code);
  }
- document.addEventListener('visibilitychange',sync);window.addEventListener('lifeafterlogic:route-change',sync);motion.addEventListener?.('change',sync);
+ document.addEventListener('visibilitychange',sync);window.addEventListener('lifeafterlogic:route-change',sync);
  link.href=source(seed,layout,false);sync();
 })();
