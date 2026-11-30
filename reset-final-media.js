@@ -38,15 +38,10 @@
    // Every visible variation has its own live frame; do not compete for one slot.
    for(const p of previews){
      let f=p.querySelector('iframe');
-     if(!previewOn(p)){
-       if(f){
-         message(f,'study-visibility',{visible:false});
-         // Release off-screen GPU contexts; retain visible frames across tab switches.
-         if(page.hidden||active||(ratios.get(p)||0)<=.08)f.remove();
-       }
-       continue;
-     }
-     if(f){message(f,'study-visibility',{visible:true});continue;}
+     // Keep the actual simulation, its canvas and its history alive for this
+     // page session. Intersection changes only pause/resume, never recreate it.
+     if(f){message(f,'study-visibility',{visible:previewOn(p)});continue;}
+     if(!previewOn(p))continue;
      f=makeFrame(Number(p.dataset.seed),p.dataset.layout);
      f.addEventListener('load',()=>{
        if(!f.isConnected)return;
