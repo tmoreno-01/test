@@ -1,4 +1,4 @@
-name: Render RESET gallery at high resolution
+name: Render RESET gallery at native resolution
 on:
   workflow_dispatch:
   push:
@@ -6,10 +6,13 @@ on:
       - '.github/workflows/reset-selected-states.yml'
 permissions:
   contents: write
+concurrency:
+  group: reset-gallery-render
+  cancel-in-progress: true
 jobs:
   render:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,7 +27,7 @@ jobs:
           source=p.read_text()
           old="const target=q.has('cpu')?650:preview?850:(navigator.maxTouchPoints>0&&screen.width<800?850:1200);"
           assert old in source
-          source=source.replace(old,"const target=1800;")
+          source=source.replace(old,"const target=q.get('captureWidth')==='3000'?3000:2400;")
           p.with_name('gallery-capture.html').write_text(source)
           PY
           mkdir -p /tmp/reset-site
@@ -35,17 +38,23 @@ jobs:
           const assert=require('node:assert/strict');
           (async()=>{
             const b=await chromium.launch({args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-            const states=[[31789,'strata',15],[54127,'braided-spines',12],[82519,'open-court',18],[67421,'archipelago',16],[73882,'unequal-register',18]];
+            const states=[
+              [31789,'strata',15,2400],
+              [54127,'braided-spines',12,3000],
+              [82519,'open-court',18,2400],
+              [67421,'archipelago',16,3000],
+              [73882,'unequal-register',18,3000]
+            ];
             try{
-              for(const [i,[seed,layout,age]] of states.entries()){
-                const p=await b.newPage({viewport:{width:1800,height:1125},deviceScaleFactor:1});
-                await p.goto('http://127.0.0.1:8765/test/media/reset/versions/v.03/gallery-capture.html#study=10&seed='+seed+'&layout='+layout+'&validate=1');
-                await p.waitForFunction(()=>window.__resetDiagnostics?.().gpu&&window.__resetDiagnostics().frames>2,null,{timeout:120000});
+              for(const [i,[seed,layout,age,width]] of states.entries()){
+                const p=await b.newPage({viewport:{width,height:Math.round(width*.625)},deviceScaleFactor:1});
+                await p.goto('http://127.0.0.1:8765/test/media/reset/versions/v.03/gallery-capture.html#study=10&seed='+seed+'&layout='+layout+'&validate=1&captureWidth='+width);
+                await p.waitForFunction(()=>window.__resetDiagnostics?.().gpu&&window.__resetDiagnostics().frames>2,null,{timeout:180000});
                 const size=await p.locator('#art').evaluate(c=>({width:c.width,height:c.height}));
-                assert.equal(size.width,1800);
+                assert.equal(size.width,width);
                 await p.setViewportSize(size);
                 await p.evaluate(age=>{document.getElementById('back')?.remove();window.__resetAdvance(age)},age);
-                await p.locator('#art').screenshot({path:'/tmp/gallery-'+String(i+1).padStart(2,'0')+'.png',timeout:120000});
+                await p.locator('#art').screenshot({path:'/tmp/master-'+String(i+1).padStart(2,'0')+'.png',timeout:180000});
                 await p.close();
               }
             }finally{await b.close()}
@@ -55,15 +64,27 @@ jobs:
           python - <<'PY'
           from PIL import Image
           from pathlib import Path
-          files=sorted(Path('/tmp').glob('gallery-*.png'))
-          assert len(files)==5
-          for f in files:
-              im=Image.open(f).convert('RGB')
-              assert im.width==1800
-              im.save(Path('media/reset')/(f.stem+'.webp'),lossless=True,method=6)
+          # Detail exports use actual source pixels. No interpolation or upscaling.
+          # Centre x/y, fraction of source width, target aspect.
+          crops={2:(.53,.46,.48,1.08),4:(.47,.55,.49,1.32),5:(.58,.51,.48,1.32)}
+          for i in range(1,6):
+              im=Image.open('/tmp/master-%02d.png'%i).convert('RGB')
+              w,h=im.size
+              assert w==(3000 if i in crops else 2400)
+              if i in crops:
+                  cx,cy,fraction,aspect=crops[i]
+                  cw=min(round(w*fraction),round(h*aspect))
+                  ch=round(cw/aspect)
+                  left=max(0,min(w-cw,round(w*cx-cw/2)))
+                  top=max(0,min(h-ch,round(h*cy-ch/2)))
+                  im=im.crop((left,top,left+cw,top+ch))
+                  assert min(im.size)>=700
+              out=Path('media/reset')/('gallery-hd-%02d.webp'%i)
+              im.save(out,lossless=True,method=6)
+              print(out,im.size)
           PY
           rm media/reset/versions/v.03/gallery-capture.html
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add media/reset/gallery-*.webp
-          git diff --cached --quiet || (git commit -m "Replace RESET gallery with five native 1800px renders" && git pull --rebase && git push)
+          git add media/reset/gallery-hd-*.webp
+          git diff --cached --quiet || (git commit -m "Export two full RESET compositions and three native pixel detail crops" && git pull --rebase && git push)
