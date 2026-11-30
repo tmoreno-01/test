@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - '.github/workflows/reset-reels-pack-v3.yml'
+      - '.github/workflows/reset-reels-pack-v4.yml'
 permissions:
   contents: read
 jobs:
