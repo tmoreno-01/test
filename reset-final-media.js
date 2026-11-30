@@ -131,24 +131,9 @@
    @media(max-width:600px){#reset .reset-code-grid{grid-template-columns:1fr}#reset .reset-code figcaption{flex-wrap:wrap;gap:5px}#reset .reset-code pre{font-size:11px}}
    `;
    document.head.append(style);
-   const selected=document.createElement('section');selected.className='reset-selected';
-   selected.innerHTML='<h2>Selected states</h2><div class="reset-still-grid"></div>';
-   process.before(selected);
-   const grid=selected.querySelector('.reset-still-grid');
-   // These are the five published, native-resolution detail crops, not full images.
-   const states=[
-     ['gallery-detail-01.webp','Horizontal traces and mutation'],
-     ['gallery-detail-02.webp','Blue lattice and microstructure'],
-     ['gallery-detail-03.webp','Pigment at a structural boundary'],
-     ['gallery-detail-04.webp','Fragmented construction lines'],
-     ['gallery-detail-05.webp','Dense green and white microstructure']
-   ];
-   states.forEach(([file,description],index)=>{
-     const figure=document.createElement('figure'),button=document.createElement('button'),img=document.createElement('img');
-     const url='/test/media/reset/'+file+'?v=detail-final';
-     button.type='button';button.setAttribute('aria-label','Enlarge RESET detail '+(index+1));img.alt='RESET — '+description;img.loading='lazy';img.decoding='async';
-     button.addEventListener('click',()=>openFullscreen(overlay,null,url));button.append(img);figure.append(button);grid.append(figure);img.src=url;
-   });
+   for(const link of page.querySelectorAll('.reset-detail-link')){
+     link.addEventListener('click',e=>{e.preventDefault();openFullscreen(overlay,null,link.href);});
+   }
    const code=document.createElement('section');code.className='reset-code';
    code.innerHTML='<h2>System excerpts</h2><div class="reset-code-grid"></div>';
    const excerpts=[
