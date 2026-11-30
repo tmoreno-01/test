@@ -107,7 +107,7 @@
    const style=document.createElement('style');
    style.textContent=`
    #reset .reset-selected{margin-top:clamp(42px,6vw,94px)}
-   #reset .reset-selected h2,#reset .reset-code h2{font-weight:400;letter-spacing:-.045em;margin:0 0 18px}
+   #reset .reset-selected h2{font-weight:400;letter-spacing:-.045em;margin:0 0 18px}
    #reset .reset-still-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:31cqw 25cqw;gap:var(--tile-gap,12px)}
    #reset .reset-still-grid figure{margin:0;min-width:0;min-height:0;overflow:hidden;background:#050505}
    #reset .reset-still-grid figure:nth-child(1){grid-column:span 8}
@@ -120,58 +120,12 @@
      #reset .reset-still-grid figure:nth-child(1){grid-column:1/-1}
      #reset .reset-still-grid figure:nth-child(n+2){grid-column:span 1}
    }
-   #reset .reset-code{margin:clamp(28px,4vw,62px) 0;border-top:1px solid color-mix(in srgb,currentColor 19%,transparent);padding-top:24px}
-   #reset .reset-code-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--tile-gap,12px)}
-   #reset .reset-code figure{margin:0;min-width:0;background:#080808;color:#e1e0d9;border:1px solid #252525}
-   #reset .reset-code figcaption{display:flex;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid #252525;color:#b7b7b7;font:11px monospace}
-   #reset .reset-code pre{margin:0;padding:20px 16px;overflow:auto;font:clamp(10px,1vw,14px)/1.65 monospace;tab-size:2;white-space:pre}
-   #reset .reset-code .syntax{color:#df8fba}
-   #reset .reset-code .number{color:#b4cd96}
-   #reset .reset-code p{font-size:12px;line-height:1.5;margin:0;padding:0 16px 16px;color:#a9a9a9}
-   @media(max-width:600px){#reset .reset-code-grid{grid-template-columns:1fr}#reset .reset-code figcaption{flex-wrap:wrap;gap:5px}#reset .reset-code pre{font-size:11px}}
    `;
    document.head.append(style);
    for(const link of page.querySelectorAll('.reset-detail-link')){
      link.addEventListener('click',e=>{e.preventDefault();openFullscreen(overlay,null,link.href);});
    }
-   const code=document.createElement('section');code.className='reset-code';
-   code.innerHTML='<h2>System excerpts</h2><div class="reset-code-grid"></div>';
-   const excerpts=[
-     ['01 / GENETIC INHERITANCE','ecology-final.js',`const g = parent
-  ? parent.g.slice()
-  : new Float32Array(56);
 
-if (parent && partner) {
-  for (let i = 0; i < g.length; i++)
-    if (R() < .24) g[i] = partner.g[i];
-  modules =
-    (modules & Math.floor(R()*8)) |
-    (partner.modules & Math.floor(R()*8));
-  stats.hybridBirths++;
-}`,'Genome recombination and inherited behavioural modules.'],
-     ['02 / ENVIRONMENTAL FEEDBACK','ecology-final.js',`const supply =
-  (.025 + .065*(conduct[k] || 0)
-    + .028*(external ? external[r] || 0 : 0))
-  * (.8 + .4*refuge[k]);
-
-food[k] = clamp(food[k] + dt*4*(
-  supply*climate[r]*(1-food[k])
-  - (1-Math.min(1,climate[r]))*.12*food[k]
-));
-ghost[k] *= Math.exp(-dt*4/120);
-signalNext[k] = clamp(s + dt*4*(
-  .23*(total/Math.max(n,1)-s) - .14*s
-));`,'Resource renewal, decay and diffusion through neighbouring cells.']
-   ];
-   for(const [title,file,sourceCode,description] of excerpts){
-     const figure=document.createElement('figure'),cap=document.createElement('figcaption'),pre=document.createElement('pre'),desc=document.createElement('p');
-     cap.innerHTML='<span>'+title+'</span><span>'+file+'</span>';
-     // Token highlighting; text is never interpreted as HTML.
-     const parts=sourceCode.split(/(\\b(?:const|new|if|for|let)\\b|\\b\\d+(?:\\.\\d+)?\\b|\\.\\d+)/g);
-     for(const part of parts){const span=document.createElement('span');span.textContent=part;if(/^(const|new|if|for|let)$/.test(part))span.className='syntax';else if(/^\\d|^\\.\\d/.test(part))span.className='number';pre.append(span);}
-     desc.textContent=description;figure.append(cap,pre,desc);code.querySelector('.reset-code-grid').append(figure);
-   }
-   process.after(code);
  }
  document.addEventListener('visibilitychange',sync);window.addEventListener('lifeafterlogic:route-change',sync);
  link.href=source(seed,layout,false);sync();
