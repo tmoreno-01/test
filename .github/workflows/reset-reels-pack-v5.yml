@@ -1,0 +1,239 @@
+name: RESET Reels pack v5 — Monumental Pixels
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/reset-reels-pack-v5.yml'
+permissions:
+  contents: read
+jobs:
+  capture:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {format: portrait, width: 1080, height: 1920, native_w: 270, native_h: 480, coarse: 1.8, capture_density: 0.78, cell: 4, character: monumental, seed: 317249, layout: monolith, colour: 1}
+          - {format: portrait, width: 1080, height: 1920, native_w: 216, native_h: 384, coarse: 1.8, capture_density: 0.80, cell: 4, character: sparse, seed: 329417, layout: offset-courtyard, colour: 1}
+          - {format: portrait, width: 1080, height: 1920, native_w: 270, native_h: 480, coarse: 1.9, capture_density: 0.80, cell: 4, character: monumental, seed: 341123, layout: counterweight, colour: 1}
+          - {format: portrait, width: 1080, height: 1920, native_w: 216, native_h: 384, coarse: 2.0, capture_density: 0.82, cell: 4, character: monumental, seed: 352997, layout: nested-bands, colour: 1}
+          - {format: portrait, width: 1080, height: 1920, native_w: 270, native_h: 480, coarse: 1.8, capture_density: 0.82, cell: 4, character: sparse, seed: 364391, layout: open-court, colour: 0}
+          - {format: portrait, width: 1080, height: 1920, native_w: 216, native_h: 384, coarse: 1.9, capture_density: 0.83, cell: 4, character: monumental, seed: 378617, layout: staggered-terraces, colour: 1}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    env:
+      FORMAT: ${{ matrix.format }}
+      WIDTH: ${{ matrix.width }}
+      HEIGHT: ${{ matrix.height }}
+      SEED: ${{ matrix.seed }}
+      LAYOUT: ${{ matrix.layout }}
+      NATIVE_W: ${{ matrix.native_w }}
+      NATIVE_H: ${{ matrix.native_h }}
+      COARSE: ${{ matrix.coarse }}
+      CAPTURE_DENSITY: ${{ matrix.capture_density }}
+      CAPTURE_CELL: ${{ matrix.cell }}
+      CAPTURE_CHARACTER: ${{ matrix.character }}
+      COLOUR: ${{ matrix.colour }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browser and encoder
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          python3 -m pip install pillow numpy --quiet
+      - name: Prepare a capture-only copy of the final engine
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('media/reset/versions/v.03/final.html')
+          s=p.read_text()
+          old='const aspect=pick(mode===0?'
+          assert old in s
+          # Preserve the original PRNG draw, then override only the canvas aspect.
+          s=s.replace('const aspect=pick(mode===0?', 'const originalAspect=pick(mode===0?',1)
+          old='),cellSize=I(4,6);'
+          assert old in s
+          s=s.replace(old,'),aspect=Number(q.get("captureW"))/Number(q.get("captureH")),cellSize=Number(q.get("captureCell"))||I(4,6);',1)
+          old="const target=q.has('cpu')?650:preview?850:(navigator.maxTouchPoints>0&&screen.width<800?850:1200);"
+          assert old in s
+          s=s.replace(old,'const target=Number(q.get("captureW"));',1)
+          assert s.count('requestAnimationFrame(frame);')==2
+          s=s.replace('requestAnimationFrame(frame);','')
+          hook="""window.__socialStep=(dt)=>{
+            if(!gpu)throw new Error('WebGL2 renderer unavailable');
+            update(dt);gpu.draw();stats.frames++;
+          };
+          window.__socialInfo=()=>({seed,layout,width:W,height:H,elapsed,gpu:!!gpu,frames:stats.frames,character:character.name,temperament:temperament.name,palette:palette.map(c=>c.map(Math.round))});
+          window.__socialStillAdvance=(seconds)=>{
+            if(!gpu)throw new Error('WebGL2 renderer unavailable');
+            for(let i=0;i<Math.round(seconds*10);i++){update(.1);if(i%10===9)gpu.draw();}
+            gpu.draw();
+          };
+          """
+          s=s.replace('</script></body></html>',hook+'</script></body></html>')
+          old="const character=characters[(Math.imul(seed^seed>>>16,0x45d9f3b)>>>0)%characters.length];"
+          assert old in s
+          s=s.replace(old,"const character=characters.find(c=>c.name===q.get('captureCharacter'))||characters[(Math.imul(seed^seed>>>16,0x45d9f3b)>>>0)%characters.length];",1)
+          old="const density=F(.60,1.58),tempo=F(.61,1.40),residence=F(.65,1.8),style=I(0,3),polarity=R()<.14,scaleSeed=F(.65,1.45);"
+          assert old in s
+          s=s.replace(old,"const density=Number(q.get('captureDensity'))||F(.60,1.58),coarseScale=Number(q.get('captureCoarse'))||1,tempo=F(.61,1.40),residence=F(.65,1.8),style=I(0,3),polarity=R()<.14,scaleSeed=F(.65,1.45);",1)
+          old="const unit=Math.max(1,Math.round(W/700)),pitch=Math.max(4,Math.round((layout==='interlace'?11:layout==='constellation'?6:8)*unit/density))"
+          assert old in s
+          s=s.replace(old,"const unit=Math.max(1,Math.round(W/700*coarseScale)),pitch=Math.max(4,Math.round((layout==='interlace'?11:layout==='constellation'?6:8)*unit/density))",1)
+          old="I(4,Math.max(5,Math.round(W/90)))*character.scale*F(.67,1.7)/(density*character.density)))"
+          assert old in s
+          s=s.replace(old,"I(4,Math.max(5,Math.round(W/90)))*character.scale*F(.67,1.7)/(density*character.density)*coarseScale))",1)
+          s=s.replace("m.pitch=I(8,20);m.frame=false","m.pitch=Math.round(I(8,20)*coarseScale);m.frame=false",1)
+          s=s.replace("m.pitch=I(5,16);m.frame=false","m.pitch=Math.round(I(5,16)*coarseScale);m.frame=false",1)
+          s=s.replace("m.fill=F(.55,.98)","m.fill=F(.43,.82)",1)
+          s=s.replace("m.pitch*.48","m.pitch*.62",1)
+          s=s.replace("m.pitch*.65","m.pitch*.78",1)
+          old="(hasGenes?(.97+genes[6]*.65)*F(.85,1.16):F(...temperament.scale))),3,28)"
+          assert old in s
+          s=s.replace(old,"(hasGenes?(.97+genes[6]*.65)*F(.85,1.16):F(...temperament.scale))),3,Number(q.get('captureMaxPitch'))||28)",1)
+          # Export-only style: minimum spacing and thicker integer-grid marks.
+          old="m.weight=R()<.18?2:1;"
+          assert old in s
+          s=s.replace(old,"m.pitch=cl(m.pitch,7,24);m.weight=R()<.48?2:1;",1)
+          s=s.replace("m.fill=F(.43,.82)","m.fill=F(.32,.69)",1)
+          s=s.replace("m.pitch*.62","m.pitch*.88",1)
+          s=s.replace("m.pitch*.78","m.pitch*.95",1)
+          s=s.replace("m.pitch=I(8,20)","m.pitch=I(8,20)",1)
+          s=s.replace("m.pitch=Math.round(I(8,20)*coarseScale)","m.pitch=cl(Math.round(I(8,20)*coarseScale),9,24)",1)
+          s=s.replace("m.pitch=Math.round(I(5,16)*coarseScale)","m.pitch=cl(Math.round(I(5,16)*coarseScale),8,24)",1)
+          s=s.replace("))),3,Number(q.get('captureMaxPitch'))||28)", "))),7,Number(q.get('captureMaxPitch'))||24)",1)
+          s=s.replace("tempo=F(.61,1.40),residence=", "tempo=F(.61,1.40)*.82,residence=",1)
+          p.with_name('social-capture.html').write_text(s)
+          PY
+          mkdir -p /tmp/reset-site
+          ln -s "$GITHUB_WORKSPACE" /tmp/reset-site/test
+          python3 -m http.server 8765 --directory /tmp/reset-site > /tmp/reset-server.log 2>&1 &
+          mkdir -p "pack/reels/seed-$SEED-coarse" "pack/stills/seed-$SEED-coarse"
+      - name: Render 40 seconds of actual RESET at 30 fps
+        run: |
+          node <<'NODE'
+          const {chromium}=require('playwright');
+          const fs=require('node:fs');
+          const {spawn}=require('node:child_process');
+          const {once}=require('node:events');
+          const assert=require('node:assert/strict');
+          (async()=>{
+            const w=+process.env.WIDTH,h=+process.env.HEIGHT,nw=+process.env.NATIVE_W,nh=+process.env.NATIVE_H,coarse=+process.env.COARSE,cell=+process.env.CAPTURE_CELL,format=process.env.FORMAT;
+            const fps=30,frames=40*fps,seed=+process.env.SEED,layout=process.env.LAYOUT;
+            const dir='pack/reels/seed-'+seed+'-coarse',stills='pack/stills/seed-'+seed+'-coarse';
+            const browser=await chromium.launch({args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
+            let enc;
+            try{
+              const p=await browser.newPage({viewport:{width:nw,height:nh},deviceScaleFactor:1});
+              p.on('pageerror',e=>console.error('PAGE ERROR',e.message));
+              await p.goto('http://127.0.0.1:8765/test/media/reset/versions/v.03/social-capture.html#study=10&seed='+seed+'&layout='+layout+'&captureW='+nw+'&captureH='+nh+'&captureCell='+cell+'&captureCoarse='+coarse+'&captureDensity='+process.env.CAPTURE_DENSITY+'&captureCharacter='+process.env.CAPTURE_CHARACTER+'&captureMaxPitch=24&colour='+process.env.COLOUR,{timeout:240000});
+              await p.waitForFunction(()=>window.__socialInfo?.().gpu,null,{timeout:240000});
+              const info=await p.evaluate(()=>window.__socialInfo());
+              assert.equal(info.width,nw);assert.equal(info.height,nh);assert.equal(info.seed,seed);assert.equal(info.layout,layout);assert.equal(w/nw,h/nh);assert.ok(Number.isInteger(w/nw)&&w/nw>=4);
+              // Warm up the actual evolving artwork; no frame duplication or optical interpolation.
+              for(let j=0;j<60;j++)await p.evaluate(()=>window.__socialStep(1/30));
+              const file=dir+'/RESET-seed-'+seed+'-v5-'+w+'x'+h+'-40s.mp4';
+              enc=spawn('ffmpeg',['-hide_banner','-loglevel','error','-y','-f','image2pipe','-framerate','30','-c:v','png','-i','pipe:0','-an','-vf','scale='+w+':'+h+':flags=neighbor','-c:v','libx264','-preset','medium','-crf','15','-maxrate','20M','-bufsize','40M','-profile:v','high','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',file],{stdio:['pipe','inherit','inherit']});
+              const done=once(enc,'close');
+              for(let i=0;i<frames;i++){
+                const data=await p.evaluate(()=>{window.__socialStep(1/30);return document.querySelector('#art').toDataURL('image/png').split(',')[1]});
+                const png=Buffer.from(data,'base64');
+                if([180,450,720,1020].includes(i))fs.writeFileSync('/tmp/reset-reel-frame-'+i+'.png',png);
+                if(!enc.stdin.write(png))await once(enc.stdin,'drain');
+                if(i%60===0)console.log('Frame',i,'/',frames,format);
+              }
+              enc.stdin.end();const [code]=await done;assert.equal(code,0);
+              const final=await p.evaluate(()=>window.__socialInfo());assert.ok(final.elapsed>=41.9);
+              fs.writeFileSync(dir+'/capture.json',JSON.stringify({source:'RESET v.03 final, real engine',seed,layout,format,width:w,height:h,nativeWidth:nw,nativeHeight:nh,coarseScale:coarse,captureCell:cell,captureCharacter:process.env.CAPTURE_CHARACTER,captureDensity:+process.env.CAPTURE_DENSITY,outputPixelSize:w/nw,fps,frames,duration:40,simulation:final},null,2));
+            }finally{if(enc&&!enc.stdin.destroyed)enc.stdin.destroy();await browser.close()}
+          })().catch(e=>{console.error(e);process.exit(1)});
+          NODE
+      - name: Select two distinct 4K portrait close-ups from the lossless reel frames
+        run: |
+          python3 - <<'PY'
+          import os,json
+          from pathlib import Path
+          from PIL import Image
+          import numpy as np
+          w,h=int(os.environ['WIDTH']),int(os.environ['HEIGHT'])
+          nw,nh=int(os.environ['NATIVE_W']),int(os.environ['NATIVE_H'])
+          seed=os.environ['SEED']
+          dest=Path('pack/stills')/('seed-'+seed+'-coarse')
+          frames={f:Image.open('/tmp/reset-reel-frame-%d.png'%f).convert('RGB') for f in (180,450,720,1020)}
+          assert all(im.size==(nw,nh) for im in frames.values())
+          # Choose one detail and one tighter macro from different moments.
+          # Prefer strong silhouettes, contrasted zones and balanced negative space over noise.
+          results=[];previous=None
+          for name,div in [('detail',2),('macro',3)]:
+              cw,ch=nw//div,nh//div
+              assert cw*16==ch*9 and 2160%cw==0 and 3840%ch==0
+              best=None
+              for frame,source in frames.items():
+                  if previous and frame==previous[0]:continue
+                  ar=np.asarray(source,dtype=np.float32)/255
+                  for y in sorted(set(range(0,nh-ch+1,max(1,ch//8)))|{nh-ch}):
+                      for x in sorted(set(range(0,nw-cw+1,max(1,cw//8)))|{nw-cw}):
+                          a=ar[y:y+ch,x:x+cw];lum=a.mean(axis=2);occ=(lum>.2).mean()
+                          ex=np.abs(np.diff(lum,axis=1)).mean();ey=np.abs(np.diff(lum,axis=0)).mean()
+                          blocks=[b.mean() for row in np.array_split(lum,4,axis=0) for b in np.array_split(row,4,axis=1)]
+                          chrom=(a.max(axis=2)-a.min(axis=2)).mean()
+                          score=2.8*np.std(blocks)+1.5*lum.std()+.7*chrom+1.2*min(ex,ey)-2*abs(occ-.37)-1.5*max(0,(ex+ey)-.33)
+                          if previous:
+                              _,px,py,pw,ph=previous
+                              overlap=max(0,min(x+cw,px+pw)-max(x,px))*max(0,min(y+ch,py+ph)-max(y,py))/(cw*ch)
+                              score-=.75*overlap
+                          if best is None or score>best[0]:best=(score,frame,x,y)
+              score,frame,x,y=best
+              previous=(frame,x,y,cw,ch)
+              crop=frames[frame].crop((x,y,x+cw,y+ch))
+              out=crop.resize((2160,3840),Image.Resampling.NEAREST)
+              out.save(dest/('RESET-'+seed+'-v5-'+name+'-2160x3840.png'))
+              results.append(dict(type=name,frame=frame,seconds=frame/30,crop=[x,y,cw,ch],source_size=[nw,nh],output=[2160,3840],integer_scale=2160//cw,score=float(score),source='lossless pre-encode frame from exact reel'))
+          (dest/'stills.json').write_text(json.dumps(results,indent=2))
+          PY
+      - name: Verify MP4 dimensions duration and frame count
+        run: |
+          python3 - <<'PY'
+          import os,json,subprocess
+          from pathlib import Path
+          p=next(Path('pack').rglob('*.mp4'))
+          v=json.loads(subprocess.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_streams','-of','json',str(p)]))['streams'][0]
+          assert (v['width'],v['height'])==(int(os.environ['WIDTH']),int(os.environ['HEIGHT'])),v
+          assert v['nb_frames']=='1200' and abs(float(v['duration'])-40)<.001 and v['avg_frame_rate']=='30/1',v
+          from PIL import Image
+          files=list(Path('pack').rglob('*.png'))
+          assert len(files)==2,files
+          sizes=[Image.open(p).size for p in files]
+          w,h=int(os.environ['WIDTH']),int(os.environ['HEIGHT'])
+          assert sizes.count((2160,3840))==2,sizes
+          print(p,v['width'],v['height'],v['duration'],v['nb_frames'])
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RESET-v5-reel-${{ matrix.seed }}
+          path: pack/
+          if-no-files-found: error
+          retention-days: 14
+  pack:
+    needs: capture
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: RESET-v5-reel-*
+          path: RESET-social-pack
+          merge-multiple: true
+      - run: |
+          test "$(find RESET-social-pack -name '*.mp4' | wc -l)" -eq 6
+          test "$(find RESET-social-pack -name '*.png' | wc -l)" -eq 12
+          printf 'RESET / LifeAfterLogic — Reels pack v5: Monumental Pixels\nSix 40-second 1080x1920 H.264 videos at 30 fps. Three rendered at 270x480 with exact 4x nearest-neighbour enlargement, three at 216x384 with exact 5x enlargement. Capture-only sparse/monumental 010 parameters, enlarged pattern spacing and reduced fill. Twelve 2160x3840 PNG detail and macro crops from lossless frames of those exact reels, integer nearest-neighbour enlargement, no invented fine detail. Metadata includes seed and source frame. Original 010 and previous packs untouched.\n' > RESET-social-pack/README.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RESET-Reels-pack-v5
+          path: RESET-social-pack/
+          retention-days: 14
+          if-no-files-found: error
