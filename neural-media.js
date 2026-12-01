@@ -6,12 +6,17 @@
   const small = matchMedia("(max-width: 760px), (pointer: coarse)");
   const ratios = new Map(videos.map(video => [video, 0]));
   const active = new Set();
+  const failed = new WeakSet();
+  const retries = new WeakMap();
+  const positions = new WeakMap();
+  const hero = document.getElementById("neural-hero-film");
   let preferred = null;
   function showPoster(video) {
     if (video.dataset.poster && !video.hasAttribute("poster")) video.poster = video.dataset.poster;
   }
   function release(video) {
     if (!video.hasAttribute("src")) return;
+    if (Number.isFinite(video.currentTime) && video.currentTime > 0) positions.set(video, video.currentTime);
     video.pause();
     video.removeAttribute("src");
     video.dataset.usingMobile = "no";
@@ -19,7 +24,7 @@
   }
   function hydrate(video) {
     showPoster(video);
-    if (video.getAttribute("src")) return;
+    if (failed.has(video) || video.getAttribute("src")) return;
     const useMobile = small.matches && video.dataset.mobile;
     video.dataset.usingMobile = useMobile ? "yes" : "no";
     video.src = useMobile ? video.dataset.mobile : video.dataset.source;
@@ -28,16 +33,34 @@
   for (const video of videos) {
     video.defaultMuted = video.muted = true;
     video.playsInline = true;
+    const retry = document.createElement("button");
+    retry.type = "button"; retry.className = "neural-video-retry"; retry.textContent = "Play film"; retry.hidden = true;
+    retry.setAttribute("aria-label", "Retry " + (video.getAttribute("aria-label") || "film"));
+    video.parentElement.append(retry); retries.set(video,retry);
+    retry.addEventListener("click", () => {
+      if (section.hidden) return;
+      failed.delete(video); retry.hidden = true; release(video); preferred = video; active.delete(video);
+      hydrate(video); sync(false); video.play().catch(() => {});
+    });
+    video.addEventListener("loadedmetadata", () => {
+      const t = positions.get(video);
+      if (Number.isFinite(t) && t > 0 && t < video.duration) { try { video.currentTime = t; } catch (_) {} }
+    });
+    video.addEventListener("playing", () => { retry.hidden = true; });
     video.addEventListener("error", () => {
+      if (!video.hasAttribute("src")) return;
       if (video.dataset.usingMobile === "yes") {
         video.dataset.usingMobile = "no";
         video.src = video.dataset.source;
         video.load();
         if (active.has(video) && !motion.matches && !section.hidden && !document.hidden) video.play().catch(() => {});
+        return;
       }
+      failed.add(video); active.delete(video); retry.hidden = false;
     });
     video.addEventListener("pointerdown", () => {
       if (section.hidden) return;
+      if (failed.has(video)) return;
       preferred = video;
       hydrate(video);
       sync(false);
@@ -53,9 +76,9 @@
   function sync(autoplay = true) {
     if (preferred && (ratios.get(preferred) || 0) < .05) preferred = null;
     const visible = !section.hidden && !document.hidden
-      ? videos.filter(video => (ratios.get(video) || 0) >= .12)
+      ? videos.filter(video => !failed.has(video) && (ratios.get(video) || 0) >= .12)
       : [];
-    visible.sort((a,b) => (a === preferred ? -1 : b === preferred ? 1 : (ratios.get(b) || 0) - (ratios.get(a) || 0)));
+    visible.sort((a,b) => (a === preferred ? -1 : b === preferred ? 1 : a === hero && (ratios.get(a)||0) >= .25 ? -1 : b === hero && (ratios.get(b)||0) >= .25 ? 1 : (ratios.get(b) || 0) - (ratios.get(a) || 0)));
     const next = new Set(visible.slice(0, small.matches ? 1 : 2));
     if (!section.hidden && !document.hidden) {
       for (const video of videos) if ((ratios.get(video) || 0) > 0 || video === document.getElementById("neural-hero-film")) showPoster(video);
