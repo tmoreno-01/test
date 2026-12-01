@@ -447,6 +447,8 @@ main { padding-bottom: max(var(--gutter), 78px); }
 .neural-study .neural-loops.neural-motion-collage{grid-template-columns:minmax(0,1fr);gap:var(--tile-gap)}
 .neural-motion-row{display:grid;gap:var(--tile-gap);align-items:start;min-width:0}
 .neural-motion-row--portraits{grid-template-columns:repeat(4,minmax(0,1fr))}
+.neural-motion-row--landscapes{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:600px){.neural-motion-row--landscapes figure{grid-column:1/-1}}
 .neural-motion-row--mixed{grid-template-columns:minmax(0,81fr) minmax(0,256fr)}
 .neural-landscape{aspect-ratio:16/9;background:#080808;overflow:hidden}
 .neural-landscape video{display:block;width:100%;height:100%;object-fit:contain}
@@ -667,9 +669,17 @@ syncLoaderLogo();
         <div><a class="study-back" href="/test/experiments">Experiments <span aria-hidden="true">/</span> 003</a><h1 id="neural-heading">Mismemories</h1></div>
         <div class="study-summary"><div class="study-meta">2026</div><p>An experiment in neural video synthesis, exploring the relationship between temporal coherence and generative motion. Using latent diffusion and temporal conditioning, familiar environments are reconstructed into continuously transforming sequences. The work explores what remains of a place when motion persists but its physical logic begins to dissolve.</p></div>
       </div>
-      <div class="study-hero neural-hero"><video class="neural-video" id="neural-hero-film" data-source="https://media.tyronemoreno.com/motion/upresunderground-web.mp4" data-mobile="https://media.tyronemoreno.com/motion/phone/upresunderground-mobile.mp4" poster="/test/media/unstable-continuity/upresunderground.webp" muted loop playsinline controls preload="none" aria-label="Underground — widescreen study — neural motion study"></video></div>
+      <div class="study-hero neural-hero"><video class="neural-video" id="neural-hero-film" data-source="https://lifeafterlogic.com/media/experiments/FINAL_02_A1111_seed731_300f_1280x720_prob3_website_720p.mp4" data-poster="/test/media/mismemories-studies/new-hero.webp" muted loop playsinline controls preload="none" aria-label="City reflections"></video></div>
       <div class="study-gallery-heading"><h2>Motion studies</h2></div>
       <div class="neural-loops neural-motion-collage" aria-label="Selected neural video loops">
+        <div class="neural-motion-row neural-motion-row--landscapes">
+          <figure><div class="neural-landscape"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/FINAL_01_A1111_seed114_300f_1280x720_prob3_website_720p.mp4" data-poster="/test/media/mismemories-studies/new-01a.webp" muted loop playsinline controls preload="none" aria-label="Sidetrack — final study one"></video></div></figure>
+          <figure><div class="neural-landscape"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/FINAL_01_RTNVE_seed114_300f_1280x720_prob3_website_720p.mp4" data-poster="/test/media/mismemories-studies/new-01b.webp" muted loop playsinline controls preload="none" aria-label="Sidetrack — final study two"></video></div></figure>
+        </div>
+        <div class="neural-motion-row neural-motion-row--landscapes">
+          <figure><div class="neural-landscape"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/RTNVE_25B_website_720p.mp4" data-poster="/test/media/mismemories-studies/new-25b.webp" muted loop playsinline controls preload="none" aria-label="Sidetrack — motion study"></video></div></figure>
+          <figure><div class="neural-landscape"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/RTNVE_26B_website_720p.mp4" data-poster="/test/media/mismemories-studies/new-26b.webp" muted loop playsinline controls preload="none" aria-label="City — motion study"></video></div></figure>
+        </div>
         <div class="neural-motion-row neural-motion-row--portraits">
           <figure><div class="neural-portrait"><video class="neural-video" data-source="https://media.tyronemoreno.com/motion/highercar-web.mp4" data-mobile="https://media.tyronemoreno.com/motion/phone/highercar-mobile.mp4" poster="/test/media/unstable-continuity/highercar.webp" muted loop playsinline controls preload="none" aria-label="Highercar — neural motion study"></video></div></figure>
           <figure><div class="neural-portrait"><video class="neural-video" data-source="https://media.tyronemoreno.com/motion/citydreamer-web.mp4" data-mobile="https://media.tyronemoreno.com/motion/phone/citydreamer-mobile.mp4" poster="/test/media/unstable-continuity/citydreamer.webp" muted loop playsinline controls preload="none" aria-label="City Dreamer — neural motion study"></video></div></figure>
@@ -1103,7 +1113,7 @@ loadHomeViewer();
 function loadExperimentMedia() {
   if (document.getElementById('experiments').hidden && document.getElementById('gaussian').hidden && document.getElementById('neural').hidden && document.getElementById('reset').hidden) return;
   import('/test/experiment-media.js?v=007');
-  if(!document.getElementById('neural').hidden){import('/test/neural-media.js?v=5');import('/test/neural-stills.js?v=1');}
+  if(!document.getElementById('neural').hidden){import('/test/neural-media.js?v=6');import('/test/neural-stills.js?v=1');}
   if(!document.getElementById('reset').hidden)import('/test/reset-final-media-detail-v11.js?v=no-excerpts');
 }
 window.addEventListener('lifeafterlogic:route-change', loadExperimentMedia);
