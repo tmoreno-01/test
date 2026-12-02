@@ -64,7 +64,7 @@ if (initialHome) {
     document.head.append(connection);
   }
   const imports = JSON.parse(document.querySelector('script[type="importmap"]').textContent).imports;
-  for (const href of ['/test/spatial-home.js?v=touch-frame-pacing-21', imports.three, imports['three/addons/'] + 'controls/OrbitControls.js', imports['@lumaai/luma-web']]) {
+  for (const href of ['/test/spatial-home.js?v=touch-frame-pacing-22', imports.three, imports['three/addons/'] + 'controls/OrbitControls.js', imports['@lumaai/luma-web']]) {
     const link = document.createElement('link');
     link.rel = 'modulepreload';
     link.href = href;
@@ -75,7 +75,9 @@ if (initialHome) {
   // scripts have parsed. This also works when Safari ignores modulepreload.
   const profileStartup = new URLSearchParams(location.search).has('perf');
   const profileImport = (name, specifier) => {
-    const promise = import(specifier);
+    const promise = specifier === '@lumaai/luma-web'
+      ? import(specifier).catch(() => import('https://cdn.jsdelivr.net/npm/@lumaai/luma-web@0.2.0/dist/library/luma-web.module.js'))
+      : import(specifier);
     if(!profileStartup) return promise;
     return promise.then(module => {
       performance.mark('lal-profile:'+name);
@@ -1129,7 +1131,7 @@ syncLoaderLogo();
 function loadHomeViewer() {
   if (!document.getElementById('home').hidden) {
     window.removeEventListener('lifeafterlogic:route-change', loadHomeViewer);
-    import('/test/spatial-home.js?v=touch-frame-pacing-21').catch(error => {
+    import('/test/spatial-home.js?v=touch-frame-pacing-22').catch(error => {
       console.error('Homepage viewer failed to load',error);
       if(!document.getElementById('home').hidden) {
         window.dispatchEvent(new CustomEvent('lifeafterlogic:spatial-stalled',{detail:{message:'The 3D viewer could not start. Check your connection and refresh to try again.'}}));

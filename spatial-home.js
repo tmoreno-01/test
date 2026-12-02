@@ -263,7 +263,7 @@
     const dependencies = window.__homeViewerDependencies || Promise.all([
       import("three"),
       import("three/addons/controls/OrbitControls.js"),
-      import("@lumaai/luma-web")
+      import("@lumaai/luma-web").catch(() => import("https://cdn.jsdelivr.net/npm/@lumaai/luma-web@0.2.0/dist/library/luma-web.module.js"))
     ]);
     // Calculate the same opening view while the CDN modules are in flight.
     const readAspect=()=>(canvasRoot.clientWidth || window.innerWidth)/Math.max(1,canvasRoot.clientHeight || window.innerHeight);
