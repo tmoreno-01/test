@@ -470,6 +470,16 @@ html:has(#neural:not([hidden])){--gutter:max(18px,2.45vw);--tile-gap:max(5px,.65
  #neural .mismemories-variations .neural-landscape{height:auto;aspect-ratio:16/9}
 }
 </style>
+<style id="experiment-offset-grid">
+/* Offset the row divisions for a loose editorial collage, without changing tile heights. */
+@media(min-width:601px){
+ #experiments .experiment-grid{grid-template-columns:repeat(24,minmax(0,1fr))}
+ #experiments .experiment-grid > a.experiment-tile:nth-child(4n+1){grid-column:span 13}
+ #experiments .experiment-grid > a.experiment-tile:nth-child(4n+2){grid-column:span 11}
+ #experiments .experiment-grid > a.experiment-tile:nth-child(4n+3){grid-column:span 14}
+ #experiments .experiment-grid > a.experiment-tile:nth-child(4n+4){grid-column:span 10}
+}
+</style>
 </head>
 <body>
 <div id="site-loader" aria-hidden="true"><img class="loader-image" width="76" height="76" alt="" decoding="sync" fetchpriority="high"></div>
