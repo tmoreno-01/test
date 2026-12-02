@@ -1,0 +1,34 @@
+name: Build mobile MP4 renditions
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/encode-mobile-video.py'
+      - '.github/workflows/mobile-video.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: mobile-video-renditions
+  cancel-in-progress: true
+jobs:
+  encode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+      - name: Download, encode and validate mobile films
+        run: python3 scripts/encode-mobile-video.py
+      - name: Publish mobile renditions to test site
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add media/mobile-v1
+          git diff --cached --quiet && exit 0
+          git commit -m 'Publish validated mobile MP4 renditions and manifest'
+          git pull --rebase origin main
+          git push origin HEAD:main
