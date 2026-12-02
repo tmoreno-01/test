@@ -60,10 +60,10 @@
     // A deliberately finite vocabulary, not generic random text. All clauses
     // complete the fixed studio statement grammatically.
     const aboutPhrases = [
-      "a lens misremembers", "that outgrow the grid", "that only line up here",
-      "with a borrowed past", "built from blind spots", "that leak into print",
-      "no one drew", "that forget the loop", "made solid by a glitch",
-      "from the missing frame", "that cast two shadows", "drawn by their own rules"
+      "that evolve", "without a blueprint", "that resist logic",
+      "that make themselves", "born from code", "that never repeat",
+      "with no fixed form", "that rewrite rules", "not yet imagined",
+      "that escape control", "between art and code", "that shouldn't exist"
     ];
     function aboutTypos(phrase){
       const result=new Set();
