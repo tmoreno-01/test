@@ -150,6 +150,9 @@ section[hidden], nav a[hidden] { display: none; }
 .studio-intro { max-width: 650px; margin: 24px 0 0; font-size: clamp(15px, 1.3vw, 19px); line-height: 1.65; font-weight: 400; }
 .studio-intro a { text-decoration: underline; text-underline-offset: 3px; }
 .experiment-intro { margin: 32px 0; max-width: 650px; font-size: 16px; line-height: 1.6; }
+/* Make the opening headline readable before the typewriter starts. */
+#about-heading:not([data-typing-mounted]) > span{display:block;white-space:nowrap;font-size:min(1em,7vw)}
+#about-heading:not([data-typing-mounted]) .about-touch-caret{display:inline-block;width:2px;height:1em;margin-left:1px;vertical-align:-.12em;background:currentColor}
 .about-contact { margin-top: clamp(28px, 4vw, 54px); }
 .contact-link { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 0; font-family: inherit; font-size: 17px; font-weight: 400; letter-spacing: -.025em; line-height: 1; }
 .contact-link .contact-label { position: relative; padding-bottom: 3px; }
@@ -723,7 +726,7 @@ syncLoaderLogo();
     </article>
   </section>
   <section id="about" aria-labelledby="about-heading" hidden>
-    <h1 class="about-line" id="about-heading">A creative studio for things that don't exist&nbsp;yet</h1>
+    <h1 class="about-line" id="about-heading" aria-label="A creative studio for things that don't exist yet"><span class="about-typing-fixed" aria-hidden="true">A creative studio for</span> <span class="about-typing-live" aria-hidden="true"><span class="about-typing-anchor">things </span><span class="about-typing-tail"><span class="about-typing-text">that don't exist&nbsp;yet</span><span class="about-touch-caret"></span></span></span></h1>
     <p class="studio-intro">Independent creative studio exploring design, moving image, interactive experiences, emerging visual technologies and everything in between. UK-based and available for projects worldwide.</p>
     <div class="about-contact">
       <a class="contact-link" href="mailto:hello@lifeafterlogic.com"><span class="contact-label">Contact</span><svg class="contact-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
@@ -1132,7 +1135,7 @@ function loadExperimentMedia() {
 window.addEventListener('lifeafterlogic:route-change', loadExperimentMedia);
 loadExperimentMedia();
 </script>
-<script src="/test/experiment-titles.js?v=8" defer></script>
+<script src="/test/experiment-titles.js?v=9" defer></script>
 <script type="module">
 function loadResetMedia(){
   if(!document.getElementById('reset').hidden)import('/test/reset-final-media.js?v=reset-v05-final-04').catch(error=>console.error('RESET failed to initialise',error));

@@ -8,8 +8,8 @@
       .typing-word>span{grid-area:1/1}
       .typing-measure{visibility:hidden;pointer-events:none}
       .typing-text{justify-self:start;position:relative}
-      .typing-word.typing-active .typing-text::after,.about-typing-live.typing-active .about-typing-text::after{content:"";position:absolute;left:calc(100% + .025em);top:50%;transform:translateY(-50%);width:clamp(1px,.022em,2.5px);height:1.05em;background:currentColor;pointer-events:none;animation:experiment-caret 1s step-end infinite}
-      .typing-active.typing-editing .typing-text::after,.typing-active.typing-editing .about-typing-text::after{animation:none;opacity:1}
+      .typing-word.typing-active .typing-text::after{content:"";position:absolute;left:calc(100% + .025em);top:50%;transform:translateY(-50%);width:clamp(1px,.022em,2.5px);height:1.05em;background:currentColor;pointer-events:none;animation:experiment-caret 1s step-end infinite}
+      .typing-active.typing-editing .typing-text::after{animation:none;opacity:1}
       .about-line.about-typing-mounted{max-width:1440px;min-width:0}
       .about-typing-fixed,.about-typing-live{display:block;min-width:0;white-space:nowrap;text-wrap:nowrap;line-height:1.05;font-size:var(--about-type-size,1em)}
       /* Keep both rows and the caret on a fixed line box. An empty
@@ -19,14 +19,12 @@
       .about-typing-live{position:relative;display:grid;grid-template-columns:max-content minmax(0,1fr);grid-template-rows:1.05em;align-items:start;column-gap:0}
       .about-typing-anchor,.about-typing-text{display:block;white-space:pre;height:1.05em;line-height:1.05}
       .about-typing-text{position:relative;width:max-content;min-width:0;justify-self:start}
-      .about-typing-tail{position:relative;justify-self:start;min-width:0;width:max-content}
-      .about-touch-caret{display:none}
-      @media (pointer:coarse),(max-width:760px){
-        .about-typing-live.typing-active .about-typing-text::after{content:none}
-        .about-touch-caret{display:block;position:absolute;left:calc(100% + 1px);top:.02em;width:clamp(1.5px,.032em,2.5px);height:1.02em;background:currentColor;pointer-events:none}
-        .about-typing-live.typing-active:not(.typing-editing) .about-touch-caret{animation:experiment-caret 1s step-end infinite}
+      .about-typing-tail{display:inline-flex;align-items:center;justify-self:start;min-width:0;width:max-content;height:1.05em}
+      .about-touch-caret{display:block;flex:none;box-sizing:border-box;width:clamp(2px,.032em,2.5px);height:1em;margin-left:1px;background:currentColor;pointer-events:none}
+      @media (prefers-reduced-motion:no-preference){
+        .about-typing-live.typing-active:not(.typing-editing) .about-touch-caret{animation:about-caret-blink 1.15s step-end infinite}
       }
-      @media (prefers-reduced-motion:reduce){.about-typing-live .about-touch-caret{animation:none!important}}
+      @keyframes about-caret-blink{0%,100%{opacity:1}65%{opacity:0}}
       .about-typing-probe{position:absolute;left:0;top:0;display:inline-block;width:max-content;max-width:none;white-space:pre;visibility:hidden;pointer-events:none}
 
       @keyframes experiment-caret{50%{opacity:0}}
@@ -97,7 +95,7 @@
     function writeTitle(t,value){t.text.textContent=t.isAbout?value.replace(/exist yet$/,"exist\u00a0yet"):value;}
     const betweenMs=(min,max)=>min+Math.random()*(max-min);
     function startTitle(t){
-      if(!t.visible||t.owner.hidden||document.hidden||(t.isAbout&&(document.documentElement.classList.contains("site-loading")||aboutMotion.matches))){resetTitle(t);return;}
+      if(!t.visible||t.owner.hidden||document.hidden||(t.isAbout&&document.documentElement.classList.contains("site-loading"))){resetTitle(t);return;}
       if(t.running)return;
       t.running=true;
       let current=t.correct;
@@ -111,10 +109,10 @@
         const keep=swap?0:Math.max(0,common-(Math.random()<.08?1:0));
         const pace=betweenMs(.82,1.18);
         // Sometimes the typist notices the slip a keystroke or two later.
-        const catchEarly=!swap&&target!==t.correct&&Math.random()<.42;
+        const catchEarly=!(t.isAbout&&aboutMotion.matches)&&!swap&&target!==t.correct&&Math.random()<.42;
         const stopAt=catchEarly?Math.min(target.length,common+1+Math.floor(Math.random()*3)):target.length;
         // One nearby-key slip at most per correction, after the first error is fixed.
-        const slipAt=(target===t.correct||(t.isAbout&&swap)) && keep+1<target.length && Math.random()<(t.isAbout?.28:.18)
+        const slipAt=!(t.isAbout&&aboutMotion.matches)&&(target===t.correct||(t.isAbout&&swap)) && keep+1<target.length && Math.random()<(t.isAbout?.28:.18)
           ? Math.floor(betweenMs(keep+1,target.length)) : -1;
         let slipped=false;
         function finish(){
@@ -172,42 +170,42 @@
         const startLength=current.length;
         erase();
       }
-      wait(()=>edit(drawVariant(t)),t.isAbout?betweenMs(2400,3900):betweenMs(1800,3500));
+      const delay = t.isAbout && matchMedia("(pointer:coarse)").matches ? betweenMs(700,1000)
+        : t.isAbout ? betweenMs(2400,3900) : betweenMs(1800,3500);
+      wait(()=>edit(drawVariant(t)),delay);
     }
     function mountAbout(heading){
-      const original=heading.textContent.trim().replace(/\u00a0/g," ");
-      const correct="that don't exist yet";
-      const prefix=original.slice(0,-correct.length).trimEnd();
-      if(!original.endsWith(correct)||prefix!=="A creative studio for things")return;
-      heading.dataset.typingMounted="1";
-      heading.classList.add("about-typing-mounted");
-      heading.setAttribute("aria-label",original);
-      // Lock the headline into two rows at every viewport size.
-      // "things" is the permanent anchor of row two, never part of the edit.
-      const firstLine="A creative studio for";
-      const fixed=document.createElement("span");
-      fixed.className="about-typing-fixed";
-      fixed.setAttribute("aria-hidden","true");
-      fixed.textContent=firstLine;
-      const word=document.createElement("span");
-      word.className="about-typing-live";
-      word.setAttribute("aria-hidden","true");
-      const anchor=document.createElement("span");
-      anchor.className="about-typing-anchor";
-      anchor.textContent="things ";
-      const text=document.createElement("span");
-      text.className="about-typing-text";
-      text.textContent=correct;
+      // The public routes render the headline and cursor in HTML. Older pages
+      // can still initialise the same layout from their text-only heading.
+      let word=heading.querySelector(".about-typing-live");
+      if(!word){
+        const original=heading.textContent.trim().replace(/\u00a0/g," ");
+        if(original!=="A creative studio for things that don't exist yet")return;
+        const span=(name,value="")=>{
+          const node=document.createElement("span");
+          node.className=name;
+          node.textContent=value;
+          return node;
+        };
+        const fixed=span("about-typing-fixed","A creative studio for");
+        word=span("about-typing-live");
+        const tail=span("about-typing-tail");
+        tail.append(span("about-typing-text","that don't exist yet"),span("about-touch-caret"));
+        word.append(span("about-typing-anchor","things "),tail);
+        fixed.setAttribute("aria-hidden","true");
+        word.setAttribute("aria-hidden","true");
+        heading.setAttribute("aria-label",original);
+        heading.replaceChildren(fixed,word);
+      }
+      const anchor=word.querySelector(".about-typing-anchor");
+      const text=word.querySelector(".about-typing-text");
+      const firstLine=heading.querySelector(".about-typing-fixed").textContent;
+      const correct=text.textContent.replace(/\u00a0/g," ");
       const probe=document.createElement("span");
       probe.className="about-typing-probe";
-      const tail=document.createElement("span");
-      tail.className="about-typing-tail";
-      const caret=document.createElement("span");
-      caret.className="about-touch-caret";
-      caret.setAttribute("aria-hidden","true");
-      tail.append(text,caret);
-      word.append(anchor,tail,probe);
-      heading.replaceChildren(fixed,word);
+      word.append(probe);
+      heading.dataset.typingMounted="1";
+      heading.classList.add("about-typing-mounted");
       const variants=aboutTypos(correct);
       const t={heading,owner:heading.closest("section"),word,text,correct,variants,isAbout:true,chain:0,recent:[],lastWhole:false,visible:false,running:false,timer:null,fittingPhrases:[],fittingTypos:[]};
       const measure=value=>{
@@ -218,9 +216,13 @@
       t.fits=value=>anchorWidth+measure(value)+margin<=available;
       // Check each intermediate prefix, not just the final spelling:
       // proportional glyph widths and kerning can vary while typing.
+      const prefixFits=new Map();
       const fitsAll=value=>{
-        if(!t.fits(value))return false;
-        for(let i=1;i<value.length;i++)if(!t.fits(value.slice(0,i)))return false;
+        for(let end=value.length;end>0;end--){
+          const prefix=value.slice(0,end);
+          if(!prefixFits.has(prefix))prefixFits.set(prefix,t.fits(prefix));
+          if(!prefixFits.get(prefix))return false;
+        }
         return true;
       };
       t.layout=()=>{
@@ -250,6 +252,7 @@
           heading.style.setProperty("--about-type-size",Math.max(1,size*ratio*.99)+"px");
           anchorWidth=anchor.getBoundingClientRect().width;
         }
+        prefixFits.clear();
         t.fittingPhrases=aboutPhrases.filter(fitsAll);
         t.fittingTypos=variants.filter(fitsAll);
         probe.textContent="";
@@ -290,6 +293,7 @@
       titles.forEach(t=>observer.observe(t.heading));
     }else window.addEventListener("scroll",syncTitles,{passive:true});
     document.addEventListener("visibilitychange",syncTitles);
+    window.addEventListener("pageshow",syncTitles);
     window.addEventListener("lifeafterlogic:route-change",()=>requestAnimationFrame(syncTitles));
     window.addEventListener("resize",syncTitles,{passive:true});
     if(titles.some(t=>t.isAbout)){
