@@ -1062,8 +1062,8 @@ loadHomeViewer();
 <script type="module">
 function loadExperimentMedia() {
   if (document.getElementById('experiments').hidden && document.getElementById('gaussian').hidden && document.getElementById('neural').hidden && document.getElementById('reset').hidden) return;
-  import('/test/experiment-media.js?v=close-icon-2-test');
-  if(!document.getElementById('neural').hidden){import('/test/neural-media.js?v=12');}
+  import('/test/experiment-media.js?v=mobile-v1');
+  if(!document.getElementById('neural').hidden){import('/test/neural-media.js?v=mobile-v1');}
   if(!document.getElementById('reset').hidden)import('/test/reset-final-media.js?v=reset-v04-final-01');
 }
 window.addEventListener('lifeafterlogic:route-change', loadExperimentMedia);
