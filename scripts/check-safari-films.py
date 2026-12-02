@@ -60,9 +60,11 @@ try:
         assert result[0].startswith("https://lifeafterlogic.com/media/experiments/"), result
         assert ("/phone/" in result[0]) == (width == 600), result
         print(width, path, *result, flush=True)
-        driver.execute_script("arguments[0].currentTime = arguments[0].duration * 0.65", video)
+        target = driver.execute_script("return arguments[0].duration * 0.47", video)
+        driver.execute_script("arguments[0].currentTime = arguments[1]", video, target)
         wait.until(lambda browser: browser.execute_script(
-            "return !arguments[0].seeking && arguments[0].readyState >= 2", video))
+            "return !arguments[0].seeking && arguments[0].readyState >= 2 "
+            "&& arguments[0].currentTime > arguments[1] + 0.1", video, target))
         print("Seek passed", flush=True)
     driver.get(base + "/experiments/")
     wait.until(lambda browser: browser.execute_script(
