@@ -1,6 +1,7 @@
 """Smoke-test public studio media in the Safari supplied by the runner."""
 import os
 from selenium import webdriver
+from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
 
 base = os.environ.get("STUDIO_URL", "https://tmoreno-01.github.io/test").rstrip("/")
@@ -14,6 +15,8 @@ def snapshot():
       return {url: location.href, src: v.currentSrc || v.getAttribute('src'),
         error: v.error && [v.error.code, v.error.message], ready: v.readyState,
         paused: v.paused, muted: v.muted, documentHidden: document.hidden,
+        network: v.networkState, playResult: window.safariPlayResult,
+        buffered: Array.from({length:v.buffered.length}, (_,i)=>[v.buffered.start(i),v.buffered.end(i)]),
         sectionHidden: v.closest('section').hidden, top: r.top, height: r.height,
         playerTime: v.currentTime, support: v.canPlayType('video/mp4; codecs="avc1.42E01E"')};
     """, video)
@@ -29,15 +32,23 @@ try:
         wait.until(lambda browser: browser.execute_script(
             "return !!arguments[0].getAttribute('src')", video))
         print("Attached", snapshot(), flush=True)
-        # Safari may wait for a trusted click before decoding even the first frame.
+        # Native video controls live in Safari's shadow DOM. A plain HTML button
+        # gives WebDriver a reliable trusted gesture when Safari blocks autoplay.
         if driver.execute_script("return arguments[0].paused", video):
-            driver.execute_script("""
-              arguments[0].addEventListener('click', event => {
-                event.preventDefault();
-                event.currentTarget.play().catch(() => {});
-              }, {once: true});
+            button = driver.execute_script("""
+              const video = arguments[0], button = document.createElement('button');
+              button.textContent = 'Play test film';
+              button.style.cssText = 'position:fixed;top:8px;left:8px;z-index:2147483647';
+              button.addEventListener('click', () => {
+                window.safariPlayResult = 'pending';
+                video.play().then(() => { window.safariPlayResult = 'playing'; },
+                  e => { window.safariPlayResult = e.name + ' ' + e.message; });
+              });
+              document.body.appendChild(button);
+              button.focus();
+              return button;
             """, video)
-            video.click()
+            button.send_keys(Keys.SPACE)
         wait.until(lambda browser: browser.execute_script(
             "return arguments[0].readyState >= 2 && arguments[0].videoWidth > 0", video))
         wait.until(lambda browser: browser.execute_script("return arguments[0].currentTime > 0", video))
