@@ -1,0 +1,37 @@
+{
+  "https://lifeafterlogic.com/media/experiments/FINAL_02_A1111_seed731_300f_1280x720_prob3_website_720p.mp4": {
+    "file": "mismemories-hero.mp4",
+    "bytes": 6933945,
+    "originalBytes": 14237355,
+    "width": 1280,
+    "height": 720
+  },
+  "https://lifeafterlogic.com/media/experiments/FINAL_01_RTNVE_seed114_300f_1280x720_prob3_website_720p.mp4": {
+    "file": "mismemories-sidetrack-02.mp4",
+    "bytes": 4407953,
+    "originalBytes": 23360703,
+    "width": 960,
+    "height": 540
+  },
+  "https://lifeafterlogic.com/media/experiments/FINAL_01_A1111_seed114_300f_1280x720_prob3_website_720p.mp4": {
+    "file": "mismemories-sidetrack-01.mp4",
+    "bytes": 4425756,
+    "originalBytes": 21748743,
+    "width": 960,
+    "height": 540
+  },
+  "https://lifeafterlogic.com/media/experiments/regional-hq.mp4": {
+    "file": "mismemories-regional.mp4",
+    "bytes": 2270152,
+    "originalBytes": 7910687,
+    "width": 960,
+    "height": 540
+  },
+  "https://lifeafterlogic.com/media/matter-of-perspective/matter-of-perspective-web.mp4": {
+    "file": "matter-of-perspective.mp4",
+    "bytes": 13684985,
+    "originalBytes": 23570000,
+    "width": 1280,
+    "height": 720
+  }
+}
