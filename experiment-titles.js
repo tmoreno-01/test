@@ -25,6 +25,10 @@
         .about-typing-live.typing-active:not(.typing-editing) .about-touch-caret{animation:about-caret-blink 1.15s step-end infinite}
       }
       @keyframes about-caret-blink{0%,100%{opacity:1}65%{opacity:0}}
+      /* Keep the full opening phrase inside the phone viewport during a font swap. */
+      @media(max-width:760px){
+        .about-typing-fixed,.about-typing-live{font-size:min(var(--about-type-size,1em),7.25vw)}
+      }
       .about-typing-probe{position:absolute;left:0;top:0;display:inline-block;width:max-content;max-width:none;white-space:pre;visibility:hidden;pointer-events:none}
 
       @keyframes experiment-caret{50%{opacity:0}}
@@ -241,7 +245,7 @@
         const originalWidth=Math.max(measure(firstLine),anchorWidth+measure(correct));
         if(originalWidth+margin>available){
           const ratio=Math.min(1,(available-margin)/originalWidth);
-          heading.style.setProperty("--about-type-size",Math.max(1,baseFont*ratio*.99)+"px");
+          heading.style.setProperty("--about-type-size",Math.max(1,parseFloat(getComputedStyle(word).fontSize)*ratio*.99)+"px");
           margin=parseFloat(getComputedStyle(word).fontSize)*.18+2;
           anchorWidth=anchor.getBoundingClientRect().width;
         }
