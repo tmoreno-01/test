@@ -6,7 +6,6 @@ from selenium.webdriver.support.ui import WebDriverWait
 
 base = os.environ.get("STUDIO_URL", "https://tmoreno-01.github.io/test").rstrip("/")
 driver = webdriver.Safari()
-driver.set_window_size(1280, 850)
 video = None
 
 def snapshot():
@@ -23,9 +22,13 @@ def snapshot():
 
 try:
     wait = WebDriverWait(driver, 35)
-    for path, selector in [
-        ("mismemories", "#neural-hero-film"), ("matter-of-perspective", "#gaussian-film")
+    for width, path, selector in [
+        (1280, "mismemories", "#neural-hero-film"),
+        (1280, "matter-of-perspective", "#gaussian-film"),
+        (600, "mismemories", "#neural-hero-film"),
+        (600, "matter-of-perspective", "#gaussian-film"),
     ]:
+        driver.set_window_size(width, 850)
         driver.get(f"{base}/experiments/{path}/")
         video = wait.until(lambda browser: browser.find_element("css selector", selector))
         driver.execute_script("arguments[0].scrollIntoView({block:'center'})", video)
@@ -55,7 +58,8 @@ try:
         result = driver.execute_script(
             "return [arguments[0].currentSrc, arguments[0].videoWidth, arguments[0].videoHeight]", video)
         assert result[0].startswith("https://lifeafterlogic.com/media/experiments/"), result
-        print(path, *result, flush=True)
+        assert ("/phone/" in result[0]) == (width == 600), result
+        print(width, path, *result, flush=True)
         driver.execute_script("arguments[0].currentTime = arguments[0].duration * 0.65", video)
         wait.until(lambda browser: browser.execute_script(
             "return !arguments[0].seeking && arguments[0].readyState >= 2", video))
