@@ -87,7 +87,7 @@ button { font: inherit; }
 .header {
   position: sticky; top: 0; z-index: 1000; background: var(--page-bg);
   display: grid; grid-template-columns: 1fr auto; align-items: center;
-  column-gap: 36px; padding:12px var(--gutter) 13px;
+  column-gap: 36px; padding: 15px var(--gutter) 17px;
 }
 .identity { display: inline-flex; align-items: center; gap: 12px; justify-self: start; }
 .mark { appearance: none; border: 0; background: transparent; padding: 0; width: 44px; height: 44px; display: grid; place-items: center; color: inherit; cursor: pointer; touch-action: manipulation; }
@@ -134,7 +134,7 @@ section[hidden], nav a[hidden] { display: none; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 960px) { .project-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 600px) {
-  .header { grid-template-columns: 1fr; row-gap: 2px; padding:8px var(--gutter) 8px; }
+  .header { grid-template-columns: 1fr; row-gap: 3px; padding: 9px var(--gutter) 10px; }
   .identity { gap: 11px; }
   .mark { width: 40px; height: 40px; }
   .mark svg { width: 34.2px; height: 34.2px; }
@@ -504,6 +504,25 @@ html:has(#neural:not([hidden])){--gutter:max(18px,2.45vw);--tile-gap:max(5px,.65
  #reset .reset-selected[data-gallery-version="stills-process-split"] .reset-still-grid figure:nth-child(2){grid-column:2;grid-row:1}
  #reset .reset-selected[data-gallery-version="stills-process-split"] .reset-still-grid figure:nth-child(3){grid-column:1;grid-row:2}
  #reset .reset-selected[data-gallery-version="stills-process-split"] .reset-still-grid figure:nth-child(4){grid-column:2;grid-row:2}
+}
+</style>
+<style id="adaptive-header-test">
+/* Test only: a stable header that gently reveals the artwork beneath it. */
+:root{--adaptive-header-rgb:255,255,255}
+:root[data-theme="dark"]{--adaptive-header-rgb:0,0,0}
+:root:not(.home-route) .header[data-adaptive-scrolled]{
+  background:rgba(var(--adaptive-header-rgb),var(--adaptive-header-opacity,1));
+  -webkit-backdrop-filter:blur(10px);
+  backdrop-filter:blur(10px);
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  :root:not(.home-route) .header[data-adaptive-scrolled]{background:rgba(var(--adaptive-header-rgb),.88)}
+}
+@media(pointer:coarse){
+  :root:not(.home-route) .header[data-adaptive-scrolled]{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+}
+@media(prefers-reduced-motion:reduce){
+  :root:not(.home-route) .header[data-adaptive-scrolled]{background:var(--page-bg);-webkit-backdrop-filter:none;backdrop-filter:none}
 }
 </style>
 </head>
@@ -1051,5 +1070,28 @@ window.addEventListener('lifeafterlogic:route-change', loadExperimentMedia);
 loadExperimentMedia();
 </script>
 <script src="/test/experiment-titles.js?v=1" defer></script>
+<script id="adaptive-header-scroll">
+(()=>{
+  const header=document.querySelector('.header');
+  if(!header)return;
+  let frame=0,previous=-1;
+  function update(){
+    frame=0;
+    const y=document.documentElement.classList.contains('home-route')?0:Math.max(0,window.scrollY||0);
+    const progress=Math.min(1,y/220);
+    const eased=progress*progress*(3-2*progress);
+    const opacity=Math.round((1-.30*eased)*1000)/1000;
+    if(opacity===previous)return;
+    previous=opacity;
+    header.style.setProperty('--adaptive-header-opacity',String(opacity));
+    header.toggleAttribute('data-adaptive-scrolled',opacity<1);
+  }
+  function schedule(){if(!frame)frame=requestAnimationFrame(update)}
+  window.addEventListener('scroll',schedule,{passive:true});
+  window.addEventListener('pageshow',schedule);
+  window.addEventListener('lifeafterlogic:route-change',schedule);
+  update();
+})();
+</script>
 </body>
 </html>
