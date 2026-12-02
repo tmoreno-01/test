@@ -618,6 +618,20 @@ html:not(.home-route){--gutter:max(18px,2.45vw);--tile-gap:max(5px,.65vw)}
  #neural .neural-motion-row--mixed figure:first-child{width:50%;justify-self:center}
  #neural .neural-motion-row--mixed .regional-film{grid-column:auto}
 }
+
+/* Mismemories — editorial refinement */
+#neural .study-heading{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(22px,4vw,64px);padding-bottom:clamp(24px,3.5vw,52px)}
+#neural .study-summary{max-width:49ch}
+#neural .study-summary p,#neural .mismemories-process p{font-size:clamp(15px,1.17vw,18px);line-height:1.62}
+#neural .mismemories-process{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,5vw,80px);margin:clamp(52px,7vw,104px) 0 clamp(28px,4vw,60px);padding:clamp(22px,3vw,42px) 0 0;border-top:1px solid currentColor}
+#neural .mismemories-process h2{margin:0}
+#neural .mismemories-process p{max-width:60ch;margin:0}
+#neural .mismemories-process p+p{margin-top:1em}
+#neural .neural-motion-row--mixed{grid-template-columns:minmax(0,81fr) minmax(0,256fr)}
+#neural .neural-video-retry{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);background:#111e;color:#fff;border:1px solid #ffffff80;padding:11px 17px;font:inherit;font-size:12px;cursor:pointer}
+#neural .neural-video-retry[hidden]{display:none}
+@media(max-width:760px){#neural .study-heading,#neural .mismemories-process{grid-template-columns:1fr;gap:18px}#neural .study-summary{justify-self:start}}
+@media(max-width:600px){#neural .neural-motion-row--mixed{grid-template-columns:minmax(0,81fr) minmax(0,256fr)}#neural .neural-motion-row--mixed figure:first-child{width:100%;justify-self:stretch}#neural .neural-motion-row--mixed .regional-film{grid-column:auto}}
 </style>
 </head>
 <body>
@@ -719,21 +733,21 @@ syncLoaderLogo();
     <article class="study neural-study">
       <div class="study-heading">
         <div><a class="study-back" href="/test/experiments">Experiments <span aria-hidden="true">/</span> 003</a><h1 id="neural-heading">Mismemories</h1></div>
-        <div class="study-summary"><div class="study-meta">2026</div><p>A series of synthetic recollections of urban life. Crowds, traffic and architecture slip between recognition and abstraction, as though a city were being remembered rather than recorded. Familiar forms surface, fracture and disappear, leaving behind the sensation of a place that never quite existed.</p></div>
+        <div class="study-summary"><div class="study-meta">2026</div><p>Mismemories explores the distance between seeing a place and remembering it. In a series of generative films, the familiar rhythms of urban life unravel: figures dissolve, streets reconfigure and fragments of architecture return in altered forms. What remains is the impression of a city that feels recognisable but has never existed.</p></div>
       </div>
-      <div class="study-hero neural-hero"><video class="neural-video" id="neural-hero-film" data-source="https://lifeafterlogic.com/media/experiments/FINAL_02_A1111_seed731_300f_1280x720_prob3_website_720p.mp4" data-r2-key="experiments/FINAL_02_A1111_seed731_300f_1280x720_prob3_website_720p.mp4" data-poster="/test/media/mismemories-studies/new-hero.webp" muted loop playsinline controls preload="none" aria-label="City reflections"></video></div>
+      <div class="study-hero neural-hero"><video class="neural-video" id="neural-hero-film" data-source="https://lifeafterlogic.com/media/experiments/FINAL_02_A1111_seed731_300f_1280x720_prob3_website_720p.mp4" data-r2-key="experiments/FINAL_02_A1111_seed731_300f_1280x720_prob3_website_720p.mp4" poster="/test/media/mismemories-studies/new-hero.webp" muted loop playsinline controls preload="none" aria-label="City reflections"></video></div>
       <div class="mismemories-films" aria-label="Selected films">
-        <figure><div class="neural-landscape"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/FINAL_01_A1111_seed114_300f_1280x720_prob3_website_720p.mp4" data-r2-key="experiments/FINAL_01_A1111_seed114_300f_1280x720_prob3_website_720p.mp4" data-poster="/test/media/mismemories-studies/new-01a.webp" muted loop playsinline controls preload="none" aria-label="Sidetrack — final study one"></video></div></figure>
-        <figure><div class="neural-landscape"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/FINAL_01_RTNVE_seed114_300f_1280x720_prob3_website_720p.mp4" data-r2-key="experiments/FINAL_01_RTNVE_seed114_300f_1280x720_prob3_website_720p.mp4" data-poster="/test/media/mismemories-studies/new-01b.webp" muted loop playsinline controls preload="none" aria-label="Sidetrack — final study two"></video></div></figure>
+        <figure><div class="neural-landscape"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/FINAL_01_A1111_seed114_300f_1280x720_prob3_website_720p.mp4" data-r2-key="experiments/FINAL_01_A1111_seed114_300f_1280x720_prob3_website_720p.mp4" poster="/test/media/mismemories-studies/new-01a.webp" muted loop playsinline controls preload="none" aria-label="Sidetrack — final study one"></video></div></figure>
+        <figure><div class="neural-landscape"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/FINAL_01_RTNVE_seed114_300f_1280x720_prob3_website_720p.mp4" data-r2-key="experiments/FINAL_01_RTNVE_seed114_300f_1280x720_prob3_website_720p.mp4" poster="/test/media/mismemories-studies/new-01b.webp" muted loop playsinline controls preload="none" aria-label="Sidetrack — final study two"></video></div></figure>
       </div>
       <div class="study-process mismemories-process"><h2>Process</h2><div>
-        <p>Mismemories is developed through two parallel neural video pipelines. Sequences emerge from noise through overlapping temporal windows, allowing successive images to inform one another. The relationship between frames becomes a material in itself, rather than a transition applied afterwards.</p>
-        <p>Identical textual conditioning and initial seeds are used to compare how the two systems interpret the same imagined scene. Experiments with noise schedules, temporal overlap and spatial conditioning shape the balance between photographic detail and visual disintegration. Earlier studies introduce moving regions of influence; the selected films return to fixed conditioning, allowing the transformations to emerge through the generation process itself.</p>
-        <p>The resulting works are composed as loops, with moments of clarity interrupted by shifting fragments of the city. The intention is not to correct every instability, but to find a visual language within it.</p>
+        <p>The films are generated through two parallel image-synthesis systems, each interpreting the same imagined scenes. Images emerge from noise in overlapping sequences, allowing successive frames to inform one another. Continuity becomes a material that can be stretched, interrupted and reshaped.</p>
+        <p>Variations in initial conditions, noise and spatial and temporal constraints move the images between photographic detail and visual disintegration. Earlier experiments use moving regions of influence; the selected films hold their conditioning fixed, allowing the imagery to transform through the generation process itself.</p>
+        <p>The sequences are composed as loops. Rather than correcting the irregularities in the generated image, the work treats them as a visual language for the way memory reconstructs, misplaces and invents.</p>
       </div></div>
       <div class="mismemories-development" aria-label="Development films">
-        <figure><div class="neural-landscape"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/RTNVE_25B_website_720p.mp4" data-r2-key="experiments/RTNVE_25B_website_720p.mp4" data-poster="/test/media/mismemories-studies/new-25b.webp" muted loop playsinline controls preload="none" aria-label="Sidetrack — motion study"></video></div></figure>
-        <figure><div class="neural-landscape"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/RTNVE_26B_website_720p.mp4" data-r2-key="experiments/RTNVE_26B_website_720p.mp4" data-poster="/test/media/mismemories-studies/new-26b.webp" muted loop playsinline controls preload="none" aria-label="City — motion study"></video></div></figure>
+        <figure><div class="neural-landscape"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/RTNVE_25B_website_720p.mp4" data-r2-key="experiments/RTNVE_25B_website_720p.mp4" poster="/test/media/mismemories-studies/new-25b.webp" muted loop playsinline controls preload="none" aria-label="Sidetrack — motion study"></video></div></figure>
+        <figure><div class="neural-landscape"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/RTNVE_26B_website_720p.mp4" data-r2-key="experiments/RTNVE_26B_website_720p.mp4" poster="/test/media/mismemories-studies/new-26b.webp" muted loop playsinline controls preload="none" aria-label="City — motion study"></video></div></figure>
       </div>
       <div class="study-gallery-heading mismemories-earlier"><h2>Earlier studies</h2></div>
       <div class="neural-loops neural-motion-collage" aria-label="Earlier motion studies">
@@ -745,7 +759,7 @@ syncLoaderLogo();
         </div>
         <div class="neural-motion-row neural-motion-row--mixed">
           <figure><div class="neural-portrait"><video class="neural-video" data-source="https://media.tyronemoreno.com/motion/sidetrack-web.mp4" data-mobile="https://media.tyronemoreno.com/motion/phone/sidetrack-mobile.mp4" poster="/test/media/unstable-continuity/sidetrack.webp" muted loop playsinline controls preload="none" aria-label="Sidetrack — neural motion study"></video></div></figure>
-          <figure class="regional-film"><div class="neural-landscape"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/regional-hq.mp4" poster="/test/media/mismemories-studies/regional.webp" muted loop playsinline controls preload="none" aria-label="Regional — neural motion study"></video></div></figure>
+          <figure class="regional-film"><div class="neural-landscape"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/regional-hq.mp4" data-r2-key="experiments/regional-hq.mp4" poster="/test/media/mismemories-studies/regional.webp" muted loop playsinline controls preload="none" aria-label="Regional — neural motion study"></video></div></figure>
         </div>
       </div>
       
@@ -1167,7 +1181,7 @@ loadHomeViewer();
 function loadExperimentMedia() {
   if (document.getElementById('experiments').hidden && document.getElementById('gaussian').hidden && document.getElementById('neural').hidden && document.getElementById('reset').hidden) return;
   import('/test/experiment-media.js?v=007');
-  if(!document.getElementById('neural').hidden){import('/test/neural-media.js?v=8');}
+  if(!document.getElementById('neural').hidden){import('/test/neural-media.js?v=09');}
   if(!document.getElementById('reset').hidden)import('/test/reset-final-media-detail-v11.js?v=no-excerpts');
 }
 window.addEventListener('lifeafterlogic:route-change', loadExperimentMedia);

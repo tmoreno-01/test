@@ -31,6 +31,7 @@
   function hydrate(video) {
     showPoster(video);
     if (failed.has(video) || video.getAttribute("src")) return;
+    video.preload = "metadata";
     const useMobile = small.matches && video.dataset.mobile;
     video.dataset.usingMobile = useMobile ? "yes" : "no";
     video.src = useMobile ? video.dataset.mobile : desktopSource(video);
@@ -40,13 +41,13 @@
     video.defaultMuted = video.muted = true;
     video.playsInline = true;
     const retry = document.createElement("button");
-    retry.type = "button"; retry.className = "neural-video-retry"; retry.textContent = "Play film"; retry.hidden = true;
+    retry.type = "button"; retry.className = "neural-video-retry"; retry.textContent = "Play film"; retry.hidden = false;
     retry.setAttribute("aria-label", "Retry " + (video.getAttribute("aria-label") || "film"));
     video.parentElement.append(retry); retries.set(video,retry);
     retry.addEventListener("click", () => {
       if (section.hidden) return;
       failed.delete(video); retry.hidden = true; release(video); preferred = video; active.delete(video);
-      hydrate(video); sync(false); video.play().catch(() => {});
+      hydrate(video); sync(false); active.add(video); video.play().catch(() => { retry.hidden = false; });
     });
     video.addEventListener("loadedmetadata", () => {
       const t = positions.get(video);
@@ -93,6 +94,7 @@
       if (!next.has(video)) {
         if (!video.paused) video.pause();
         active.delete(video);
+        if (!section.hidden && !failed.has(video)) { const button = retries.get(video); button.textContent = "Play film"; button.hidden = false; }
         // Do not tear down the buffer during scrolling. Release only on route exit.
         if (section.hidden) { release(video); failed.delete(video); retries.get(video).hidden=true; }
         continue;
@@ -100,8 +102,9 @@
       hydrate(video);
       if (!active.has(video)) {
         active.add(video);
+        retries.get(video).hidden = autoplay && !motion.matches;
         if (autoplay && !motion.matches) video.play().catch(error => {
-          if (error.name === "NotAllowedError" && active.has(video)) { const button=retries.get(video); button.textContent="Play film"; button.hidden=false; }
+          if (error.name !== "AbortError" && active.has(video)) { const button=retries.get(video); button.textContent="Play film"; button.hidden=false; }
         });
       }
     }
