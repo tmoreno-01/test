@@ -1,3 +1,4 @@
+import { manageFilmPlayback } from './film-playback.js?v=1';
 (() => {
   const listing=document.getElementById("experiments"), project=document.getElementById("gaussian");
   const thumb=document.getElementById("gaussian-thumb"), cover=document.getElementById("gaussian-cover");
@@ -66,37 +67,15 @@
       });
     }
     cover.addEventListener("load",()=>cover.classList.add("loaded"));
-    film.muted=true;film.defaultMuted=true;film.loop=true;film.playsInline=true;film.preload="metadata";
-    film.hidden=false;live.hidden=true;film.setAttribute("aria-label","Matter of Perspective — 60-second 4D reconstruction film");
-    const reduced=matchMedia("(prefers-reduced-motion: reduce)");
-    const source="https://lifeafterlogic.com/media/matter-of-perspective/matter-of-perspective-web.mp4";
-    const small=matchMedia("(max-width:760px),(pointer:coarse)");
-    const mobileBase="/test/media/mobile-v1/";
- const getMobileManifest=()=>window.__lalMobileManifest||(window.__lalMobileManifest=fetch(mobileBase+"manifest.json",{signal:typeof AbortSignal!=="undefined"&&AbortSignal.timeout?AbortSignal.timeout(1600):undefined}).then(r=>r.ok?r.json():{}).catch(()=>({})));
-    let visible=false, ready=!small.matches, manifest={}, mobileFailed=false, full=false, releaseTimer=null, position=0;
-    if(small.matches)getMobileManifest().then(m=>{manifest=m;ready=true;sync();});
-    function cancelRelease(){if(releaseTimer!==null){clearTimeout(releaseTimer);releaseTimer=null;}}
-    function inFullscreen(){return full||document.fullscreenElement===film||document.pictureInPictureElement===film;}
-    function release(){cancelRelease();if(Number.isFinite(film.currentTime)&&film.currentTime>0)position=film.currentTime;film.pause();if(film.hasAttribute("src")){film.removeAttribute("src");film.load();}}
-    film.addEventListener("loadedmetadata",()=>{if(position>0&&position<film.duration)try{film.currentTime=position}catch(_){}});
-    film.addEventListener("webkitbeginfullscreen",()=>{full=true;cancelRelease();});
-    film.addEventListener("webkitendfullscreen",()=>{full=false;sync();});
-    film.addEventListener("enterpictureinpicture",()=>{full=true;cancelRelease();});
-    film.addEventListener("leavepictureinpicture",()=>{full=false;sync();});
-    document.addEventListener("fullscreenchange",sync);
-    function sync(){
-      if (!listing.hidden && !cover.hasAttribute("src")) cover.src=nextBase+"tile.webp";
-      if (!project.hidden && !film.hasAttribute("poster")) film.poster=nextBase+"cover.webp";
-      if(project.hidden){release();return;}
-      if((document.hidden||!visible)&&!inFullscreen()){film.pause();if(film.hasAttribute("src")&&releaseTimer===null)releaseTimer=setTimeout(()=>{releaseTimer=null;if((document.hidden||!visible)&&!inFullscreen())release();},12000);return;}
-      cancelRelease();if(!ready)return;
-      if(!film.hasAttribute("src")){const file=manifest[source]?.file;film.src=small.matches&&!mobileFailed&&file?mobileBase+file:source;}
-      if(!reduced.matches)film.play().catch(()=>{});
+    film.hidden = false;
+    live.hidden = true;
+    film.setAttribute("aria-label", "Matter of Perspective — 60-second 4D reconstruction film");
+    film.loop = true;
+    function showArtwork() {
+      if (!listing.hidden && !cover.hasAttribute("src")) cover.src = nextBase + "tile.webp";
+      if (!project.hidden && !film.poster) film.poster = nextBase + "cover.webp";
     }
-    film.addEventListener("error",()=>{if(!film.hasAttribute("src"))return;if(film.src!==source&&!mobileFailed){mobileFailed=true;film.removeAttribute("src");sync();return;}film.hidden=true;hero.style.background='black url("'+film.poster+'") center / contain no-repeat';});
-    if("IntersectionObserver" in window)new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();}).observe(hero);
-    else visible=true;
-    document.addEventListener("visibilitychange",sync);
-    window.addEventListener("lifeafterlogic:route-change",sync);
-    sync();
+    window.addEventListener("lifeafterlogic:route-change", showArtwork);
+    showArtwork();
+    manageFilmPlayback(project, [film], film);
 })();

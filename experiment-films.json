@@ -1,0 +1,18 @@
+{
+  "films": {
+    "experiments/FINAL_02_A1111_seed731_300f_1280x720_prob3_website_720p.mp4": "experiments/phone/mismemories-hero.mp4",
+    "experiments/FINAL_01_RTNVE_seed114_300f_1280x720_prob3_website_720p.mp4": "experiments/phone/mismemories-sidetrack-02.mp4",
+    "experiments/FINAL_01_A1111_seed114_300f_1280x720_prob3_website_720p.mp4": "experiments/phone/mismemories-sidetrack-01.mp4",
+    "experiments/regional-hq.mp4": "experiments/phone/mismemories-regional.mp4",
+    "experiments/matter-of-perspective-web.mp4": "experiments/phone/matter-of-perspective.mp4",
+    "experiments/highercar-web.mp4": "experiments/phone/highercar-mobile.mp4",
+    "experiments/highstreet-web.mp4": "experiments/phone/highstreet-mobile.mp4",
+    "experiments/sidetrack-web.mp4": "experiments/phone/sidetrack-mobile.mp4",
+    "experiments/underground-web.mp4": "experiments/phone/underground-mobile.mp4",
+    "experiments/upresunderground-web.mp4": "experiments/phone/upresunderground-mobile.mp4"
+  },
+  "additionalDesktop": [
+    "experiments/RTNVE_25B_website_720p.mp4",
+    "experiments/RTNVE_26B_website_720p.mp4"
+  ]
+}
