@@ -37,12 +37,7 @@ let initialTheme = null;
 try { initialTheme = localStorage.getItem("lifeafterlogic-theme"); } catch (_) {}
 document.documentElement.dataset.theme = initialTheme === "light" ? "light" : "dark";
 document.querySelector('meta[name="theme-color"]').content = initialTheme === "light" ? "#ffffff" : initialHome ? "#030303" : "#000000";
-document.documentElement.classList.add("site-loading");
-// Keep the native loader visible until the first real Gaussian frame is ready.
-// A slow first capture must never reveal an empty black stage.
-window.__siteLoaderFailSafe = initialHome ? 0 : window.setTimeout(() => {
-  document.documentElement.classList.remove("site-loading");
-}, 32000);
+if (initialHome) document.documentElement.classList.add("site-loading");
 </script>
 <title>lifeafterlogic</title>
 <script type="importmap">
@@ -64,7 +59,7 @@ if (initialHome) {
     document.head.append(connection);
   }
   const imports = JSON.parse(document.querySelector('script[type="importmap"]').textContent).imports;
-  for (const href of ['/test/spatial-home.js?v=touch-frame-pacing-22', imports.three, imports['three/addons/'] + 'controls/OrbitControls.js', imports['@lumaai/luma-web']]) {
+  for (const href of ['/test/spatial-home.js?v=touch-frame-pacing-23', imports.three, imports['three/addons/'] + 'controls/OrbitControls.js', imports['@lumaai/luma-web']]) {
     const link = document.createElement('link');
     link.rel = 'modulepreload';
     link.href = href;
@@ -97,7 +92,7 @@ if (initialHome) {
 <link rel="icon" type="image/svg+xml" href="/test/favicon.svg">
 <script>
 // Fetch the matching native animation before the page content is parsed.
-(function(){const preload=document.createElement("link");preload.rel="preload";preload.as="image";preload.href=document.documentElement.dataset.theme==="light"?"/test/loader-logo-light-v5.gif":"/test/loader-logo-dark-v5.gif";document.head.appendChild(preload);})();
+(function(){if (!initialHome) return;const preload=document.createElement("link");preload.rel="preload";preload.as="image";preload.href=document.documentElement.dataset.theme==="light"?"/test/loader-logo-light-v5.gif":"/test/loader-logo-dark-v5.gif";document.head.appendChild(preload);})();
 </script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&amp;display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&amp;display=swap"></noscript>
@@ -567,6 +562,7 @@ html:has(#neural:not([hidden])){--gutter:max(18px,2.45vw);--tile-gap:max(5px,.65
 <div id="site-loader" aria-hidden="true"><img class="loader-image" width="76" height="76" alt="" decoding="sync" fetchpriority="high"></div>
 <script>
 function syncLoaderLogo() {
+  if (!document.documentElement.classList.contains('home-route')) return;
   const image = document.querySelector('#site-loader img');
   const source = '/test/loader-logo-' + document.documentElement.dataset.theme + '-v5.gif';
   if (image.getAttribute('src') !== source) image.src = source;
@@ -1055,58 +1051,25 @@ syncLoaderLogo();
   window.addEventListener('hashchange',route);
   route();
 
-  // Allow the overlay to paint before releasing it, including on cached loads.
-  let loaderStarted = performance.now(), loaderTimer = 0, releaseTimer = 0, loaderCycle = 0;
-  function finishLoader(homeSettleMs = 0) {
-    clearTimeout(loaderTimer);
+  let releaseTimer = 0;
+  function finishLoader(settleMs = 0) {
     clearTimeout(releaseTimer);
-    const cycle = ++loaderCycle;
-    let released = false;
-    const release = () => {
-      if (cycle !== loaderCycle || released) return;
-      released = true;
-      clearTimeout(releaseTimer);
-      clearTimeout(window.__siteLoaderFailSafe);
+    if (!root.classList.contains('site-loading')) return;
+    function release() {
       root.classList.remove('site-loading');
-      if(root.classList.contains('home-route') && new URLSearchParams(location.search).has('perf')) performance.mark('lal-profile:logo-gone');
+      if (root.classList.contains('home-route') && new URLSearchParams(location.search).has('perf')) {
+        performance.mark('lal-profile:logo-gone');
+      }
       revealTiles(activeGridPage);
-    };
-    // Only a fresh, progressively loaded homepage can request a brief
-    // settling window. A resumed scene or a complete opening has no delay.
-    if (root.classList.contains('home-route')) {
-      const delay = Number.isFinite(homeSettleMs) ? Math.max(0, Math.min(1000, homeSettleMs)) : 0;
-      if (delay && root.classList.contains('site-loading') && !document.hidden) {
-        releaseTimer = window.setTimeout(release, delay);
-      } else release();
-      return;
     }
-    const remaining = Math.max(0, 2500 - (performance.now() - loaderStarted));
-    releaseTimer = window.setTimeout(() => {
-      if (cycle !== loaderCycle) return;
-      if (document.hidden) return release();
-      // Safari may batch class changes into a single frame.
-      releaseTimer = window.setTimeout(release, 500);
-      requestAnimationFrame(() => requestAnimationFrame(release));
-    }, remaining);
+    if (settleMs > 0 && !document.hidden) {
+      releaseTimer = window.setTimeout(release, Math.min(120, settleMs));
+    } else release();
   }
   function beginSpatialLoader() {
-    ++loaderCycle;
-    clearTimeout(loaderTimer);
     clearTimeout(releaseTimer);
-    clearTimeout(window.__siteLoaderFailSafe);
-    if (!root.classList.contains('site-loading')) {
-      loaderStarted = performance.now();
-      root.classList.add('site-loading');
-    }
-    // Release only after spatial-ready confirms a real capture has rendered.
-    // If the CDN is unusually slow, keep the animation up instead of showing black.
-
-  }
-  function readyLoader() {
-    if (root.classList.contains('home-route')) return;
-    Promise.resolve(document.fonts ? document.fonts.ready : undefined).then(() => {
-      if (!root.classList.contains('home-route')) finishLoader();
-    }, finishLoader);
+    syncLoaderLogo();
+    root.classList.add('site-loading');
   }
   if (new URLSearchParams(location.search).has('perf')) window.addEventListener('lifeafterlogic:startup-stage', event => {
     console.info('LifeAfterLogic startup:',event.detail);
@@ -1119,19 +1082,14 @@ syncLoaderLogo();
   window.addEventListener('lifeafterlogic:route-change', e => {
     if (e.detail.page !== 'home' && root.classList.contains('site-loading')) finishLoader();
   });
-  if (document.readyState === 'complete') readyLoader();
-  else window.addEventListener('load', readyLoader, {once:true});
-  window.addEventListener('pageshow', e => { if (e.persisted && !root.classList.contains('home-route')) readyLoader(); });
-  if (!initialHome) loaderTimer = window.setTimeout(() => {
-    if (!root.classList.contains('home-route')) finishLoader();
-  }, 30000);
+
 })();
 </script>
 <script>
 function loadHomeViewer() {
   if (!document.getElementById('home').hidden) {
     window.removeEventListener('lifeafterlogic:route-change', loadHomeViewer);
-    import('/test/spatial-home.js?v=touch-frame-pacing-22').catch(error => {
+    import('/test/spatial-home.js?v=touch-frame-pacing-23').catch(error => {
       console.error('Homepage viewer failed to load',error);
       if(!document.getElementById('home').hidden) {
         window.dispatchEvent(new CustomEvent('lifeafterlogic:spatial-stalled',{detail:{message:'The 3D viewer could not start. Check your connection and refresh to try again.'}}));

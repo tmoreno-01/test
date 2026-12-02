@@ -686,15 +686,10 @@
       disposeOpeningProbe();
       performance.mark?.("lifeafterlogic:first-capture-rendered");
       if(debugStartup){diagnosticFirstFrame=performance.now();diagnosticMethod=firstVisiblePixels?"progressive pixels":"decoded scan";refreshDiagnostics();}
-      // Give the first composition a short head start, without waiting for
-      // every scan or slowing the download queue. On a fully loaded opening
-      // no extra delay is necessary. Resuming an existing scene is immediate.
-      const readyCount=originalLoaded+localMeshes.size;
-      const expectedCount=captures.length+localSlots.length;
-      // The user's total wait matters, including HTML and library startup.
-      // Do not add almost another second to an already slow opening.
-      const elapsed=performance.now();
-      const settleMs=readyCount>=expectedCount?0:elapsed>=2500?300:readyCount>=3?300:readyCount>=2?500:850;
+      // A progressive first frame gets a short settle. Fully composed or slow
+      // openings can reveal as soon as the renderer confirms real artwork.
+      const readyCount = originalLoaded + localMeshes.size;
+      const settleMs = readyCount >= 2 || performance.now() >= 2500 ? 0 : 120;
       window.dispatchEvent(new CustomEvent("lifeafterlogic:spatial-ready",{detail:{settleMs}}));
       // Widen the existing queue immediately when the first artwork is
       // ready; the loader's settling window does not gate downloads.
