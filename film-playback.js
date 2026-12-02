@@ -40,7 +40,10 @@ export function manageFilmPlayback(section, videos, hero) {
     ranked.sort((a,b) => Number(fullscreen(b)) - Number(fullscreen(a)) ||
       Number(b === preferred) - Number(a === preferred) ||
       Number(b === hero) - Number(a === hero) || states.get(b).ratio - states.get(a).ratio);
-    const playing = new Set(ranked.slice(0, mobile.matches ? 2 : 4));
+    const waitForHero = ranked[0] === hero && !hero.readyState &&
+      !states.get(hero).failed.has(hero.dataset.source);
+    const limit = waitForHero ? 1 : mobile.matches ? 2 : 4;
+    const playing = new Set(ranked.slice(0, limit));
     for (const video of videos) {
       const state = states.get(video);
       if (playing.has(video)) {
@@ -102,7 +105,21 @@ export function manageFilmPlayback(section, videos, hero) {
     videos.forEach(video => observer.observe(video));
   } else window.addEventListener('scroll', measure, {passive: true});
   document.addEventListener('visibilitychange', sync);
-  document.addEventListener('fullscreenchange', measure);
+  hero?.addEventListener('loadeddata', sync);
+  document.addEventListener('fullscreenchange', () => {
+    const video = document.fullscreenElement;
+    const state = states.get(video);
+    // The standard fullscreen API keeps the same element on screen during a source change.
+    // Leave native iPhone fullscreen and picture-in-picture on their existing decoder.
+    if (state && video.getAttribute('src') === video.dataset.mobile &&
+        !state.failed.has(video.dataset.source) && !navigator.connection?.saveData) {
+      const resume = !video.paused;
+      state.releasedAt = video.currentTime;
+      video.src = video.dataset.source;
+      if (resume) video.play().catch(() => {});
+    }
+    measure();
+  });
   document.addEventListener('webkitfullscreenchange', measure);
   window.addEventListener('lifeafterlogic:route-change', measure);
   window.addEventListener('pagehide', () => videos.forEach(release));

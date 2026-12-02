@@ -1,4 +1,4 @@
-import { manageFilmPlayback } from './film-playback.js?v=2';
+import { manageFilmPlayback } from './film-playback.js?v=3';
 (() => {
   const listing=document.getElementById("experiments"), project=document.getElementById("gaussian");
   const thumb=document.getElementById("gaussian-thumb"), cover=document.getElementById("gaussian-cover");
