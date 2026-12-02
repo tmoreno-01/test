@@ -8,8 +8,10 @@
       .typing-word>span{grid-area:1/1}
       .typing-measure{visibility:hidden;pointer-events:none}
       .typing-text{justify-self:start;position:relative}
-      .typing-word.typing-active .typing-text::after{content:"";position:absolute;left:calc(100% + .025em);top:50%;transform:translateY(-50%);width:clamp(1px,.022em,2.5px);height:1.05em;background:currentColor;pointer-events:none;animation:experiment-caret 1s step-end infinite}
-      .typing-active.typing-editing .typing-text::after{animation:none;opacity:1}
+      .typing-word.typing-active .typing-text::after,.about-touch-caret{box-sizing:border-box;width:clamp(1px,.022em,2.5px);height:1.05em;background:currentColor;pointer-events:none}
+      .typing-word.typing-active .typing-text::after{content:"";position:absolute;left:calc(100% + .025em);top:50%;transform:translateY(-50%)}
+      html[data-title-caret-off] .typing-active:not(.typing-editing) .typing-text::after,
+      html[data-title-caret-off] .typing-active:not(.typing-editing) .about-touch-caret{opacity:0}
       .about-line.about-typing-mounted{max-width:1440px;min-width:0}
       .about-typing-fixed,.about-typing-live{display:block;min-width:0;white-space:nowrap;text-wrap:nowrap;line-height:1.05;font-size:var(--about-type-size,1em)}
       /* Keep both rows and the caret on a fixed line box. An empty
@@ -20,18 +22,14 @@
       .about-typing-anchor,.about-typing-text{display:block;white-space:pre;height:1.05em;line-height:1.05}
       .about-typing-text{position:relative;width:max-content;min-width:0;justify-self:start}
       .about-typing-tail{display:inline-flex;align-items:center;justify-self:start;min-width:0;width:max-content;height:1.05em}
-      .about-touch-caret{display:block;flex:none;box-sizing:border-box;width:clamp(2px,.032em,2.5px);height:1em;margin-left:1px;background:currentColor;pointer-events:none}
-      @media (prefers-reduced-motion:no-preference){
-        .about-typing-live.typing-active:not(.typing-editing) .about-touch-caret{animation:about-caret-blink 1.15s step-end infinite}
-      }
-      @keyframes about-caret-blink{0%,100%{opacity:1}65%{opacity:0}}
+      .about-touch-caret{display:block;flex:none;font-size:var(--mismemories-title-size,1em);margin-left:.025em}
       /* Keep the full opening phrase inside the phone viewport during a font swap. */
       @media(max-width:760px){
         .about-typing-fixed,.about-typing-live{font-size:min(var(--about-type-size,1em),7.25vw)}
       }
       .about-typing-probe{position:absolute;left:0;top:0;display:inline-block;width:max-content;max-width:none;white-space:pre;visibility:hidden;pointer-events:none}
 
-      @keyframes experiment-caret{50%{opacity:0}}
+
 
     `;
     document.head.append(typeStyle);
@@ -62,12 +60,10 @@
     // A deliberately finite vocabulary, not generic random text. All clauses
     // complete the fixed studio statement grammatically.
     const aboutPhrases = [
-      "between two frames", "a lens can't hold", "that edit themselves",
-      "drawn by feedback", "made of afterimages", "that change on replay",
-      "cut from a memory", "that slip a frame", "built from a scan",
-      "caught mid-loop", "that misremember", "left on the cutting floor",
-      "that redraw the room", "grown from one pixel", "the camera missed",
-      "still taking shape", "that outlive the loop", "set loose by a rule"
+      "a lens misremembers", "that outgrow the grid", "that only line up here",
+      "with a borrowed past", "built from blind spots", "that leak into print",
+      "no one drew", "that forget the loop", "made solid by a glitch",
+      "from the missing frame", "that cast two shadows", "drawn by their own rules"
     ];
     function aboutTypos(phrase){
       const result=new Set();
@@ -78,8 +74,8 @@
       }
       return [...result];
     }
-    function drawVariant(t) {
-      const whole=t.isAbout ? (!t.fittingTypos.length||Math.random()<.72) : !t.lastWhole && Math.random()<0.22;
+    function drawVariant(t,phraseOnly=false) {
+      const whole=t.isAbout ? t.fittingPhrases.length>0&&(phraseOnly||!t.fittingTypos.length||Math.random()<.72) : !t.lastWhole && Math.random()<0.22;
       const pool=whole?(t.isAbout?t.fittingPhrases:t.correct==="Reset"?["Repeat","Restart","Return","Restore","Rewind","Reform","Rewrite","Renew","Recall","Rebuild","Reboot","Reorder","Reframe","Rerun"]:otherWords):(t.isAbout?t.fittingTypos:t.variants);
       const candidates=pool.filter(v=>v!==t.correct&&!t.recent.includes(v));
       const value=pick(candidates.length?candidates:pool.filter(v=>v!==t.correct))||t.correct;
@@ -176,7 +172,7 @@
       }
       const delay = t.isAbout && matchMedia("(pointer:coarse)").matches ? betweenMs(700,1000)
         : t.isAbout ? betweenMs(2400,3900) : betweenMs(1800,3500);
-      wait(()=>edit(drawVariant(t)),delay);
+      wait(()=>edit(drawVariant(t,t.isAbout && t.recent.length===0)),delay);
     }
     function mountAbout(heading){
       // The public routes render the headline and cursor in HTML. Older pages
@@ -233,7 +229,9 @@
         const width=word.getBoundingClientRect().width;
         const baseFont=parseFloat(getComputedStyle(heading).fontSize);
         if(!width||!baseFont)return;
-        if(Math.abs(previousWidth-width)<.2&&Math.abs(previousFont-baseFont)<.1&&!t.fontDirty)return;
+        const measuredAnchor=anchor.getBoundingClientRect().width;
+        if(Math.abs(previousWidth-width)<.2 && Math.abs(previousFont-baseFont)<.1 &&
+           Math.abs(anchorWidth-measuredAnchor)<.2 && !t.fontDirty)return;
         previousWidth=width;previousFont=baseFont;t.fontDirty=false;
         resetTitle(t);
         heading.style.removeProperty("--about-type-size");
@@ -261,6 +259,11 @@
         t.fittingTypos=variants.filter(fitsAll);
         probe.textContent="";
       };
+      if ("ResizeObserver" in window) {
+        const observer=new ResizeObserver(syncTitles);
+        observer.observe(word);
+        observer.observe(anchor);
+      }
       titles.push(t);
     }
     for(const heading of document.querySelectorAll(".study-heading h1, #about-heading")){
@@ -284,6 +287,19 @@
       tail.textContent=tail.textContent.trimEnd().slice(0,-correct.length);heading.append(word);
       titles.push({heading,owner:heading.closest("section"),word,text,correct,variants,isAbout,recent:[],lastWhole:false,visible:false,running:false,timer:null});
     }
+    // One clock for visible titles. The caret stays lit through keystrokes,
+    // then alternates half a second on and off while the words are at rest.
+    let blinkTimer=0;
+    function syncCaretClock(){
+      const root=document.documentElement;
+      if(document.hidden || !titles.some(t=>t.running && t.visible)){
+        clearInterval(blinkTimer);
+        blinkTimer=0;
+        root.removeAttribute("data-title-caret-off");
+      }else if(!blinkTimer){
+        blinkTimer=window.setInterval(()=>root.toggleAttribute("data-title-caret-off"),500);
+      }
+    }
     function syncTitles(){
       for(const t of titles){
         const r=t.heading.getBoundingClientRect();
@@ -291,6 +307,7 @@
         if(t.isAbout&&t.visible)t.layout();
         startTitle(t);
       }
+      syncCaretClock();
     }
     if("IntersectionObserver" in window){
       const observer=new IntersectionObserver(syncTitles);

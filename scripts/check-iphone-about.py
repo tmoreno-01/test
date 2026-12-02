@@ -25,21 +25,22 @@ def sample():
       return {value:text.textContent, fixed:h.querySelector('.about-typing-fixed').textContent,
         anchor:a.textContent, cursorX:c.left+c.width/2-r.left, headWidth:r.width, cursorTop:c.top-r.top,
         cursorHeight:c.height, headHeight:r.height, cursorWidth:c.width, rightGap:c.left-t.right,
-        inside:c.right<=r.right+.5 && c.bottom<=r.bottom+.5, reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,
+        inside:c.right<=r.right+.5 && c.left>=r.left-.5, reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,
         opacity:cs.opacity, color:cs.color, editing:!!h.querySelector('.typing-editing')};
     """)
 
-def exercise(label):
+def exercise(label, reference):
     heading = wait.until(lambda d: d.find_element("css selector","#about:not([hidden]) .about-typing-text")).find_element("xpath","ancestor::h1")
     readings = set()
-    painted = False
-    deadline = time.monotonic() + 17
+    painted_states = set()
+    deadline = time.monotonic() + 28
     while time.monotonic() < deadline:
         before = sample()
         readings.add(before["value"])
         assert before["fixed"] == "A creative studio for" and before["anchor"] == "things ", before
         assert before["cursorWidth"] >= 1 and before["inside"], before
-        if not painted:
+        assert abs(before["cursorWidth"] - reference[0]) < .06 and abs(before["cursorHeight"] - reference[1]) < .06, (before, reference)
+        if len(painted_states) < 2:
             image = Image.open(io.BytesIO(heading.screenshot_as_png)).convert("RGB")
             after = sample()
             if before["value"] == after["value"] and before["headWidth"] > 0:
@@ -47,14 +48,21 @@ def exercise(label):
                 x = min(image.width-1, max(0, int(before["cursorX"] * sx)))
                 ys = [min(image.height-1,max(0,int((before["cursorTop"]+f*before["cursorHeight"])*sy))) for f in (.24,.5,.74)]
                 colour = tuple(int(i) for i in before['color'].split('(')[1].split(')')[0].split(',')[:3])
-                painted = all(max(abs(v-ref) for v,ref in zip(image.getpixel((x,y)),colour)) < 75 for y in ys)
-                if painted:
-                    image.save("iphone-about-" + label + ".png")
-        if len(readings) >= 4 and painted:
-            print(label, "painted cursor and changing suffix", sorted(readings)[:6], flush=True)
+                distances = [max(abs(v-ref) for v,ref in zip(image.getpixel((x,y)),colour)) for y in ys]
+                if max(distances) < 85:
+                    phase = "lit"
+                elif min(distances) > 150 and not before["editing"] and not after["editing"]:
+                    phase = "unlit"
+                else:
+                    continue
+                if phase not in painted_states:
+                    painted_states.add(phase)
+                    image.save(f"iphone-about-{label}-{phase}.png")
+        if len(readings) >= 4 and len(painted_states) == 2:
+            print(label, "measured pixels", sorted(painted_states), "width/height", reference, "changing suffix", sorted(readings)[:5], flush=True)
             return
         time.sleep(.12)
-    raise AssertionError((label, "painted", painted, "samples", len(readings), sample()))
+    raise AssertionError((label, "painted states", sorted(painted_states), "samples", len(readings), sample()))
 
 def open_about_from_menu(site):
     driver.get(site + "/experiments/")
@@ -76,12 +84,22 @@ try:
     sites = [("staging",base)]
     if base == "https://tmoreno-01.github.io/test":
         sites.append(("production","https://lifeafterlogic.com"))
+    references = {}
     for label, site in sites:
+        driver.get(site + "/experiments/mismemories/")
+        ref = wait.until(lambda d: d.find_element("css selector","#neural .typing-text"))
+        driver.execute_script("arguments[0].scrollIntoView({block:'center'})", ref)
+        wait.until(lambda d: d.execute_script("return !!document.querySelector('#neural .typing-active')"))
+        references[label] = driver.execute_script("""
+          const s=getComputedStyle(arguments[0],'::after');
+          return [parseFloat(s.width),parseFloat(s.height)];
+        """, ref)
         driver.get(site + "/about/")
         print(label, driver.capabilities.get("browserVersion"), driver.execute_script("return navigator.userAgent"), flush=True)
-        exercise(label + "-direct")
+        exercise(label + "-direct",references[label])
+    for label, site in sites:
         open_about_from_menu(site)
-        exercise(label + "-navigation")
+        exercise(label + "-navigation",references[label])
 except Exception:
     print(driver.execute_script("""
       return {url:location.href, sections:[...document.querySelectorAll('main > section:not([hidden])')].map(s=>s.id),

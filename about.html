@@ -150,9 +150,12 @@ section[hidden], nav a[hidden] { display: none; }
 .studio-intro { max-width: 650px; margin: 24px 0 0; font-size: clamp(15px, 1.3vw, 19px); line-height: 1.65; font-weight: 400; }
 .studio-intro a { text-decoration: underline; text-underline-offset: 3px; }
 .experiment-intro { margin: 32px 0; max-width: 650px; font-size: 16px; line-height: 1.6; }
-/* Make the opening headline readable before the typewriter starts. */
+/* The About cursor uses the same scale as the Mismemories title at every width. */
+:root{--mismemories-title-size:clamp(38px,6.1vw,104px)}
+@media(max-width:760px){:root{--mismemories-title-size:clamp(39px,10.2vw,76px)}}
 #about-heading:not([data-typing-mounted]) > span{display:block;white-space:nowrap;font-size:min(1em,7vw)}
-#about-heading:not([data-typing-mounted]) .about-touch-caret{display:inline-block;width:2px;height:1em;margin-left:1px;vertical-align:-.12em;background:currentColor}
+#about-heading:not([data-typing-mounted]) .about-typing-tail{display:inline-flex;align-items:center;height:1.05em;vertical-align:top}
+#about-heading:not([data-typing-mounted]) .about-touch-caret{display:block;font-size:var(--mismemories-title-size);width:clamp(1px,.022em,2.5px);height:1.05em;margin-left:.025em;background:currentColor}
 .about-contact { margin-top: clamp(28px, 4vw, 54px); }
 .contact-link { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 0; font-family: inherit; font-size: 17px; font-weight: 400; letter-spacing: -.025em; line-height: 1; }
 .contact-link .contact-label { position: relative; padding-bottom: 3px; }
@@ -446,7 +449,7 @@ html:has(#experiments:not([hidden])),html:has(#gaussian:not([hidden])),html:has(
 </style>
 <style id="mismemories-production">/* Mismemories — shared experiment layout; only the media grids are project-specific. */
 #neural .study-heading{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--gutter);align-items:end}
-#neural .study-heading h1{font-size:clamp(38px,6.1vw,104px);letter-spacing:-.065em}
+#neural .study-heading h1{font-size:var(--mismemories-title-size);letter-spacing:-.065em}
 #neural .study-summary{max-width:60ch;justify-self:end}
 #neural .study-summary p{font-size:clamp(15px,1.15vw,18px);line-height:1.5}
 #neural .neural-hero,#neural .neural-landscape{aspect-ratio:16/9;position:relative;background:#080808}
@@ -476,7 +479,7 @@ html:has(#experiments:not([hidden])),html:has(#gaussian:not([hidden])),html:has(
 #neural .mismemories-stills figure:nth-child(5) img{object-position:50% 63%}
 #neural .neural-video-retry{display:none!important}
 
-@media(max-width:760px){#neural .study-heading{grid-template-columns:1fr;gap:18px}#neural .study-heading h1{font-size:clamp(39px,10.2vw,76px)}#neural .study-summary{justify-self:start}}
+@media(max-width:760px){#neural .study-heading{grid-template-columns:1fr;gap:18px}#neural .study-heading h1{font-size:var(--mismemories-title-size)}#neural .study-summary{justify-self:start}}
 @media(max-width:600px){
 #neural .mismemories-variations{grid-template-columns:1fr}
 #neural .mismemories-stills{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:52cqw 30cqw 32cqw 42cqw}
@@ -1135,7 +1138,7 @@ function loadExperimentMedia() {
 window.addEventListener('lifeafterlogic:route-change', loadExperimentMedia);
 loadExperimentMedia();
 </script>
-<script src="/test/experiment-titles.js?v=10" defer></script>
+<script src="/test/experiment-titles.js?v=11" defer></script>
 <script type="module">
 function loadResetMedia(){
   if(!document.getElementById('reset').hidden)import('/test/reset-final-media.js?v=reset-v05-final-03-restored').catch(error=>console.error('RESET failed to initialise',error));
