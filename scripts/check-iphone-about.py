@@ -1,10 +1,11 @@
 """Exercise the published About headline in Mobile Safari on an iPhone simulator."""
 import io
-import json
 import os
 import time
 from PIL import Image
 from selenium import webdriver
+from selenium.webdriver.common.actions.action_builder import ActionBuilder
+from selenium.webdriver.common.actions.pointer_input import PointerInput
 from selenium.webdriver.support.ui import WebDriverWait
 
 options = webdriver.SafariOptions()
@@ -55,13 +56,39 @@ def exercise(label):
         time.sleep(.12)
     raise AssertionError((label, "painted", painted, "samples", len(readings), sample()))
 
+def open_about_from_menu(site):
+    driver.get(site + "/experiments/")
+    link = wait.until(lambda d: d.find_element("css selector","nav a[href$='/about']"))
+    location = driver.execute_script("""
+      const a=arguments[0], r=a.getBoundingClientRect(), x=r.x+r.width/2, y=r.y+r.height/2;
+      return [Math.round(x),Math.round(y),document.elementFromPoint(x,y)?.closest('a')?.href];
+    """, link)
+    assert location[2] and location[2].endswith("/about"), location
+    tap = ActionBuilder(driver, mouse=PointerInput("touch","finger"))
+    tap.pointer_action.move_to_location(location[0],location[1])
+    tap.pointer_action.pointer_down()
+    tap.pointer_action.pause(.12)
+    tap.pointer_action.pointer_up()
+    tap.perform()
+    wait.until(lambda d: d.execute_script("return !document.querySelector('#about').hidden"))
+
 try:
-    driver.get(base + "/about/")
-    print("Browser", driver.capabilities.get("browserVersion"), driver.execute_script("return navigator.userAgent"), flush=True)
-    exercise("direct")
-    driver.find_element("css selector","nav a[href$='/experiments']").click()
-    wait.until(lambda d: d.find_element("css selector","#experiments:not([hidden])"))
-    driver.find_element("css selector","nav a[href$='/about']").click()
-    exercise("navigation")
+    sites = [("staging",base)]
+    if base == "https://tmoreno-01.github.io/test":
+        sites.append(("production","https://lifeafterlogic.com"))
+    for label, site in sites:
+        driver.get(site + "/about/")
+        print(label, driver.capabilities.get("browserVersion"), driver.execute_script("return navigator.userAgent"), flush=True)
+        exercise(label + "-direct")
+        open_about_from_menu(site)
+        exercise(label + "-navigation")
+except Exception:
+    print(driver.execute_script("""
+      return {url:location.href, sections:[...document.querySelectorAll('main > section:not([hidden])')].map(s=>s.id),
+        current:document.querySelector('nav [aria-current="page"]')?.href, width:innerWidth,
+        caret:document.querySelector('.about-touch-caret')?.getBoundingClientRect().width}
+    """), flush=True)
+    driver.save_screenshot("iphone-about-diagnostic.png")
+    raise
 finally:
     driver.quit()
