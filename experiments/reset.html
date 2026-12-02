@@ -20,28 +20,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://lifeafterlogic.com/#studio","name":"LifeAfterLogic","alternateName":"lifeafterlogic","url":"https://lifeafterlogic.com/","logo":"https://lifeafterlogic.com/favicon.svg","description":"Independent creative studio exploring design, moving image, interactive experiences, emerging visual technologies and everything in between.","email":"hello@lifeafterlogic.com","address":{"@type":"PostalAddress","addressLocality":"Brighton","addressCountry":"GB"},"sameAs":["https://www.instagram.com/lifeafterlogic/"]},{"@type":"WebSite","@id":"https://lifeafterlogic.com/#website","name":"LifeAfterLogic","url":"https://lifeafterlogic.com/","inLanguage":"en-GB","publisher":{"@id":"https://lifeafterlogic.com/#studio"}}]}</script>
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#000000">
-<style>html{background:#000;color-scheme:dark}html[data-theme="light"]{background:#fff;color-scheme:light}html.home-route[data-theme="dark"]{background:#030303}/* Mismemories — editorial sequence, scoped to experiment 003. */
-#neural .study-heading{grid-template-columns:minmax(0,1fr) minmax(0,.95fr);align-items:end;gap:clamp(22px,4vw,64px);padding-bottom:clamp(24px,3vw,46px)}
-#neural .study-heading h1{font-size:clamp(39px,6.4vw,108px);letter-spacing:-.065em}
-#neural .study-summary p{max-width:54ch;line-height:1.55}
-#neural .neural-hero{aspect-ratio:16/9}
-#neural .mismemories-films{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--tile-gap)}
-#neural .mismemories-films figure{margin:0;min-width:0}
-#neural .neural-landscape,#neural .neural-portrait,#neural .neural-hero{position:relative;background:#090909}
-#neural .neural-video{display:block;width:100%;height:100%;object-fit:contain}
-#neural .mismemories-process{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);margin-top:clamp(46px,6vw,96px);padding-bottom:clamp(12px,2vw,32px)}
-#neural .mismemories-process p{max-width:64ch;line-height:1.65}
-#neural .mismemories-earlier{margin-top:clamp(36px,5vw,76px)}
-#neural .neural-video-retry{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);border:1px solid #fff9;background:#111e;color:white;padding:10px 16px;font:inherit;font-size:12px;cursor:pointer}
-#neural .neural-video-retry[hidden]{display:none}
-@media(max-width:760px){
- #neural .study-heading{grid-template-columns:1fr;gap:16px;padding-bottom:24px}
- #neural .study-heading h1{font-size:clamp(40px,10.3vw,76px)}
- #neural .mismemories-process{grid-template-columns:1fr;gap:18px}
-}
-@media(max-width:600px){#neural .mismemories-films{grid-template-columns:1fr}}
-
-</style>
+<style>html{background:#000;color-scheme:dark}html[data-theme="light"]{background:#fff;color-scheme:light}html.home-route[data-theme="dark"]{background:#030303}</style>
 <script>
 const initialPath = location.pathname.replace(/^\/+|\/+$/g, "").toLowerCase().replace(/^test(?:\/|$)/, "");
 const initialRoute = initialPath || location.hash.slice(1).toLowerCase();
@@ -106,7 +85,7 @@ body { margin: 0; min-height: 100vh; min-height: 100svh; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; }
 .header {
-  position: sticky; top: 0; z-index: 10; background: var(--page-bg);
+  position: sticky; top: 0; z-index: 1000; background: var(--page-bg);
   display: grid; grid-template-columns: 1fr auto; align-items: center;
   column-gap: 36px; padding: 24px var(--gutter) 27px;
 }
@@ -182,7 +161,8 @@ main { padding-bottom: max(var(--gutter), 78px); }
 :root[data-theme="light"] #site-loader { background: #fff; }
 :root[data-theme="dark"] #site-loader { background: var(--page-bg); }
 /* Native animated image: no SVG morph, CSS sprite or per-frame JavaScript. */
-:root:not(.site-loading) #site-loader .loader-image { display: none !important; }
+:root:not(.site-loading):not(.home-route) #site-loader .loader-image { display: none !important; }
+:root.home-route:not(.site-loading) #site-loader { transition: none; }
 @media (prefers-reduced-motion: reduce) { #site-loader { transition: none; } }
 /* Staggered project entrance, independent of project media and layout. */
 .project-tile.reveal-pending { opacity: 0; }
@@ -198,7 +178,7 @@ main { padding-bottom: max(var(--gutter), 78px); }
 :root.home-route[data-theme="dark"] { --page-bg: #030303; --page-fg: #fff; }
 .home-route, .home-route body { width: 100%; height: 100%; overflow: hidden; }
 .home-route body { min-height: 100%; background: var(--page-bg); }
-.home-route .header { position: fixed; inset: 0 0 auto; z-index: 20; background: transparent; color: var(--page-fg); pointer-events: none; }
+.home-route .header { position: fixed; inset: 0 0 auto; z-index: 1000; background: transparent; color: var(--page-fg); pointer-events: none; }
 .home-route .identity, .home-route nav a { pointer-events: auto; }
 .home-route nav { pointer-events: none; }
 .home-route nav a { opacity: .84; }
@@ -218,14 +198,13 @@ main { padding-bottom: max(var(--gutter), 78px); }
 .experiment-tile { position: relative; aspect-ratio: 2 / 1; overflow: hidden; isolation: isolate; background: #080808; color: #fff; }
 .experiment-thumb { position: absolute; inset: 0; overflow: hidden; background: #080808; }
 .experiment-thumb img, .experiment-thumb iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; transition: transform 650ms cubic-bezier(.22,1,.36,1), opacity 350ms ease; }
-.experiment-thumb img { object-fit: cover; opacity: 0; }
-.experiment-thumb img.loaded { opacity: 1; z-index: 1; }
+.experiment-thumb img { object-fit: cover; opacity: 1; z-index: 1; }
 .experiment-thumb iframe { pointer-events: none; z-index: 1; }
 .experiment-tile::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(180deg, transparent 42%, rgba(0,0,0,.08) 57%, rgba(0,0,0,.65) 100%); transition: opacity 350ms ease; }
 .experiment-tile-label { position: absolute; z-index: 3; inset: auto 0 0; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: clamp(13px,1.4vw,22px); color: #fff; font-size: clamp(14px,1.15vw,19px); line-height: 1.25; letter-spacing: -.025em; pointer-events: none; transition: transform 350ms cubic-bezier(.22,1,.36,1); }
 .experiment-tile-label span:last-child { font-size: 10px; opacity: .75; white-space: nowrap; letter-spacing: .015em; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .experiment-tile:hover .experiment-thumb img.loaded, .experiment-tile:hover .experiment-thumb iframe { transform: scale(1.045); opacity: .83; }
+  .experiment-tile:hover .experiment-thumb img, .experiment-tile:hover .experiment-thumb iframe { transform: scale(1.045); opacity: .83; }
   .experiment-tile:hover .experiment-tile-label { transform: translateY(-3px); }
 }
 .experiment-tile:focus-visible { outline-offset: 4px; outline-color: var(--page-fg); }
@@ -280,47 +259,40 @@ main { padding-bottom: max(var(--gutter), 78px); }
   .study-summary .study-meta { margin-bottom:5px; }
 }
 
-/* Experiment 003 — native aspect ratios and a restrained motion archive. */
-.neural-study .neural-hero{aspect-ratio:16/9}
-.neural-study .neural-hero video{display:block;width:100%;height:100%;object-fit:contain}
-.neural-loops,.neural-stills{display:grid;gap:var(--tile-gap);align-items:start}
-.neural-loops{grid-template-columns:repeat(5,minmax(0,1fr))}
-.neural-stills{grid-template-columns:repeat(3,minmax(0,1fr))}
-.neural-loops figure,.neural-stills figure{margin:0;min-width:0}
-.neural-portrait{aspect-ratio:9/16;background:#080808;overflow:hidden}
-.neural-portrait video{display:block;width:100%;height:100%;object-fit:contain}
-.neural-stills img{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:contain;background:#080808;cursor:zoom-in}
-.neural-loops figcaption,.neural-stills figcaption{font:11px/1.4 "Helvetica Neue",Arial,sans-serif;padding:10px 0 2px;opacity:.7}
-.neural-loops figcaption span{opacity:.6;margin-right:.5em}
-.neural-study .study-heading h1{font-size:clamp(48px,7.6vw,132px)}
-@media(max-width:960px){.neural-loops{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:600px){.neural-loops{grid-template-columns:repeat(2,minmax(0,1fr))}.neural-stills{grid-template-columns:repeat(2,minmax(0,1fr))}.neural-study .study-heading h1{font-size:clamp(45px,11vw,76px)}.neural-study .study-media-caption{font-size:10px}}
-
-/* Editorial collage: varied spans, aligned row edges, no layout reordering. */
-.experiment-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:clamp(205px,29vw,460px);grid-auto-flow:row;align-items:stretch}
-.experiment-grid>.experiment-tile{grid-column:span 4;aspect-ratio:auto;min-width:0;min-height:0}
-.experiment-grid>.experiment-tile:nth-child(7n+1){grid-column:span 7}
-.experiment-grid>.experiment-tile:nth-child(7n+2){grid-column:span 5}
-.experiment-grid>.experiment-tile:nth-child(7n+6){grid-column:span 5}
-.experiment-grid>.experiment-tile:nth-child(7n+7){grid-column:span 7}
-@media(min-width:601px) and (max-width:960px){
-  .experiment-grid{grid-auto-rows:clamp(175px,32vw,310px)}
-  .experiment-grid>.experiment-tile:nth-child(n){grid-column:span 6}
-  .experiment-grid>.experiment-tile:nth-child(4n+1){grid-column:span 7}
-  .experiment-grid>.experiment-tile:nth-child(4n+2){grid-column:span 5}
+/* Full-width experiment layouts. Scale geometry with the available content
+   width, rather than fixed CSS-pixel limits that collapse at browser zoom-out. */
+html:has(#experiments:not([hidden])),html:has(#gaussian:not([hidden])),html:has(#reset:not([hidden])){--gutter:max(18px,2.45vw);--tile-gap:max(5px,.65vw)}
+#experiments{width:100%;max-width:none;margin-inline:0;container-type:inline-size}
+#experiments .experiment-tile-label{font-size:max(14px,1.15vw);padding:max(13px,1.4vw)}
+#experiments .experiment-tile-label span:last-child{font-size:max(10px,.65vw)}
+.study{width:100%;max-width:none;margin-inline:0;container-type:inline-size}
+@media(min-width:961px){
+ .study{padding-block-start:3.2vw;padding-block-end:2vw}
+ .study .study-heading{gap:3cqw;padding-bottom:2.7cqw}
+ .study .study-heading h1{font-size:7.5cqw}
+ .study .study-back{font-size:max(12px,.8cqw);margin-bottom:2cqw}
+ .study .study-summary .study-meta{font-size:max(12px,.85cqw);margin-bottom:.65cqw}
+ .study .study-summary p,.study .study-process p,.study .study-intro p{font-size:max(15px,1.15cqw);max-width:60ch}
+ .study h2{font-size:3cqw}
+ .study .study-gallery-heading{margin:5.2cqw 0 1.2cqw}
+ .study .study-process{margin-top:5.2cqw;padding:2.3cqw 0 3.5cqw}
+ .study .study-media-caption{font-size:max(11px,.75cqw)}
 }
 @media(max-width:600px){
-  .experiment-grid{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto}
-  .experiment-grid>.experiment-tile:nth-child(n){grid-column:1;aspect-ratio:16/10}
-  .experiment-grid>.experiment-tile:nth-child(3n+1){aspect-ratio:16/9}
-  .experiment-grid>.experiment-tile:nth-child(3n+2){aspect-ratio:4/3}
 }
-.neural-study .study-heading h1{font-size:clamp(34px,5.7vw,104px)}
-@media(max-width:600px){.neural-study .study-heading h1{font-size:clamp(34px,9.5vw,60px)}}
 
-/* RESET — live procedural work */
+
+/* Two-column experiment archive: natural row-major flow, no orphan stretching. */
+#experiments .experiment-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-auto-flow:row;grid-auto-rows:auto;width:100%;gap:var(--tile-gap)}
+#experiments .experiment-grid > a.experiment-tile{grid-column:auto;grid-row:auto;aspect-ratio:auto;height:16.5vw;height:16.5cqw;width:100%;min-width:0;min-height:0;max-height:none}
+@media(max-width:600px){
+ #experiments .experiment-grid{grid-template-columns:minmax(0,1fr)}
+ #experiments .experiment-grid > a.experiment-tile{grid-column:auto;grid-row:auto;height:auto;aspect-ratio:16/9}
+}
+</style>
+<style id="reset-production-styles">
 .reset-thumb img{object-fit:cover}
-.reset-stage{aspect-ratio:16/9;scroll-margin-top:24px;background:#090909}
+.reset-stage{aspect-ratio:16/9;scroll-margin-top:24px;background:#090909;isolation:isolate}
 .reset-stage iframe,.reset-preview iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#050505}
 .reset-stage:fullscreen{width:100vw;height:100vh;aspect-ratio:auto}
 .reset-stage-placeholder,.reset-preview>span{position:absolute;inset:0;display:grid;place-content:center;background:#111;color:#aaa;font-size:11px}
@@ -330,7 +302,7 @@ main { padding-bottom: max(var(--gutter), 78px); }
 .reset-controls>div{display:flex;align-items:center;gap:clamp(12px,2vw,26px);flex-wrap:wrap}
 .reset-controls button,.reset-controls a,.reset-previews button{text-decoration:none;border-bottom:1px solid transparent;padding:0}
 .reset-controls button:hover,.reset-controls a:hover,.reset-previews button:hover{border-bottom-color:currentColor}
-.reset-previews{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--tile-gap)}
+.reset-previews{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--tile-gap)}
 .reset-previews figure{margin:0;min-width:0}
 .reset-preview{position:relative;aspect-ratio:16/10;overflow:hidden;background:#111}
 .reset-preview iframe{pointer-events:none}
@@ -355,96 +327,13 @@ main { padding-bottom: max(var(--gutter), 78px); }
 .reset-archive-links{display:flex;gap:20px;flex-wrap:wrap;margin-top:18px;font-size:12px}
 @media(max-width:800px){.reset-study-buttons{grid-template-columns:repeat(3,minmax(0,1fr))}.reset-previews{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.reset-stage{aspect-ratio:16/10}.reset-previews{grid-template-columns:1fr}.reset-study-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}.reset-archive-rows{grid-template-columns:1fr}}
-
-/* Crop the source-frame edge on the Mismemories thumbnail only. */
-.experiment-tile[href="/test/experiments/mismemories"] .experiment-thumb img{inset:-2%;width:104%;height:104%;object-fit:cover;display:block;border:0;outline:0}
-
-/* Mismemories: full-resolution editorial stills, preserving source proportions. */
-.neural-stills{display:flex;flex-direction:column;gap:clamp(14px,2.2vw,32px)}
-.neural-still-row{display:grid;gap:var(--tile-gap);align-items:start}
-.neural-still-feature{grid-template-columns:repeat(3,minmax(0,1fr))}
-.neural-still-secondary{grid-template-columns:minmax(0,9fr) minmax(0,9fr) minmax(0,10.6667fr) minmax(0,10.6667fr)}
-.neural-stills .neural-still-row img{width:100%;height:auto;aspect-ratio:auto;object-fit:contain}
-.neural-stills .neural-still-row figcaption{padding-top:8px}
-@media(max-width:600px){
- .neural-still-feature{grid-template-columns:repeat(3,minmax(0,1fr))}
- .neural-still-secondary{grid-template-columns:repeat(2,minmax(0,1fr))}
- .neural-stills figcaption{font-size:10px}
-}
-
-/* A staggered editorial collage, with three independent image stacks. */
-.neural-stills.neural-stills-collage{display:grid;grid-template-columns:minmax(0,4.5fr) minmax(0,4fr) minmax(0,3fr);gap:var(--tile-gap);align-items:start}
-.neural-stills-collage .still-stack{display:flex;flex-direction:column;gap:clamp(12px,1.6vw,24px);min-width:0}
-.neural-stills-collage .still-stack:nth-child(2){padding-top:clamp(20px,4vw,60px)}
-.neural-stills-collage .still-stack:nth-child(3){padding-top:clamp(8px,1.5vw,24px)}
-.neural-stills-collage figure{margin:0;min-width:0}
-.neural-stills-collage img{display:block;width:100%;height:auto;aspect-ratio:auto;object-fit:contain}
-@media(max-width:600px){
- .neural-stills.neural-stills-collage{grid-template-columns:repeat(2,minmax(0,1fr))}
- .neural-stills-collage .still-stack:nth-child(n){display:contents;padding:0}
- .neural-stills-collage figure:first-child{grid-column:auto}
- .neural-stills-collage .still-stack:first-child figure:first-child{grid-column:1/-1}
-}
-
-/* Reset: a curated live artwork presentation, not a version catalogue. */
-.reset-previews{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--tile-gap);align-items:start}
-
-
+.reset-previews{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--tile-gap);align-items:start}
 .reset-previews .reset-preview{aspect-ratio:16/10;cursor:pointer}
 .reset-previews .reset-preview>span{background:#111;color:#aaa}
 .reset-previews figcaption{padding:9px 0 0;display:flex;flex-direction:row;align-items:center;justify-content:space-between}
 .reset-previews figcaption button{font-size:13px}
 .reset-previews figcaption>span{font-size:11px}
-@media(max-width:800px){.reset-previews{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:600px){.reset-previews{grid-template-columns:repeat(2,minmax(0,1fr))}.reset-previews .reset-preview{aspect-ratio:1/1}}
-
-.neural-stills.neural-stills-collage{grid-template-columns:minmax(0,1.18fr) minmax(0,1fr) minmax(0,1.08fr)}
-.neural-stills-collage .still-stack:nth-child(2){padding-top:clamp(20px,4vw,60px)}
-.neural-stills-collage .still-stack:nth-child(3){padding-top:clamp(8px,1.5vw,24px)}
-@media(max-width:600px){.neural-stills.neural-stills-collage{grid-template-columns:repeat(2,minmax(0,1fr))}.neural-stills-collage .still-stack:nth-child(n){padding:0}}
-
-.neural-stills.neural-stills-collage{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr) minmax(0,1fr)}
-.neural-stills-collage figure{position:relative}
-.neural-stills-collage .film-frame-fallback{position:absolute;top:0;left:0;width:100%;aspect-ratio:9/16;object-fit:contain;background:#080808;cursor:zoom-in}
-.film-frame-dialog{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;background:var(--page-bg);color:var(--page-fg)}
-.film-frame-dialog[open]{display:grid;place-items:center}
-.film-frame-dialog video{max-width:100%;max-height:100dvh;object-fit:contain;cursor:zoom-out}
-.film-frame-dialog button{position:absolute;right:15px;top:15px;background:var(--page-bg);color:var(--page-fg);border:0;font-size:24px;cursor:pointer}
-@media(max-width:600px){.neural-stills.neural-stills-collage{grid-template-columns:repeat(2,minmax(0,1fr))}}
-
-/* Edge-aligned editorial mosaic: a large portrait and four smaller crops. */
-.neural-stills.neural-stills-collage{
- display:grid;width:100%;aspect-ratio:4/3;
- grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);
- grid-template-rows:repeat(2,minmax(0,1fr));
- grid-template-areas:"feature a b" "feature c d";
- align-items:stretch;gap:var(--tile-gap,12px);
-}
-.neural-stills-collage figure{position:relative;margin:0;min-width:0;min-height:0;aspect-ratio:auto;overflow:hidden;background:#080808}
-.neural-stills-collage figure:nth-child(1){grid-area:feature}
-.neural-stills-collage figure:nth-child(2){grid-area:a}
-.neural-stills-collage figure:nth-child(3){grid-area:b}
-.neural-stills-collage figure:nth-child(4){grid-area:c}
-.neural-stills-collage figure:nth-child(5){grid-area:d}
-.neural-stills-collage figure img,.neural-stills-collage figure .film-frame-fallback{
- position:absolute;inset:0;display:block;width:100%;height:100%;aspect-ratio:auto;object-fit:cover;object-position:50% 50%;
-}
-@media(max-width:600px){
- .neural-stills.neural-stills-collage{
- aspect-ratio:2/5;grid-template-columns:repeat(2,minmax(0,1fr));
- grid-template-rows:minmax(0,2fr) repeat(2,minmax(0,1fr));
- grid-template-areas:"feature feature" "a b" "c d";
- }
-}
-
-/* Curated landscape studies. Equal outer edges, no iteration labels. */
-#neural-extra[hidden]{display:none!important}
-.neural-extra-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--tile-gap);align-items:stretch}
-.neural-extra-grid figure{margin:0;min-width:0;aspect-ratio:16/9;background:#080808;overflow:hidden}
-.neural-extra-grid figure:first-child{grid-column:1/-1}
-.neural-extra-grid video{display:block;width:100%;height:100%;object-fit:contain}
-@media(max-width:600px){.neural-extra-grid{grid-template-columns:1fr}.neural-extra-grid figure:first-child{grid-column:auto}}
-
-/* RESET 010 — editorial framing, consistent with the experiment system. */
+@media(max-width:800px){.reset-previews{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.reset-previews{grid-template-columns:repeat(2,minmax(0,1fr))}.reset-previews .reset-preview{aspect-ratio:1/1}}
 .reset-editorial{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,5vw,90px);align-items:start;margin:clamp(48px,7vw,110px) 0}
 .reset-editorial h2{font-size:clamp(30px,4.5vw,70px);letter-spacing:-.045em;line-height:1.08;font-weight:400;margin:0;max-width:620px}
 .reset-editorial p{font-size:clamp(15px,1.5vw,21px);line-height:1.65;margin:0;max-width:650px}
@@ -453,79 +342,11 @@ main { padding-bottom: max(var(--gutter), 78px); }
 .reset-stage iframe{z-index:1}
 .reset-controls button,.reset-controls a{min-height:36px;display:inline-flex;align-items:center}
 @media(max-width:600px){.reset-editorial{grid-template-columns:1fr;gap:16px;margin:40px 0}.reset-controls>div{gap:14px}.reset-development{font-size:11px}}
-
-/* Compact, bounded editorial layouts: preserve proportions at browser zoom levels. */
-#experiments{width:100%;max-width:1560px;margin-inline:auto;container-type:inline-size}
-@media(min-width:961px){
-}
-.study{max-width:1560px;width:100%;margin-inline:auto}
-.study-heading{gap:clamp(20px,3vw,52px);padding-bottom:clamp(22px,2.5vw,40px)}
-.study-heading h1{font-size:clamp(48px,7.5vw,116px)}
-.study-gallery-heading{margin:clamp(38px,5.2vw,78px) 0 clamp(12px,1.2vw,20px)}
-.study-process{margin-top:clamp(40px,5.2vw,78px)}
-.neural-study .study-heading h1{font-size:clamp(34px,5.7vw,94px)}
-.neural-study .study-media-caption{padding:9px 0 0}
-.neural-study .neural-loops.neural-motion-collage{grid-template-columns:minmax(0,1fr);gap:var(--tile-gap)}
-.neural-motion-row{display:grid;gap:var(--tile-gap);align-items:start;min-width:0}
-.neural-motion-row--portraits{grid-template-columns:repeat(4,minmax(0,1fr))}
-.neural-motion-row--landscapes{grid-template-columns:repeat(2,minmax(0,1fr))}
-@media(max-width:600px){.neural-motion-row--landscapes figure{grid-column:1/-1}}
-.neural-motion-row--mixed{grid-template-columns:minmax(0,81fr) minmax(0,256fr)}
-.neural-landscape{aspect-ratio:16/9;background:#080808;overflow:hidden}
-.neural-landscape video{display:block;width:100%;height:100%;object-fit:contain}
-.neural-study .neural-loops figcaption{font-size:11px;padding:8px 0 0}
-.neural-stills.neural-stills-collage{aspect-ratio:16/10}
-@media(min-width:601px) and (max-width:960px){
- .neural-study .study-heading h1{font-size:clamp(34px,5.5vw,74px)}
-}
-@media(max-width:600px){
- .study-heading h1{font-size:clamp(40px,10vw,72px)}
- .neural-study .study-heading h1{font-size:clamp(34px,9.5vw,60px)}
- .neural-study .neural-loops.neural-motion-collage{grid-template-columns:repeat(6,minmax(0,1fr))}
- .neural-motion-row{display:contents}
- .neural-motion-row--portraits figure{grid-column:span 2}
- .neural-motion-row--portraits figure:nth-child(4),.neural-motion-row--mixed figure{grid-column:span 3}
- .neural-motion-row--mixed .regional-film{grid-column:1/-1}
- .neural-stills.neural-stills-collage{aspect-ratio:2/5}
-}
-
-/* Full-width experiment layouts. Scale geometry with the available content
-   width, rather than fixed CSS-pixel limits that collapse at browser zoom-out. */
-html:not(.home-route){--gutter:max(18px,2.45vw);--tile-gap:max(5px,.65vw)}
-#experiments{width:100%;max-width:none;margin-inline:0;container-type:inline-size}
-#experiments .experiment-tile-label{font-size:max(14px,1.15vw);padding:max(13px,1.4vw)}
-#experiments .experiment-tile-label span:last-child{font-size:max(10px,.65vw)}
-.study{width:100%;max-width:none;margin-inline:0;container-type:inline-size}
-@media(min-width:961px){
- .study{padding-block-start:3.2vw;padding-block-end:2vw}
- .study .study-heading{gap:3cqw;padding-bottom:2.7cqw}
- .study .study-heading h1{font-size:7.5cqw}
- .neural-study .study-heading h1{font-size:5.7cqw}
- .study .study-back{font-size:max(12px,.8cqw);margin-bottom:2cqw}
- .study .study-summary .study-meta{font-size:max(12px,.85cqw);margin-bottom:.65cqw}
- .study .study-summary p,.study .study-process p,.study .study-intro p{font-size:max(15px,1.15cqw);max-width:60ch}
- .study h2{font-size:3cqw}
- .study .study-gallery-heading{margin:5.2cqw 0 1.2cqw}
- .study .study-process{margin-top:5.2cqw;padding:2.3cqw 0 3.5cqw}
- .study .study-media-caption,.study .neural-loops figcaption{font-size:max(11px,.75cqw)}
-}
-@media(max-width:600px){
-}
-
-/* Two-column experiment archive: natural row-major flow, no orphan stretching. */
-#experiments .experiment-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-auto-flow:row;grid-auto-rows:auto;width:100%;gap:var(--tile-gap)}
-#experiments .experiment-grid > a.experiment-tile{grid-column:auto;grid-row:auto;aspect-ratio:auto;height:16.5vw;height:16.5cqw;width:100%;min-width:0;min-height:0;max-height:none}
-@media(max-width:600px){
- #experiments .experiment-grid{grid-template-columns:minmax(0,1fr)}
- #experiments .experiment-grid > a.experiment-tile{grid-column:auto;grid-row:auto;height:auto;aspect-ratio:16/9}
-}
-/* Every variation has a real, seed-specific visual even when its simulation is paused. */
 .reset-previews .reset-preview > img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;pointer-events:none;background:#050505}
 .reset-previews .reset-preview > iframe{opacity:0;transition:opacity 160ms ease}
 .reset-previews .reset-preview > iframe.is-ready{opacity:1}
 @media(prefers-reduced-motion:reduce){.reset-previews .reset-preview > iframe{transition:none}}
-</style>
-<style>
+
 /* RESET: shared contact-link icon system and responsive artwork presentation. */
 #reset .reset-stage-placeholder{background:#050505 url('/test/media/reset/cover-final.webp') center/contain no-repeat}
 #reset .reset-controls{justify-content:flex-end;padding:6px 0 0;gap:0}
@@ -541,7 +362,7 @@ html:not(.home-route){--gutter:max(18px,2.45vw);--tile-gap:max(5px,.65vw)}
  #reset .study-heading{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:24px;align-items:end}
  #reset .study-heading h1{font-size:clamp(48px,8vw,88px)}
  #reset .study-summary p{font-size:15px;line-height:1.55}
- #reset .reset-previews{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+ #reset .reset-previews{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
  #reset .reset-editorial{gap:24px;margin:48px 0}
 }
 @media(max-width:600px){
@@ -558,8 +379,8 @@ html:not(.home-route){--gutter:max(18px,2.45vw);--tile-gap:max(5px,.65vw)}
  #reset .reset-controls>div{gap:20px}
  #reset .reset-controls .contact-link,#reset .reset-previews .contact-link{font-size:13px}
 }
-</style>
-<style>
+
+
 #reset .reset-selected{margin-top:clamp(42px,6vw,94px)}
 #reset .reset-selected h2{font-weight:400;letter-spacing:-.045em;margin:0 0 18px}
 #reset .reset-still-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:31cqw 25cqw;gap:var(--tile-gap,12px)}
@@ -569,8 +390,8 @@ html:not(.home-route){--gutter:max(18px,2.45vw);--tile-gap:max(5px,.65vw)}
 #reset .reset-detail-link{display:block;width:100%;height:100%;overflow:hidden;cursor:zoom-in}
 #reset .reset-detail-link img{display:block;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
 @media(max-width:600px){#reset .reset-still-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:55cqw 56cqw 48cqw}#reset .reset-still-grid figure:nth-child(1){grid-column:1/-1}#reset .reset-still-grid figure:nth-child(n+2){grid-column:span 1}}
-</style>
-<style id="reset-stills-editorial-grid">
+
+
 #reset .reset-selected .reset-still-grid{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:17cqw 11cqw 23cqw;grid-auto-flow:unset;gap:var(--tile-gap,12px)}
 #reset .reset-selected .reset-still-grid figure:nth-child(1){grid-column:1/9;grid-row:1/3}
 #reset .reset-selected .reset-still-grid figure:nth-child(2){grid-column:9/13;grid-row:1}
@@ -588,8 +409,10 @@ html:not(.home-route){--gutter:max(18px,2.45vw);--tile-gap:max(5px,.65vw)}
 #reset .reset-selected .reset-still-grid figure:nth-child(5){grid-column:1/3;grid-row:4}
 }
 
+</style>
 
-/* Mismemories — shared experiment layout; only the media grids are project-specific. */
+
+<style id="test-mismemories">/* Mismemories — shared experiment layout; only the media grids are project-specific. */
 #neural .study-heading{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--gutter);align-items:end}
 #neural .study-heading h1{font-size:clamp(38px,6.1vw,104px);letter-spacing:-.065em}
 #neural .study-summary{max-width:60ch;justify-self:end}
@@ -611,8 +434,8 @@ html:not(.home-route){--gutter:max(18px,2.45vw);--tile-gap:max(5px,.65vw)}
 #neural .mismemories-stills img{display:block;position:static;width:100%;height:100%;aspect-ratio:auto;object-fit:cover;cursor:zoom-in}
 #neural .mismemories-stills figure:nth-child(3) img{object-position:50% 45%}
 #neural .mismemories-stills figure:nth-child(5) img{object-position:55% 50%}
-#neural .neural-video-retry{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);background:#111e;color:#fff;border:1px solid #ffffff80;padding:11px 17px;font:inherit;font-size:12px;cursor:pointer}
-#neural .neural-video-retry[hidden]{display:none}
+#neural .neural-video-retry{display:none!important}
+
 @media(max-width:760px){#neural .study-heading{grid-template-columns:1fr;gap:18px}#neural .study-heading h1{font-size:clamp(39px,10.2vw,76px)}#neural .study-summary{justify-self:start}}
 @media(max-width:600px){
 #neural .mismemories-variations{grid-template-columns:1fr}
@@ -624,6 +447,13 @@ html:not(.home-route){--gutter:max(18px,2.45vw);--tile-gap:max(5px,.65vw)}
 #neural .mismemories-stills figure:nth-child(4){grid-column:1;grid-row:3}
 #neural .mismemories-stills figure:nth-child(5){grid-column:1/3;grid-row:4}
 }
+
+#neural .mismemories-variations{margin-top:var(--tile-gap)}
+#neural .neural-portrait{aspect-ratio:9/16;overflow:hidden;background:#080808}
+#neural .neural-landscape{overflow:hidden}
+@media(min-width:761px){#gaussian .study-heading,#reset .study-heading,#neural .study-heading{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#gaussian .study-summary,#reset .study-summary,#neural .study-summary{justify-self:end;width:min(100%,60ch)}}
+@media(max-width:760px){#gaussian .study-heading,#reset .study-heading,#neural .study-heading{grid-template-columns:1fr}#gaussian .study-summary,#reset .study-summary,#neural .study-summary{justify-self:start;width:auto}}
+html:has(#neural:not([hidden])){--gutter:max(18px,2.45vw);--tile-gap:max(5px,.65vw)}
 </style>
 </head>
 <body>
@@ -713,7 +543,7 @@ syncLoaderLogo();
         <img src="/test/media/matter-of-perspective/still-green-1920.webp" alt="A green path cuts diagonally across layers of foliage" width="1920" height="1080" loading="lazy" decoding="async">
         <img src="/test/media/matter-of-perspective/still-red-1920.webp" alt="A pale torn surface frames a red awning on the right" width="1920" height="1080" loading="lazy" decoding="async">
       </div>
-      <div class="study-gallery-heading"><h2>Inside the studio</h2><span>Development views / 01—02</span></div>
+      <div class="study-gallery-heading"><h2>Inside the studio</h2></div>
       <div class="study-gallery" id="gaussian-gallery" aria-label="Two views of the ring in the scene editor"><figure><img src="/test/media/matter-of-perspective/process-01.webp" width="1800" height="982" loading="lazy" alt="Side view of overlapping point clouds with individual scene controls open"><figcaption>From the side, painted walls overlap. Each clip has its own scale, dot size and rotation.</figcaption></figure><figure><img src="/test/media/matter-of-perspective/process-02.webp" width="1800" height="992" loading="lazy" alt="Oblique overhead view of the ring with the alignment panel open"><figcaption>Seen from above, the space between clips becomes visible.</figcaption></figure></div>
       
 
@@ -728,21 +558,20 @@ syncLoaderLogo();
         <div class="study-summary"><div class="study-meta">2026</div><p>Mismemories explores the distance between seeing a place and remembering it. In a series of generative films, the familiar rhythms of urban life unravel: figures dissolve, streets reconfigure and fragments of architecture return in altered forms. What remains is the impression of a city that feels recognisable but has never existed.</p></div>
       </div>
       <div class="study-hero neural-hero"><video class="neural-video" id="neural-hero-film" data-source="https://lifeafterlogic.com/media/experiments/FINAL_02_A1111_seed731_300f_1280x720_prob3_website_720p.mp4" data-r2-key="experiments/FINAL_02_A1111_seed731_300f_1280x720_prob3_website_720p.mp4" poster="/test/media/mismemories-studies/new-hero.webp" muted loop playsinline controls preload="none" aria-label="City reflections"></video></div>
-      <div class="study-gallery-heading"><h2>Variations</h2></div>
       <div class="mismemories-variations" aria-label="Selected landscape films">
         <figure><div class="neural-landscape"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/FINAL_01_A1111_seed114_300f_1280x720_prob3_website_720p.mp4" data-r2-key="experiments/FINAL_01_A1111_seed114_300f_1280x720_prob3_website_720p.mp4" poster="/test/media/mismemories-studies/new-01a.webp" muted loop playsinline controls preload="none" aria-label="Sidetrack — final study one"></video></div></figure>
         <figure><div class="neural-landscape"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/RTNVE_26B_website_720p.mp4" data-r2-key="experiments/RTNVE_26B_website_720p.mp4" poster="/test/media/mismemories-studies/new-26b.webp" muted loop playsinline controls preload="none" aria-label="City — motion study"></video></div></figure>
         <figure><div class="neural-landscape"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/regional-hq.mp4" data-r2-key="experiments/regional-hq.mp4" poster="/test/media/mismemories-studies/regional.webp" muted loop playsinline controls preload="none" aria-label="Regional — neural motion study"></video></div></figure>
       </div>
       <div class="study-process"><h2>Process</h2><div>
-        <p>The films are generated through two parallel image-synthesis systems, each interpreting the same imagined scenes. Images emerge from noise in overlapping sequences, allowing successive frames to inform one another. Continuity becomes a material that can be stretched, interrupted and reshaped.</p>
-        <p>Variations in initial conditions, noise and spatial and temporal constraints move the images between photographic detail and visual disintegration. Earlier experiments use moving regions of influence; the selected films hold their conditioning fixed, allowing the imagery to transform through the generation process itself.</p>
-        <p>The sequences are composed as loops. Rather than correcting the irregularities in the generated image, the work treats them as a visual language for the way memory reconstructs, misplaces and invents.</p>
+        <p>Developed through ongoing research into neural video, Mismemories begins with noise rather than recorded footage. Images are synthesised across overlapping temporal windows, allowing forms to carry traces of their previous states as new ones emerge.</p>
+        <p>Spatial conditioning and the distribution of noise influence where the image holds together and where it breaks apart. By manipulating these conditions, familiar urban structures give way to unexpected transformations: figures merge with their surroundings, architecture loses its permanence and the distinction between subject and environment becomes unstable.</p>
+        <p>The films treat these instabilities as a creative material rather than something to correct. Each sequence becomes an imagined recollection, in which the apparent continuity of a place conceals an image constantly reconstructing itself.</p>
       </div></div>
       <div class="study-gallery-heading"><h2>Earlier studies</h2></div>
       <div class="mismemories-portraits" aria-label="Earlier portrait films">
         <figure><div class="neural-portrait"><video class="neural-video" data-source="https://media.tyronemoreno.com/motion/highercar-web.mp4" data-mobile="https://media.tyronemoreno.com/motion/phone/highercar-mobile.mp4" poster="/test/media/unstable-continuity/highercar.webp" muted loop playsinline controls preload="none" aria-label="Highercar — neural motion study"></video></div></figure>
-        <figure><div class="neural-portrait"><video class="neural-video" data-source="https://media.tyronemoreno.com/motion/citydreamer-web.mp4" data-mobile="https://media.tyronemoreno.com/motion/phone/citydreamer-mobile.mp4" poster="/test/media/unstable-continuity/citydreamer.webp" muted loop playsinline controls preload="none" aria-label="City Dreamer — neural motion study"></video></div></figure>
+        <figure><div class="neural-portrait"><video class="neural-video" data-source="https://media.tyronemoreno.com/motion/sidetrack-web.mp4" data-mobile="https://media.tyronemoreno.com/motion/phone/sidetrack-mobile.mp4" poster="/test/media/unstable-continuity/sidetrack.webp" muted loop playsinline controls preload="none" aria-label="Sidetrack — neural motion study"></video></div></figure>
         <figure><div class="neural-portrait"><video class="neural-video" data-source="https://media.tyronemoreno.com/motion/highstreet-web.mp4" data-mobile="https://media.tyronemoreno.com/motion/phone/highstreet-mobile.mp4" poster="/test/media/unstable-continuity/highstreet.webp" muted loop playsinline controls preload="none" aria-label="High Street — neural motion study"></video></div></figure>
         <figure><div class="neural-portrait"><video class="neural-video" data-source="https://media.tyronemoreno.com/motion/underground-web.mp4" data-mobile="https://media.tyronemoreno.com/motion/phone/underground-mobile.mp4" poster="/test/media/unstable-continuity/underground.webp" muted loop playsinline controls preload="none" aria-label="Underground — neural motion study"></video></div></figure>
       </div>
@@ -759,16 +588,16 @@ syncLoaderLogo();
   </section>
   <section id="reset" aria-labelledby="reset-heading">
     <article class="study reset-study">
-      <div class="study-heading"><div><a class="study-back" href="/test/experiments">Experiments <span aria-hidden="true">/</span> 002</a><h1 id="reset-heading">Reset</h1></div><div class="study-summary"><div class="study-meta">2026</div><p>RESET treats composition as a process rather than a fixed outcome. A custom evolutionary engine couples graphic structures with populations of digital agents, allowing form, colour and rhythm to emerge through mutation, competition and feedback. Each refresh initiates a new system with no predetermined final state.</p></div></div>
+      <div class="study-heading"><div><a class="study-back" href="/test/experiments">Experiments <span aria-hidden="true">/</span> 002</a><h1 id="reset-heading">Reset</h1></div><div class="study-summary"><div class="study-meta">2026</div><p>RESET treats composition as a process rather than a fixed outcome. A custom evolutionary engine couples graphic structures with populations of digital agents whose movement patterns evolve through inheritance, recombination and mutation. Form, colour and rhythm emerge through these processes, competition and feedback. Each refresh initiates a new system with no predetermined final state.</p></div></div>
       <div class="study-hero reset-stage" id="reset-stage"><div class="reset-stage-placeholder" aria-hidden="true"></div></div>
-      <div class="study-media-caption reset-controls"><div><button type="button" class="contact-link" id="reset-reseed"><span class="contact-label">Refresh</span><svg class="refresh-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M13 6A5.2 5.2 0 1 0 13 10M13 2v4H9"/></svg></button><a class="contact-link" id="reset-full" href="/test/media/reset/versions/v.03/final.html#study=10" target="_blank" rel="noopener"><span class="contact-label">Fullscreen</span><svg class="contact-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M3 13 13 3M3 3h10v10"/></svg></a></div></div>
+      <div class="study-media-caption reset-controls"><div><button type="button" class="contact-link" id="reset-reseed"><span class="contact-label">Refresh</span><svg class="refresh-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M13 6A5.2 5.2 0 1 0 13 10M13 2v4H9"/></svg></button><a class="contact-link" id="reset-full" href="/test/media/reset/versions/v.04/final.html" target="_blank" rel="noopener"><span class="contact-label">Fullscreen</span><svg class="contact-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M3 13 13 3M3 3h10v10"/></svg></a></div></div>
       <div class="reset-editorial"><h2>Forms shaped by their own history.</h2><p>Rigid graphic structures coexist with organic processes of growth, decay and renewal. The artwork has no fixed sequence or predetermined final composition. Its present state is shaped by what has happened before.</p></div>
       
       <div class="study-gallery-heading"><h2>Variations</h2></div>
       <div class="reset-previews">
         <figure><div class="reset-preview" data-study="10" data-seed="19373" data-layout="offset-atria"><img src="/test/media/reset/seed-19373.webp" alt="Reset — variation 01" loading="lazy" decoding="async"></div><figcaption><button class="contact-link" type="button" aria-label="Fullscreen variation 01"><span class="contact-label">01</span><svg class="contact-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M3 13 13 3M3 3h10v10"/></svg></button></figcaption></figure>
         <figure><div class="reset-preview" data-study="10" data-seed="4291" data-layout="faulted-spines"><img src="/test/media/reset/seed-4291.webp" alt="Reset — variation 02" loading="lazy" decoding="async"></div><figcaption><button class="contact-link" type="button" aria-label="Fullscreen variation 02"><span class="contact-label">02</span><svg class="contact-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M3 13 13 3M3 3h10v10"/></svg></button></figcaption></figure>
-        <figure><div class="reset-preview" data-study="10" data-seed="73882" data-layout="unequal-register"><img src="/test/media/reset/seed-73882.webp" alt="Reset — variation 03" loading="lazy" decoding="async"></div><figcaption><button class="contact-link" type="button" aria-label="Fullscreen variation 03"><span class="contact-label">03</span><svg class="contact-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M3 13 13 3M3 3h10v10"/></svg></button></figcaption></figure>
+        
       </div>
       
 
@@ -778,8 +607,8 @@ syncLoaderLogo();
 <figure><a href="/test/media/reset/detail-4-e0139d6bdc.webp" class="reset-detail-link" aria-label="Enlarge RESET artwork detail 4"><img src="data:image/webp;base64,UklGRoYFAABXRUJQVlA4THkFAAAvjsJ7ABcgFkyu+ZPFko6YNLnWP6sFRCyYXMNOOIr5D7x14Fu2bbuNZNuqMBPekWZs/9PjovfxgJq3T4zfzIFBigQhkIqIjOg/BLdtBDlUz+hkf8JLkPNA855dgfONnAeWs8q+AE2dv2oCAO4sV8/TrecJADizAA0A/WHiq2mGh4lNGvbb661v6qnmHabO8IN1gHovO4rek/qmnmoA7Jt+cLEOUCOsb0t/Iq/UbKzqdItVnb4T9gVo9k1X0OybAPsCNPsmwL4Azb7pTo9m3wTYFwCnl586bWnOGAB6ALQbANB6APQAaD0AegC0+wGg9QB4F2AdoE6S23pdPajnVkflQZ0Sh9j//XewdMxRzUHzDzAAgFXZVK8v2sSg8Ny9Kx1dPwqmd8b56DpMbTqRzkCl8warblA636R03mDVN5Wu9LqmnmoOWld6XdOJ5BH1mqOddn/81z/++3KZuNLJY9ehOp7eloD1L9MCcAqpbCqd/75WRpx+jqUNwHG6U0MzN9bugVFtiFt6uKl9fWBgpg3/G8xMu+0601TVCXDbzHJ/3NRo7mbc0KD3MACArwAAVg19pU70rcqmug4A6joAKJ25ay+gfXUaNQ2bht+aBgBAnW66qNNNF3Xa1/Vs0s3Zvulnz3Kz5VsaGKG9mupkjPfpID2uk6kr9Lzpk+r1T4/VvLH5zpqjhpp90zE7nob6pj/noP00C4A60/cuFPi//46PGhw0/TBbX3ZXYmhmF7WBMDK1gTAy1aHOxHdd3Tjzw5WaPfj42nzsw76/3knzTuUVFhbaSfDoSg277sfJArBmzRpg4R/zMqdN8zLNLEPL//bEKLO594VfVM1c9gUo87yPA1c9joz2dKRZaqn6i6doDgst/X1Nv7BmzRpYY7cABsy5QTkD5ahQg1MoNbB51J4/fQPyZsQaADNaFmOYjQFzuOAZlTPlp5+OSyvDp6oBavzvfv8e7Gn6klBe6VTS0pOFNbBmjeNVlNmY84Ty009nyvT3a49nOn0D1MG3oBrKUN5YnoyP6BkF1sMDlPfujMy9pVvN7h+H19vcx+1qVwxQqgYoNUCZzV01Tz0bYIzB+TqMeX6Un86Un87oL06UvzgBUH46U346H4g6MBpKDaqh1GxoqOf5fLOyKyOmtwZW1VzB5emnjmnuag2sgcpZGYwBcxOMAfNUDq/zzRnA+eQ4vL6d8xN3Mh+H12EpdX7DKkMZAErVUAYoVTNQaijNQdprx668f+8sd/+lUpoKe655SzN/Nq1U87Ipp/veT+fj6Fqz5nJ4WFg47y38OaQyVP6sA8IRVnp0c46s3qunUll/cT06AAAAcMaFcHRVP0fWqyRfYCg1G6VqKAOUfaFUzcmBGWDNmjWwBsD0C8+NC3DhAgDA0i0sAFw2CxdCoFL7/N1hKAOUoQxQjgpQaqgnfpxQq6a755o1vbW7v4APOqzp77CmX9PBPDcuAFwAWDZ3WDZ74QLAhQsQqNQ+f19VBmDzgFI1lAFKzeCh+oTzY4N1A9YAGGPgWLBswALApVu4ABAClQpUKi0tC4dUmeHdcDwdsoPqJPt4hI/vfGiBNbAe22MGoJzPC0PZF6AMpWqG/10tz+m+vb0QIISgmtK0tLSRGJ657QSoKxNqOPNZdISPA3WElaHMN6xUDdBUoFTnR/4Z8Dnmgz1U/uJ0EmmemvNd7qrz9z8P7wU3seO+WWHH/eiB8nO/h2/Xjj++X6wBMAc3CwAXdtsulKqhjmt+bLBmjYFjw8LCZb+X7EGpoVR3OV+klGZzh2Y2d0opDa27PzMKYOnvBbD09wIKYAGWp55zyUDr76Uzrb+XoQw0Z5rz83hkzzSPLgQI+/x9kRrKAKVqKEM5Luy/dzgA" alt="Fragmented construction lines" loading="lazy" decoding="async"></a></figure>
 <figure><a href="/test/media/reset/still-boundary-17-05.svg" class="reset-detail-link" aria-label="Enlarge RESET artwork detail 5"><img src="/test/media/reset/still-boundary-17-05.svg" alt="Amber outlines and granular black space intersecting a violet pixel band" loading="lazy" decoding="async"></a></figure></div></section>
       <div class="study-process"><h2>Process</h2><div>
-        <p>A custom JavaScript simulation and WebGL2 rendering engine combine a spatial ecology with a modular graphic language. Each digital agent carries a mutable genome with inheritable behavioural capabilities. Agents acquire resources, expend energy, learn from local conditions and reproduce when resources and space permit. Mutation, selection and occasional genetic recombination alter the population across generations.</p>
-        <p>The genetic composition of local populations influences pattern, density, scale, colour, movement, rhythm and feedback. Neighbouring regions exchange material and signals; temporary alliances can coordinate their rhythms before separating again. Previous-frame sampling allows selected structures to propagate and reconstruct without sacrificing the precision of the underlying pixel geometry.</p>
+        <p>A custom JavaScript simulation and WebGL2 rendering engine combine a spatial ecology with a modular graphic language. Each digital agent carries a mutable genome and an inheritable sequence of movement instructions. These instructions can be added, removed, reordered or recombined, producing new behavioural combinations across generations. Agents acquire resources, expend energy, learn from local conditions and reproduce when resources and space permit. Mutation, selection and occasional genetic recombination alter the population across generations.</p>
+        <p>The genetic composition of local populations influences pattern, density, scale, colour, movement, rhythm and feedback. Locally dominant sequences of movement instructions are expressed through the pixel structures themselves. Neighbouring regions exchange material and signals; temporary alliances can coordinate their rhythms before separating again. Previous-frame sampling allows selected structures to propagate and reconstruct without sacrificing the precision of the underlying pixel geometry.</p>
         <p>Environmental conditions shift over time. Populations can lose capabilities, become extinct within a region or recolonise it from adjacent territory. Residual traces influence later inhabitants, while bounded immigration helps maintain diversity. Complexity can increase or decrease as conditions change rather than following a predetermined progression.</p>
         <p>From the initial procedural studies to the final evolutionary engine, the research explores how much control can be relinquished without losing formal coherence. The work runs locally in the browser, with no prerecorded sequence or remote simulation. It evolves while active; pausing or scrolling away retains the current session, and refreshing begins a new world.</p>
       </div></div>
@@ -1161,9 +990,9 @@ loadHomeViewer();
 <script type="module">
 function loadExperimentMedia() {
   if (document.getElementById('experiments').hidden && document.getElementById('gaussian').hidden && document.getElementById('neural').hidden && document.getElementById('reset').hidden) return;
-  import('/test/experiment-media.js?v=007');
-  if(!document.getElementById('neural').hidden){import('/test/neural-media.js?v=10');}
-  if(!document.getElementById('reset').hidden)import('/test/reset-final-media-detail-v11.js?v=no-excerpts');
+  import('/test/experiment-media.js?v=close-icon-2-test');
+  if(!document.getElementById('neural').hidden){import('/test/neural-media.js?v=11');}
+  if(!document.getElementById('reset').hidden)import('/test/reset-final-media.js?v=reset-v04-final-01');
 }
 window.addEventListener('lifeafterlogic:route-change', loadExperimentMedia);
 loadExperimentMedia();
