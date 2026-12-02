@@ -612,7 +612,7 @@ syncLoaderLogo();
     <div class="project-grid experiment-grid" aria-label="Experiments">
       <a class="project-tile experiment-tile" href="/test/experiments/matter-of-perspective" aria-label="Matter of Perspective, experiment 001">
         <div class="experiment-thumb" id="gaussian-thumb">
-          <img id="gaussian-cover" src="/test/media/matter-of-perspective/tile.webp" loading="eager" decoding="async" fetchpriority="low" alt="A brightly coloured fragment faces a suspended yellow point cloud" width="960" height="600">
+          <img id="gaussian-cover" data-tile-src="/test/media/matter-of-perspective/tile.webp" loading="eager" decoding="async" fetchpriority="low" alt="A brightly coloured fragment faces a suspended yellow point cloud" width="960" height="600">
           <div class="media-placeholder" aria-hidden="true"></div>
         </div>
         <div class="experiment-tile-label"><span>Matter of Perspective</span><span>2026</span></div>
@@ -987,6 +987,10 @@ syncLoaderLogo();
   function prioritizeExperimentThumbnails() {
     for(const image of document.querySelectorAll('#experiments .experiment-thumb img')) {
       image.setAttribute('fetchpriority','high');
+      if (image.dataset.tileSrc) {
+        image.src = image.dataset.tileSrc;
+        delete image.dataset.tileSrc;
+      }
       image.loading='eager';
     }
   }
@@ -995,6 +999,18 @@ syncLoaderLogo();
     link.addEventListener('pointerdown',prioritizeExperimentThumbnails,{passive:true});
     link.addEventListener('focus',prioritizeExperimentThumbnails);
   }
+  function showFilmPoster(video) {
+    video.poster = video.dataset.poster;
+    delete video.dataset.poster;
+  }
+  const nearbyPosters = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        showFilmPoster(entry.target);
+        nearbyPosters.unobserve(entry.target);
+      }
+    }
+  }, {rootMargin: '300px 0px'}) : null;
   function route() {
     const segment=location.pathname.replace(/^\/test(?:\/|$)/,'/').replace(/^\/+|\/+$/g,'').toLowerCase();
     const hash=location.hash.slice(1).toLowerCase();
@@ -1015,7 +1031,8 @@ syncLoaderLogo();
         image.src=image.dataset.routeSrc;image.removeAttribute('data-route-src');
       }
       for(const video of document.querySelectorAll('#neural video[data-poster]')){
-        video.poster=video.dataset.poster;video.removeAttribute('data-poster');
+        if (nearbyPosters && video.id !== 'neural-hero-film') nearbyPosters.observe(video);
+        else showFilmPoster(video);
       }
     }
     document.querySelectorAll('nav a').forEach(a=>{
