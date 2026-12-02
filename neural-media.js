@@ -24,7 +24,7 @@
    if(preferred&&(ratios.get(preferred)||0)<.05)preferred=null;
    const visible=document.hidden?[]:videos.filter(v=>(ratios.get(v)||0)>.08&&!failed.has(v));
    visible.sort((a,b)=>a===preferred?-1:b===preferred?1:ratios.get(b)-ratios.get(a));
-   const next=new Set(visible.slice(0,small.matches?1:3));
+   const next=new Set(visible.slice(0,small.matches?2:4));
    for(const v of videos){
      if((ratios.get(v)||0)>0)attach(v);
      if(!next.has(v)){if(active.has(v))v.pause();active.delete(v);continue;}
