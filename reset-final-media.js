@@ -1,7 +1,7 @@
 (() => {
  const page=document.getElementById('reset'),hero=document.getElementById('reset-stage');
  if(!page||!hero||page.dataset.finalMounted)return;page.dataset.finalMounted='1';
- const local='/test/media/reset/versions/v.05/final.html',previewLocal=local;
+ const local='/test/media/reset/versions/v.05/final-04.html',previewLocal=local;
  const layouts=['columns','strata','territories','continuous','woven','archipelago','faultline','monolith','register','crossroads','constellation','interlace','cantilever','offset-register','nested-core','tributaries','asymmetric-loom','open-court','longitudinal','chambers','split-axis','keystone','orthogonal-delta','counterweight','stepped-court','broken-register','nested-bands','asymmetric-crossing','buttress','braided-spines','inset-chambers','offset-courtyard','staggered-terraces','split-cantilever','faulted-spines','offset-atria','unequal-register','interlocked-courts'];
  const motion=matchMedia('(prefers-reduced-motion: reduce)'),fresh=()=>crypto.getRandomValues(new Uint32Array(1))[0],pick=()=>layouts[Math.floor(Math.random()*layouts.length)];
  const source=(seed,layout,preview=true)=>(preview?previewLocal:local)+'#seed='+seed+'&layout='+encodeURIComponent(layout)+(preview?'&preview=1':'');
