@@ -5,18 +5,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- SEO metadata: regenerate route snapshots after editing with node scripts/render-routes.mjs. -->
-<meta name="description" content="Mismemories explores the instability of recollection through a series of generative films. Familiar urban environments fragment and reform: crowds dissolve into architecture, vehicles become bodies, and the distinction between one moment and the next begins to disappear. What remains is the impression of a place rather than the place itself.">
+<meta name="description" content="A series of synthetic recollections of urban life. Crowds, traffic and architecture slip between recognition and abstraction, as though a city were being remembered rather than recorded. Familiar forms surface, fracture and disappear, leaving behind the sensation of a place that never quite existed.">
 <meta name="robots" content="noindex, nofollow">
-<link rel="canonical" href="https://lifeafterlogic.com/experiments">
+<link rel="canonical" href="https://lifeafterlogic.com/experiments/mismemories">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="LifeAfterLogic">
 <meta property="og:locale" content="en_GB">
-<meta property="og:title" content="Experiments — LifeAfterLogic">
-<meta property="og:description" content="Research and experiments in generative visuals, creative coding, AI-driven motion and interactive technology by LifeAfterLogic.">
-<meta property="og:url" content="https://lifeafterlogic.com/experiments">
+<meta property="og:title" content="Mismemories — LifeAfterLogic">
+<meta property="og:description" content="A series of synthetic recollections of urban life. Crowds, traffic and architecture slip between recognition and abstraction, as though a city were being remembered rather than recorded. Familiar forms surface, fracture and disappear, leaving behind the sensation of a place that never quite existed.">
+<meta property="og:url" content="https://lifeafterlogic.com/experiments/mismemories">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Experiments — LifeAfterLogic">
-<meta name="twitter:description" content="Research and experiments in generative visuals, creative coding, AI-driven motion and interactive technology by LifeAfterLogic.">
+<meta name="twitter:title" content="Mismemories — LifeAfterLogic">
+<meta name="twitter:description" content="A series of synthetic recollections of urban life. Crowds, traffic and architecture slip between recognition and abstraction, as though a city were being remembered rather than recorded. Familiar forms surface, fracture and disappear, leaving behind the sensation of a place that never quite existed.">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://lifeafterlogic.com/#studio","name":"LifeAfterLogic","alternateName":"lifeafterlogic","url":"https://lifeafterlogic.com/","logo":"https://lifeafterlogic.com/favicon.svg","description":"Independent creative studio exploring design, moving image, interactive experiences, emerging visual technologies and everything in between.","email":"hello@lifeafterlogic.com","address":{"@type":"PostalAddress","addressLocality":"Brighton","addressCountry":"GB"},"sameAs":["https://www.instagram.com/lifeafterlogic/"]},{"@type":"WebSite","@id":"https://lifeafterlogic.com/#website","name":"LifeAfterLogic","url":"https://lifeafterlogic.com/","inLanguage":"en-GB","publisher":{"@id":"https://lifeafterlogic.com/#studio"}}]}</script>
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#000000">
@@ -587,6 +587,37 @@ html:not(.home-route){--gutter:max(18px,2.45vw);--tile-gap:max(5px,.65vw)}
 #reset .reset-selected .reset-still-grid figure:nth-child(4){grid-column:1;grid-row:3}
 #reset .reset-selected .reset-still-grid figure:nth-child(5){grid-column:1/3;grid-row:4}
 }
+
+/* Mismemories: finished films first; development and stills below. */
+#neural .study-heading{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:end;gap:clamp(24px,4vw,64px);padding-bottom:clamp(22px,3vw,44px)}
+#neural .study-heading h1{font-size:clamp(38px,6.1vw,104px);letter-spacing:-.065em}
+#neural .study-summary{max-width:51ch;justify-self:end}
+#neural .study-summary p{font-size:clamp(15px,1.18vw,18px);line-height:1.58}
+#neural .mismemories-films,#neural .mismemories-development{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--tile-gap);align-items:start}
+#neural .mismemories-films figure,#neural .mismemories-development figure{margin:0;min-width:0}
+#neural .mismemories-films{margin-top:var(--tile-gap)}
+#neural .mismemories-process{margin-top:clamp(52px,7vw,104px);padding:clamp(22px,3vw,42px) 0 clamp(24px,3.5vw,52px);grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:clamp(22px,4vw,64px)}
+#neural .mismemories-process p{font-size:clamp(15px,1.18vw,18px);line-height:1.65;max-width:66ch}
+#neural .mismemories-development{margin-bottom:var(--tile-gap)}
+#neural .mismemories-earlier{margin:clamp(46px,6vw,88px) 0 clamp(12px,1.5vw,22px)}
+#neural .neural-hero,#neural .neural-landscape{aspect-ratio:16/9}
+#neural .neural-video{display:block;width:100%;height:100%;object-fit:contain}
+#neural .neural-video-retry{background:#111e;color:#fff;border:1px solid #ffffff80;padding:11px 17px;font-size:12px}
+@media(max-width:760px){
+ #neural .study-heading{grid-template-columns:1fr;gap:18px;padding-bottom:22px}
+ #neural .study-heading h1{font-size:clamp(39px,10.2vw,76px)}
+ #neural .study-summary{justify-self:start}
+ #neural .mismemories-process{grid-template-columns:1fr;gap:18px}
+}
+@media(max-width:600px){
+ #neural .mismemories-films,#neural .mismemories-development{grid-template-columns:1fr}
+ #neural .neural-loops.neural-motion-collage{grid-template-columns:1fr}
+ #neural .neural-motion-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--tile-gap)}
+ #neural .neural-motion-row figure{grid-column:auto}
+ #neural .neural-motion-row--mixed{grid-template-columns:minmax(0,1fr)}
+ #neural .neural-motion-row--mixed figure:first-child{width:50%;justify-self:center}
+ #neural .neural-motion-row--mixed .regional-film{grid-column:auto}
+}
 </style>
 </head>
 <body>
@@ -688,21 +719,22 @@ syncLoaderLogo();
     <article class="study neural-study">
       <div class="study-heading">
         <div><a class="study-back" href="/test/experiments">Experiments <span aria-hidden="true">/</span> 003</a><h1 id="neural-heading">Mismemories</h1></div>
-        <div class="study-summary"><div class="study-meta">2026</div><p>Mismemories explores the instability of recollection through a series of generative films. Familiar urban environments fragment and reform: crowds dissolve into architecture, vehicles become bodies, and the distinction between one moment and the next begins to disappear. What remains is the impression of a place rather than the place itself.</p></div>
+        <div class="study-summary"><div class="study-meta">2026</div><p>A series of synthetic recollections of urban life. Crowds, traffic and architecture slip between recognition and abstraction, as though a city were being remembered rather than recorded. Familiar forms surface, fracture and disappear, leaving behind the sensation of a place that never quite existed.</p></div>
       </div>
-      <div class="study-hero neural-hero"><video class="neural-video" id="neural-hero-film" data-source="https://lifeafterlogic.com/media/experiments/FINAL_02_A1111_seed731_300f_1280x720_prob3_website_720p.mp4" data-poster="/test/media/mismemories-studies/new-hero.webp" muted loop playsinline controls preload="none" aria-label="City reflections"></video></div>
-      <div class="study-gallery-heading"><h2>Selected films</h2></div>
+      <div class="study-hero neural-hero"><video class="neural-video" id="neural-hero-film" data-source="https://lifeafterlogic.com/media/experiments/FINAL_02_A1111_seed731_300f_1280x720_prob3_website_720p.mp4" data-r2-key="experiments/FINAL_02_A1111_seed731_300f_1280x720_prob3_website_720p.mp4" data-poster="/test/media/mismemories-studies/new-hero.webp" muted loop playsinline controls preload="none" aria-label="City reflections"></video></div>
       <div class="mismemories-films" aria-label="Selected films">
-        <figure><div class="neural-landscape"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/FINAL_01_A1111_seed114_300f_1280x720_prob3_website_720p.mp4" data-poster="/test/media/mismemories-studies/new-01a.webp" muted loop playsinline controls preload="none" aria-label="Sidetrack — final study one"></video></div></figure>
-        <figure><div class="neural-landscape"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/FINAL_01_RTNVE_seed114_300f_1280x720_prob3_website_720p.mp4" data-poster="/test/media/mismemories-studies/new-01b.webp" muted loop playsinline controls preload="none" aria-label="Sidetrack — final study two"></video></div></figure>
-        <figure><div class="neural-landscape"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/RTNVE_25B_website_720p.mp4" data-poster="/test/media/mismemories-studies/new-25b.webp" muted loop playsinline controls preload="none" aria-label="Sidetrack — motion study"></video></div></figure>
-        <figure><div class="neural-landscape"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/RTNVE_26B_website_720p.mp4" data-poster="/test/media/mismemories-studies/new-26b.webp" muted loop playsinline controls preload="none" aria-label="City — motion study"></video></div></figure>
+        <figure><div class="neural-landscape"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/FINAL_01_A1111_seed114_300f_1280x720_prob3_website_720p.mp4" data-r2-key="experiments/FINAL_01_A1111_seed114_300f_1280x720_prob3_website_720p.mp4" data-poster="/test/media/mismemories-studies/new-01a.webp" muted loop playsinline controls preload="none" aria-label="Sidetrack — final study one"></video></div></figure>
+        <figure><div class="neural-landscape"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/FINAL_01_RTNVE_seed114_300f_1280x720_prob3_website_720p.mp4" data-r2-key="experiments/FINAL_01_RTNVE_seed114_300f_1280x720_prob3_website_720p.mp4" data-poster="/test/media/mismemories-studies/new-01b.webp" muted loop playsinline controls preload="none" aria-label="Sidetrack — final study two"></video></div></figure>
       </div>
       <div class="study-process mismemories-process"><h2>Process</h2><div>
-        <p>The films are developed through two parallel generative systems, each reconstructing a scene from noise across a shared temporal structure. Rather than producing independent images and joining them together, the systems work across overlapping groups of frames, allowing forms to persist, fracture and reassemble as the sequence evolves.</p>
-        <p>Identical starting conditions are passed through both systems to explore how different methods of temporal reconstruction alter the resulting image. Small changes in the initial noise and conditioning produce markedly different worlds. The sequences are generated as closed loops, with selected works refined through repeated experiments in motion, contrast and continuity.</p>
-        <p>The process is a negotiation between recognisable imagery and its dissolution. Coherence is not treated as a problem to solve completely, but as a material that can be stretched, interrupted and rebuilt.</p>
+        <p>Mismemories is developed through two parallel neural video pipelines. Sequences emerge from noise through overlapping temporal windows, allowing successive images to inform one another. The relationship between frames becomes a material in itself, rather than a transition applied afterwards.</p>
+        <p>Identical textual conditioning and initial seeds are used to compare how the two systems interpret the same imagined scene. Experiments with noise schedules, temporal overlap and spatial conditioning shape the balance between photographic detail and visual disintegration. Earlier studies introduce moving regions of influence; the selected films return to fixed conditioning, allowing the transformations to emerge through the generation process itself.</p>
+        <p>The resulting works are composed as loops, with moments of clarity interrupted by shifting fragments of the city. The intention is not to correct every instability, but to find a visual language within it.</p>
       </div></div>
+      <div class="mismemories-development" aria-label="Development films">
+        <figure><div class="neural-landscape"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/RTNVE_25B_website_720p.mp4" data-r2-key="experiments/RTNVE_25B_website_720p.mp4" data-poster="/test/media/mismemories-studies/new-25b.webp" muted loop playsinline controls preload="none" aria-label="Sidetrack — motion study"></video></div></figure>
+        <figure><div class="neural-landscape"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/RTNVE_26B_website_720p.mp4" data-r2-key="experiments/RTNVE_26B_website_720p.mp4" data-poster="/test/media/mismemories-studies/new-26b.webp" muted loop playsinline controls preload="none" aria-label="City — motion study"></video></div></figure>
+      </div>
       <div class="study-gallery-heading mismemories-earlier"><h2>Earlier studies</h2></div>
       <div class="neural-loops neural-motion-collage" aria-label="Earlier motion studies">
         <div class="neural-motion-row neural-motion-row--portraits">
@@ -1036,7 +1068,7 @@ syncLoaderLogo();
       if(!a.hidden && a.getAttribute('href')===(page==='home'?'/test/':(page==='gaussian'||page==='neural'||page==='reset')?'/test/experiments':'/test/'+page)) a.setAttribute('aria-current','page');
       else a.removeAttribute('aria-current');
     });
-    const seo = {"home":{"title":"LifeAfterLogic","description":"Independent creative studio exploring design, moving image, interactive experiences, emerging visual technologies and everything in between.","path":"/","robots":"noindex, nofollow"},"about":{"title":"About — LifeAfterLogic | Independent Creative Technology Studio","description":"LifeAfterLogic is an independent UK-based creative technology studio exploring design, moving image and interactive experiences. Available for projects worldwide.","path":"/about","robots":"noindex, nofollow"},"experiments":{"title":"Experiments — LifeAfterLogic","description":"Research and experiments in generative visuals, creative coding, AI-driven motion and interactive technology by LifeAfterLogic.","path":"/experiments","robots":"noindex, nofollow"},"work":{"title":"Work — LifeAfterLogic","description":"Selected work by LifeAfterLogic, an independent creative technology studio.","path":"/work","robots":"noindex, nofollow"},"gaussian":{"title":"Matter of Perspective — LifeAfterLogic","description":"A 60-second moving-image experiment built from footage, per-frame depth maps and a rotating ring of animated point clouds.","path":"/experiments/matter-of-perspective","robots":"noindex, nofollow"},"neural":{"title":"Mismemories — LifeAfterLogic","description":"Mismemories explores the instability of recollection through a series of generative films. Familiar urban environments fragment and reform: crowds dissolve into architecture, vehicles become bodies, and the distinction between one moment and the next begins to disappear. What remains is the impression of a place rather than the place itself.","path":"/experiments/mismemories","robots":"noindex, nofollow"},"reset":{"title":"Reset — LifeAfterLogic","description":"RESET is an autonomous evolutionary artwork. Digital populations reproduce, mutate and adapt, continuously reorganising a graphic composition through local interactions, inheritance and feedback.","path":"/experiments/reset","robots":"noindex, nofollow"}}[page];
+    const seo = {"home":{"title":"LifeAfterLogic","description":"Independent creative studio exploring design, moving image, interactive experiences, emerging visual technologies and everything in between.","path":"/","robots":"noindex, nofollow"},"about":{"title":"About — LifeAfterLogic | Independent Creative Technology Studio","description":"LifeAfterLogic is an independent UK-based creative technology studio exploring design, moving image and interactive experiences. Available for projects worldwide.","path":"/about","robots":"noindex, nofollow"},"experiments":{"title":"Experiments — LifeAfterLogic","description":"Research and experiments in generative visuals, creative coding, AI-driven motion and interactive technology by LifeAfterLogic.","path":"/experiments","robots":"noindex, nofollow"},"work":{"title":"Work — LifeAfterLogic","description":"Selected work by LifeAfterLogic, an independent creative technology studio.","path":"/work","robots":"noindex, nofollow"},"gaussian":{"title":"Matter of Perspective — LifeAfterLogic","description":"A 60-second moving-image experiment built from footage, per-frame depth maps and a rotating ring of animated point clouds.","path":"/experiments/matter-of-perspective","robots":"noindex, nofollow"},"neural":{"title":"Mismemories — LifeAfterLogic","description":"A series of synthetic recollections of urban life. Crowds, traffic and architecture slip between recognition and abstraction, as though a city were being remembered rather than recorded. Familiar forms surface, fracture and disappear, leaving behind the sensation of a place that never quite existed.","path":"/experiments/mismemories","robots":"noindex, nofollow"},"reset":{"title":"Reset — LifeAfterLogic","description":"RESET is an autonomous evolutionary artwork. Digital populations reproduce, mutate and adapt, continuously reorganising a graphic composition through local interactions, inheritance and feedback.","path":"/experiments/reset","robots":"noindex, nofollow"}}[page];
     document.title=seo.title;
     document.querySelector('meta[name="description"]').content=seo.description;
     document.querySelector('meta[name="robots"]').content=seo.robots;
@@ -1135,7 +1167,7 @@ loadHomeViewer();
 function loadExperimentMedia() {
   if (document.getElementById('experiments').hidden && document.getElementById('gaussian').hidden && document.getElementById('neural').hidden && document.getElementById('reset').hidden) return;
   import('/test/experiment-media.js?v=007');
-  if(!document.getElementById('neural').hidden){import('/test/neural-media.js?v=7');}
+  if(!document.getElementById('neural').hidden){import('/test/neural-media.js?v=8');}
   if(!document.getElementById('reset').hidden)import('/test/reset-final-media-detail-v11.js?v=no-excerpts');
 }
 window.addEventListener('lifeafterlogic:route-change', loadExperimentMedia);

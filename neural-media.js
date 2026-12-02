@@ -10,6 +10,12 @@
   const retries = new WeakMap();
   const positions = new WeakMap();
   const hero = document.getElementById("neural-hero-film");
+  // Set to the existing public R2/custom-domain origin when supplied, or use the allowlisted Worker routes.
+  const R2_MEDIA_BASE = "";
+  function desktopSource(video) {
+    if (R2_MEDIA_BASE && video.dataset.r2Key) return new URL(video.dataset.r2Key, R2_MEDIA_BASE.replace(/\/$/,"")+"/").href;
+    return video.dataset.source;
+  }
   let preferred = null;
   function showPoster(video) {
     if (video.dataset.poster && !video.hasAttribute("poster")) video.poster = video.dataset.poster;
@@ -27,7 +33,7 @@
     if (failed.has(video) || video.getAttribute("src")) return;
     const useMobile = small.matches && video.dataset.mobile;
     video.dataset.usingMobile = useMobile ? "yes" : "no";
-    video.src = useMobile ? video.dataset.mobile : video.dataset.source;
+    video.src = useMobile ? video.dataset.mobile : desktopSource(video);
     video.load();
   }
   for (const video of videos) {
@@ -46,17 +52,17 @@
       const t = positions.get(video);
       if (Number.isFinite(t) && t > 0 && t < video.duration) { try { video.currentTime = t; } catch (_) {} }
     });
-    video.addEventListener("playing", () => { retry.hidden = true; });
+    video.addEventListener("playing", () => { retry.hidden = true; retry.textContent = "Play film"; });
     video.addEventListener("error", () => {
       if (!video.hasAttribute("src")) return;
       if (video.dataset.usingMobile === "yes") {
         video.dataset.usingMobile = "no";
-        video.src = video.dataset.source;
+        video.src = desktopSource(video);
         video.load();
         if (active.has(video) && !motion.matches && !section.hidden && !document.hidden) video.play().catch(() => {});
         return;
       }
-      failed.add(video); active.delete(video); retry.hidden = false;
+      failed.add(video); active.delete(video); retry.textContent = "Film unavailable · retry"; retry.hidden = false;
     });
     video.addEventListener("pointerdown", () => {
       if (section.hidden) return;
@@ -87,13 +93,16 @@
       if (!next.has(video)) {
         if (!video.paused) video.pause();
         active.delete(video);
-        if (section.hidden || document.hidden || (ratios.get(video) || 0) < .05) release(video);
+        // Do not tear down the buffer during scrolling. Release only on route exit.
+        if (section.hidden) { release(video); failed.delete(video); retries.get(video).hidden=true; }
         continue;
       }
       hydrate(video);
       if (!active.has(video)) {
         active.add(video);
-        if (autoplay && !motion.matches) video.play().catch(() => {});
+        if (autoplay && !motion.matches) video.play().catch(error => {
+          if (error.name === "NotAllowedError" && active.has(video)) { const button=retries.get(video); button.textContent="Play film"; button.hidden=false; }
+        });
       }
     }
   }
@@ -118,7 +127,13 @@
     window.addEventListener("lifeafterlogic:route-change", measure);
     measure();
   }
-  function onRoute() { if(section.hidden) preferred=null; sync(); }
+  function onRoute() {
+    if (section.hidden) { preferred=null; sync(); return; }
+    requestAnimationFrame(() => {
+      for(const video of videos){const r=video.getBoundingClientRect();const h=Math.max(0,Math.min(r.bottom,innerHeight)-Math.max(0,r.top));ratios.set(video,r.height?h/r.height:0);}
+      active.clear(); sync();
+    });
+  }
   document.addEventListener("visibilitychange", () => sync());
   window.addEventListener("lifeafterlogic:route-change", onRoute);
   small.addEventListener?.("change", () => sync());
