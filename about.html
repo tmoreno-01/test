@@ -87,7 +87,7 @@ button { font: inherit; }
 .header {
   position: sticky; top: 0; z-index: 1000; background: var(--page-bg);
   display: grid; grid-template-columns: 1fr auto; align-items: center;
-  column-gap: 36px; padding: 15px var(--gutter) 17px;
+  column-gap: 36px; padding: 18px var(--gutter) 18.75px;
 }
 .identity { display: inline-flex; align-items: center; gap: 12px; justify-self: start; }
 .mark { appearance: none; border: 0; background: transparent; padding: 0; width: 44px; height: 44px; display: grid; place-items: center; color: inherit; cursor: pointer; touch-action: manipulation; }
@@ -134,7 +134,7 @@ section[hidden], nav a[hidden] { display: none; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 960px) { .project-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 600px) {
-  .header { grid-template-columns: 1fr; row-gap: 3px; padding: 9px var(--gutter) 10px; }
+  .header { grid-template-columns: 1fr; row-gap: 4px; padding: 10px var(--gutter) 11px; }
   .identity { gap: 11px; }
   .mark { width: 40px; height: 40px; }
   .mark svg { width: 34.2px; height: 34.2px; }
@@ -1080,7 +1080,7 @@ loadExperimentMedia();
     const y=document.documentElement.classList.contains('home-route')?0:Math.max(0,window.scrollY||0);
     const progress=Math.min(1,y/220);
     const eased=progress*progress*(3-2*progress);
-    const opacity=Math.round((1-.30*eased)*1000)/1000;
+    const opacity=Math.round((1-.35*eased)*1000)/1000;
     if(opacity===previous)return;
     previous=opacity;
     header.style.setProperty('--adaptive-header-opacity',String(opacity));
