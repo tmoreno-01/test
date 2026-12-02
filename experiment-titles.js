@@ -19,6 +19,14 @@
       .about-typing-live{position:relative;display:grid;grid-template-columns:max-content minmax(0,1fr);grid-template-rows:1.05em;align-items:start;column-gap:0}
       .about-typing-anchor,.about-typing-text{display:block;white-space:pre;height:1.05em;line-height:1.05}
       .about-typing-text{position:relative;width:max-content;min-width:0;justify-self:start}
+      .about-typing-tail{position:relative;justify-self:start;min-width:0;width:max-content}
+      .about-touch-caret{display:none}
+      @media (pointer:coarse),(max-width:760px){
+        .about-typing-live.typing-active .about-typing-text::after{content:none}
+        .about-touch-caret{display:block;position:absolute;left:calc(100% + 1px);top:.02em;width:clamp(1.5px,.032em,2.5px);height:1.02em;background:currentColor;pointer-events:none}
+        .about-typing-live.typing-active:not(.typing-editing) .about-touch-caret{animation:experiment-caret 1s step-end infinite}
+      }
+      @media (prefers-reduced-motion:reduce){.about-typing-live .about-touch-caret{animation:none!important}}
       .about-typing-probe{position:absolute;left:0;top:0;display:inline-block;width:max-content;max-width:none;white-space:pre;visibility:hidden;pointer-events:none}
 
       @keyframes experiment-caret{50%{opacity:0}}
@@ -51,7 +59,14 @@
     }
     // A deliberately finite vocabulary, not generic random text. All clauses
     // complete the fixed studio statement grammatically.
-    const aboutPhrases=["yet to be imagined","yet to be named","without a blueprint","without precedent","without a fixed form","without instructions","without an original","without a final state","without a human hand","in a state of becoming","in perpetual flux","in the space between","between states","between realities","between the real and unreal","outside the frame","outside of time","beyond recognition","beyond the visible","out of sequence","out of nothing","out of place","never quite finished","never quite real","born from noise","born from error","made of accidents","made of time","made of uncertainty","built from fragments","shaped by chance","shaped by their history","governed by chance","caught in a feedback loop","lost in translation","unfolding in real time","evolving in isolation","with a life of their own","on their own terms","in search of a form","that almost exist","that exist after logic","that exist by accident","that exist between frames","that don't quite belong","that have no origin","that have no original","that resist definition","that resist prediction","that defy reason","that escape their code","that emerge from noise","that mutate over time","that grow from errors","that rewrite themselves","that evolve unobserved","that learn to misbehave","that behave like life","that change when observed","that remember differently","that misremember","that never happen twice","that never resolve","that are still becoming","that feel real but aren't","that aren't quite here","that break their own rules","that undo themselves"];
+    const aboutPhrases = [
+      "between two frames", "a lens can't hold", "that edit themselves",
+      "drawn by feedback", "made of afterimages", "that change on replay",
+      "cut from a memory", "that slip a frame", "built from a scan",
+      "caught mid-loop", "that misremember", "left on the cutting floor",
+      "that redraw the room", "grown from one pixel", "the camera missed",
+      "still taking shape", "that outlive the loop", "set loose by a rule"
+    ];
     function aboutTypos(phrase){
       const result=new Set();
       for(const match of phrase.matchAll(/\S+/g)){
@@ -185,7 +200,13 @@
       text.textContent=correct;
       const probe=document.createElement("span");
       probe.className="about-typing-probe";
-      word.append(anchor,text,probe);
+      const tail=document.createElement("span");
+      tail.className="about-typing-tail";
+      const caret=document.createElement("span");
+      caret.className="about-touch-caret";
+      caret.setAttribute("aria-hidden","true");
+      tail.append(text,caret);
+      word.append(anchor,tail,probe);
       heading.replaceChildren(fixed,word);
       const variants=aboutTypos(correct);
       const t={heading,owner:heading.closest("section"),word,text,correct,variants,isAbout:true,chain:0,recent:[],lastWhole:false,visible:false,running:false,timer:null,fittingPhrases:[],fittingTypos:[]};
