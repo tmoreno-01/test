@@ -1,0 +1,37 @@
+name: Verify About in iPhone Safari
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/verify-iphone-about.yml'
+      - 'scripts/check-iphone-about.py'
+      - 'experiment-titles.js'
+permissions:
+  contents: read
+jobs:
+  about:
+    runs-on: macos-15-intel
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start an iPhone
+        run: |
+          xcodebuild -version
+          xcrun simctl list devices available -j > "$RUNNER_TEMP/iphones.json"
+          udid=$(python3 -c 'import json,sys; devices=json.load(open(sys.argv[1]))["devices"]; print(next(d["udid"] for runtime in reversed(sorted(devices)) if ".iOS-" in runtime for d in devices[runtime] if d["name"].startswith("iPhone")))' "$RUNNER_TEMP/iphones.json")
+          echo "IPHONE_UDID=$udid" >> "$GITHUB_ENV"
+          xcrun simctl bootstatus "$udid" -b
+          open -a Simulator
+          sudo safaridriver --enable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install selenium pillow
+      - run: python scripts/check-iphone-about.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone-about
+          path: iphone-about-*.png
+          if-no-files-found: ignore
