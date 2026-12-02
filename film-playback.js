@@ -1,6 +1,6 @@
 // Renditions are in the markup so a phone can start the hero without a manifest request.
 export function manageFilmPlayback(section, videos, hero) {
-  const mobile = matchMedia('(max-width:760px), (pointer:coarse)');
+  const mobile = matchMedia('(max-width:700px), (pointer:coarse) and (max-height:540px)');
   const reducedMotion = matchMedia('(prefers-reduced-motion:reduce)');
   const states = new Map(videos.map(video => [video, {
     ratio: 0, active: false, releasedAt: 0, timer: 0, failed: new Set(), nativeFull: false

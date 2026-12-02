@@ -8,9 +8,21 @@
       .typing-word>span{grid-area:1/1}
       .typing-measure{visibility:hidden;pointer-events:none}
       .typing-text{justify-self:start;position:relative}
-      .typing-word.typing-active .typing-text::after{content:"";position:absolute;left:calc(100% + .045em);bottom:.06em;width:.035em;min-width:1px;height:.78em;background:currentColor;animation:experiment-caret 1s step-end infinite}
+      .typing-word.typing-active .typing-text::after,.about-typing-live.typing-active .about-typing-text::after{content:"";position:absolute;left:calc(100% + .025em);top:50%;transform:translateY(-50%);width:clamp(1px,.022em,2.5px);height:1.05em;background:currentColor;pointer-events:none;animation:experiment-caret 1s step-end infinite}
+      .typing-active.typing-editing .typing-text::after,.typing-active.typing-editing .about-typing-text::after{animation:none;opacity:1}
+      .about-line.about-typing-mounted{max-width:1440px;min-width:0}
+      .about-typing-fixed,.about-typing-live{display:block;min-width:0;white-space:nowrap;text-wrap:nowrap;line-height:1.05;font-size:var(--about-type-size,1em)}
+      /* Keep both rows and the caret on a fixed line box. An empty
+         inline-block falls back to its bottom edge as a baseline, which
+         previously shifted the whole second line during a full erase. */
+      .about-typing-fixed,.about-typing-live{height:1.05em}
+      .about-typing-live{position:relative;display:grid;grid-template-columns:max-content minmax(0,1fr);grid-template-rows:1.05em;align-items:start;column-gap:0}
+      .about-typing-anchor,.about-typing-text{display:block;white-space:pre;height:1.05em;line-height:1.05}
+      .about-typing-text{position:relative;width:max-content;min-width:0;justify-self:start}
+      .about-typing-probe{position:absolute;left:0;top:0;display:inline-block;width:max-content;max-width:none;white-space:pre;visibility:hidden;pointer-events:none}
+
       @keyframes experiment-caret{50%{opacity:0}}
-      
+
     `;
     document.head.append(typeStyle);
     const pick = values => values[Math.floor(Math.random() * values.length)];
@@ -37,45 +49,80 @@
       variants.delete(word);
       return [...variants];
     }
+    // A deliberately finite vocabulary, not generic random text. All clauses
+    // complete the fixed studio statement grammatically.
+    const aboutPhrases=["yet to be imagined","yet to be named","without a blueprint","without precedent","without a fixed form","without instructions","without an original","without a final state","without a human hand","in a state of becoming","in perpetual flux","in the space between","between states","between realities","between the real and unreal","outside the frame","outside of time","beyond recognition","beyond the visible","out of sequence","out of nothing","out of place","never quite finished","never quite real","born from noise","born from error","made of accidents","made of time","made of uncertainty","built from fragments","shaped by chance","shaped by their history","governed by chance","caught in a feedback loop","lost in translation","unfolding in real time","evolving in isolation","with a life of their own","on their own terms","in search of a form","that almost exist","that exist after logic","that exist by accident","that exist between frames","that don't quite belong","that have no origin","that have no original","that resist definition","that resist prediction","that defy reason","that escape their code","that emerge from noise","that mutate over time","that grow from errors","that rewrite themselves","that evolve unobserved","that learn to misbehave","that behave like life","that change when observed","that remember differently","that misremember","that never happen twice","that never resolve","that are still becoming","that feel real but aren't","that aren't quite here","that break their own rules","that undo themselves"];
+    function aboutTypos(phrase){
+      const result=new Set();
+      for(const match of phrase.matchAll(/\S+/g)){
+        for(const variant of spellings(match[0])){
+          result.add(phrase.slice(0,match.index)+variant+phrase.slice(match.index+match[0].length));
+        }
+      }
+      return [...result];
+    }
     function drawVariant(t) {
-      const whole=!t.lastWhole && Math.random()<0.22;
-      const pool=whole?(t.correct==="Reset"?["Repeat","Restart","Return","Restore","Rewind","Reform","Rewrite","Renew","Recall","Rebuild","Reboot","Reorder","Reframe","Rerun"]:otherWords):t.variants;
+      const whole=t.isAbout ? (!t.fittingTypos.length||Math.random()<.72) : !t.lastWhole && Math.random()<0.22;
+      const pool=whole?(t.isAbout?t.fittingPhrases:t.correct==="Reset"?["Repeat","Restart","Return","Restore","Rewind","Reform","Rewrite","Renew","Recall","Rebuild","Reboot","Reorder","Reframe","Rerun"]:otherWords):(t.isAbout?t.fittingTypos:t.variants);
       const candidates=pool.filter(v=>v!==t.correct&&!t.recent.includes(v));
-      const value=pick(candidates.length?candidates:pool.filter(v=>v!==t.correct));
+      const value=pick(candidates.length?candidates:pool.filter(v=>v!==t.correct))||t.correct;
       t.lastWhole=whole;
       t.recent.push(value);
       if(t.recent.length>24)t.recent.shift();
       return value;
     }
     const titles=[];
-    
+    const aboutMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
+
     function resetTitle(t){
-      clearTimeout(t.timer);t.timer=null;t.running=false;t.word.classList.remove("typing-active");
-      t.text.textContent=t.correct;
+      clearTimeout(t.timer);t.timer=null;t.running=false;t.word.classList.remove("typing-active","typing-editing");
+      writeTitle(t,t.correct);
+      if(t.isAbout)t.chain=0;
     }
+    function writeTitle(t,value){t.text.textContent=t.isAbout?value.replace(/exist yet$/,"exist\u00a0yet"):value;}
     const betweenMs=(min,max)=>min+Math.random()*(max-min);
     function startTitle(t){
-      if(!t.visible||t.owner.hidden||document.hidden){resetTitle(t);return;}
+      if(!t.visible||t.owner.hidden||document.hidden||(t.isAbout&&(document.documentElement.classList.contains("site-loading")||aboutMotion.matches))){resetTitle(t);return;}
       if(t.running)return;
       t.running=true;
       let current=t.correct;
       t.word.classList.add("typing-active");
       function wait(fn,ms){t.timer=setTimeout(fn,ms);}
       function edit(target){
+        t.word.classList.add("typing-editing");
         let common=0;
         while(common<Math.min(current.length,target.length)&&current[common]===target[common])common++;
-        const swap=otherWords.includes(current)||otherWords.includes(target)||t.lastWhole;
+        const swap=t.isAbout?t.lastWhole:otherWords.includes(current)||otherWords.includes(target)||t.lastWhole;
         const keep=swap?0:Math.max(0,common-(Math.random()<.08?1:0));
         const pace=betweenMs(.82,1.18);
         // Sometimes the typist notices the slip a keystroke or two later.
         const catchEarly=!swap&&target!==t.correct&&Math.random()<.42;
         const stopAt=catchEarly?Math.min(target.length,common+1+Math.floor(Math.random()*3)):target.length;
         // One nearby-key slip at most per correction, after the first error is fixed.
-        const slipAt=target===t.correct && keep+1<target.length && Math.random()<.18
+        const slipAt=(target===t.correct||(t.isAbout&&swap)) && keep+1<target.length && Math.random()<(t.isAbout?.28:.18)
           ? Math.floor(betweenMs(keep+1,target.length)) : -1;
         let slipped=false;
         function finish(){
-          if(target===t.correct)wait(()=>edit(drawVariant(t)),betweenMs(2800,5700));
+          t.word.classList.remove("typing-editing");
+          if(t.isAbout){
+            if(target===t.correct){
+              t.chain=0;
+              wait(()=>edit(drawVariant(t)),betweenMs(3200,6000));
+            }else if(swap){
+              // Sometimes the system changes its mind twice before returning to its own name.
+              t.chain++;
+              wait(()=>{
+                if(t.chain<2&&t.fittingPhrases.some(p=>p!==current)&&Math.random()<.30){
+                  const candidates=t.fittingPhrases.filter(p=>p!==current&&!t.recent.includes(p));
+                  const next=pick(candidates.length?candidates:t.fittingPhrases.filter(p=>p!==current));
+                  t.recent.push(next);
+                  if(t.recent.length>24)t.recent.shift();
+                  t.lastWhole=true;
+                  edit(next);
+                }else edit(t.correct);
+              },betweenMs(3200,5600));
+            }else wait(()=>edit(t.correct),betweenMs(280,880));
+          }else if(target===t.correct)wait(()=>edit(drawVariant(t)),betweenMs(2800,5700));
           else wait(()=>edit(t.correct),swap?betweenMs(1100,2300):betweenMs(300,1050));
         }
         function type(){
@@ -84,38 +131,121 @@
             slipped=true;
             const nearby={e:"wr",r:"et",s:"ad",p:"ol",c:"xv",t:"ry",i:"uo",v:"cb"};
             const prefix=current;
-            current+=pick(Array.from(nearby[target[slipAt].toLowerCase()] || "etaoin").filter(c=>c!==target[slipAt]));
-            t.text.textContent=current;
+            const choices=Array.from(nearby[target[slipAt].toLowerCase()] || "etaoin").filter(c=>c!==target[slipAt]&&(!t.isAbout||t.fits(prefix+c)));
+            if(!choices.length){type();return;}
+            current+=pick(choices);
+            writeTitle(t,current);
             wait(()=>{
               current=prefix;
-              t.text.textContent=current;
+              writeTitle(t,current);
               wait(type,betweenMs(115,290));
             },betweenMs(220,640));
             return;
           }
           current=target.slice(0,current.length+1);
-          t.text.textContent=current;
+          writeTitle(t,current);
           if(current.length===stopAt){finish();return;}
-          wait(type,pace*betweenMs(48,135));
+          wait(type,pace*(t.isAbout?betweenMs(36,96):betweenMs(48,135)));
         }
         function erase(){
           if(current.length<=keep){type();return;}
           current=current.slice(0,-1);
-          t.text.textContent=current;
+          writeTitle(t,current);
           if(current.length===keep)wait(type,betweenMs(140,380));
-          else wait(erase,pace*(current.length===startLength-1?betweenMs(100,190):betweenMs(35,78)));
+          else wait(erase,pace*(current.length===startLength-1?betweenMs(100,190):t.isAbout?betweenMs(22,58):betweenMs(35,78)));
         }
         const startLength=current.length;
         erase();
       }
-      wait(()=>edit(drawVariant(t)),betweenMs(1800,3500));
+      wait(()=>edit(drawVariant(t)),t.isAbout?betweenMs(2400,3900):betweenMs(1800,3500));
     }
-    for(const heading of document.querySelectorAll(".study-heading h1")){
+    function mountAbout(heading){
+      const original=heading.textContent.trim().replace(/\u00a0/g," ");
+      const correct="that don't exist yet";
+      const prefix=original.slice(0,-correct.length).trimEnd();
+      if(!original.endsWith(correct)||prefix!=="A creative studio for things")return;
+      heading.dataset.typingMounted="1";
+      heading.classList.add("about-typing-mounted");
+      heading.setAttribute("aria-label",original);
+      // Lock the headline into two rows at every viewport size.
+      // "things" is the permanent anchor of row two, never part of the edit.
+      const firstLine="A creative studio for";
+      const fixed=document.createElement("span");
+      fixed.className="about-typing-fixed";
+      fixed.setAttribute("aria-hidden","true");
+      fixed.textContent=firstLine;
+      const word=document.createElement("span");
+      word.className="about-typing-live";
+      word.setAttribute("aria-hidden","true");
+      const anchor=document.createElement("span");
+      anchor.className="about-typing-anchor";
+      anchor.textContent="things ";
+      const text=document.createElement("span");
+      text.className="about-typing-text";
+      text.textContent=correct;
+      const probe=document.createElement("span");
+      probe.className="about-typing-probe";
+      word.append(anchor,text,probe);
+      heading.replaceChildren(fixed,word);
+      const variants=aboutTypos(correct);
+      const t={heading,owner:heading.closest("section"),word,text,correct,variants,isAbout:true,chain:0,recent:[],lastWhole:false,visible:false,running:false,timer:null,fittingPhrases:[],fittingTypos:[]};
+      const measure=value=>{
+        probe.textContent=value;
+        return probe.getBoundingClientRect().width;
+      };
+      let available=0,margin=0,previousWidth=-1,previousFont=-1,anchorWidth=0;
+      t.fits=value=>anchorWidth+measure(value)+margin<=available;
+      // Check each intermediate prefix, not just the final spelling:
+      // proportional glyph widths and kerning can vary while typing.
+      const fitsAll=value=>{
+        if(!t.fits(value))return false;
+        for(let i=1;i<value.length;i++)if(!t.fits(value.slice(0,i)))return false;
+        return true;
+      };
+      t.layout=()=>{
+        const width=word.getBoundingClientRect().width;
+        const baseFont=parseFloat(getComputedStyle(heading).fontSize);
+        if(!width||!baseFont)return;
+        if(Math.abs(previousWidth-width)<.2&&Math.abs(previousFont-baseFont)<.1&&!t.fontDirty)return;
+        previousWidth=width;previousFont=baseFont;t.fontDirty=false;
+        resetTitle(t);
+        heading.style.removeProperty("--about-type-size");
+        available=width;
+        margin=baseFont*.18+2;
+        anchorWidth=anchor.getBoundingClientRect().width;
+        // Preserve the original scale whenever possible; otherwise scale
+        // BOTH rows together, once per viewport/font change, never per phrase.
+        const originalWidth=Math.max(measure(firstLine),anchorWidth+measure(correct));
+        if(originalWidth+margin>available){
+          const ratio=Math.min(1,(available-margin)/originalWidth);
+          heading.style.setProperty("--about-type-size",Math.max(1,baseFont*ratio*.99)+"px");
+          margin=parseFloat(getComputedStyle(word).fontSize)*.18+2;
+          anchorWidth=anchor.getBoundingClientRect().width;
+        }
+        // Extra check for pixel rounding and differences in inherited spacing.
+        if(Math.max(measure(firstLine),anchorWidth+measure(correct))+margin>available){
+          const size=parseFloat(getComputedStyle(word).fontSize);
+          const ratio=(available-margin)/Math.max(measure(firstLine),anchorWidth+measure(correct));
+          heading.style.setProperty("--about-type-size",Math.max(1,size*ratio*.99)+"px");
+          anchorWidth=anchor.getBoundingClientRect().width;
+        }
+        t.fittingPhrases=aboutPhrases.filter(fitsAll);
+        t.fittingTypos=variants.filter(fitsAll);
+        probe.textContent="";
+      };
+      titles.push(t);
+    }
+    for(const heading of document.querySelectorAll(".study-heading h1, #about-heading")){
+      if(heading.id==="about-heading"){
+        if(!heading.dataset.typingMounted)mountAbout(heading);
+        continue;
+      }
       const tail=heading.lastChild;
       if(tail?.nodeType!==Node.TEXT_NODE||heading.dataset.typingMounted)continue;
       const correct=tail.textContent.trimEnd().match(/\S+$/)?.[0];
       if(!correct || correct.length<2)continue;
       heading.dataset.typingMounted='1';
+      const isAbout=false;
       const variants=spellings(correct);
       heading.setAttribute("aria-label",Array.from(heading.childNodes,n=>n.nodeName==="BR"?" ":n.textContent).join("").trim());
       const word=document.createElement("span");word.className="typing-word";word.setAttribute("aria-hidden","true");
@@ -124,12 +254,13 @@
       }
       const text=document.createElement("span");text.className="typing-text";text.textContent=correct;word.append(text);
       tail.textContent=tail.textContent.trimEnd().slice(0,-correct.length);heading.append(word);
-      titles.push({heading,owner:heading.closest("section"),word,text,correct,variants,recent:[],lastWhole:false,visible:false,running:false,timer:null});
+      titles.push({heading,owner:heading.closest("section"),word,text,correct,variants,isAbout,recent:[],lastWhole:false,visible:false,running:false,timer:null});
     }
     function syncTitles(){
       for(const t of titles){
         const r=t.heading.getBoundingClientRect();
         t.visible=!t.owner.hidden&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth;
+        if(t.isAbout&&t.visible)t.layout();
         startTitle(t);
       }
     }
@@ -140,5 +271,21 @@
     document.addEventListener("visibilitychange",syncTitles);
     window.addEventListener("lifeafterlogic:route-change",()=>requestAnimationFrame(syncTitles));
     window.addEventListener("resize",syncTitles,{passive:true});
+    if(titles.some(t=>t.isAbout)){
+      if("MutationObserver" in window){
+        const loaderObserver=new MutationObserver(syncTitles);
+        loaderObserver.observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
+      }
+      if(document.fonts?.addEventListener)document.fonts.addEventListener("loadingdone",()=>{
+        for(const t of titles)if(t.isAbout)t.fontDirty=true;
+        syncTitles();
+      });
+      document.fonts?.ready.then(()=>{
+        for(const t of titles)if(t.isAbout)t.fontDirty=true;
+        syncTitles();
+      });
+      if(aboutMotion.addEventListener)aboutMotion.addEventListener("change",syncTitles);
+      else if(aboutMotion.addListener)aboutMotion.addListener(syncTitles);
+    }
     syncTitles();
 })();

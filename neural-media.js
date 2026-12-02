@@ -1,4 +1,4 @@
-import { manageFilmPlayback } from './film-playback.js?v=1';
+import { manageFilmPlayback } from './film-playback.js?v=2';
 
 const section = document.getElementById('neural');
 if (section) {

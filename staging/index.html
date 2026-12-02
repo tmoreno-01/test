@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#000000">
+<title>LifeAfterLogic — Test</title>
+<link rel="icon" type="image/svg+xml" href="/test/favicon.svg">
+<style>
+:root{font-family:"Poppins","Helvetica Neue",Helvetica,Arial,sans-serif;color:#fff;background:#000;font-synthesis:none;-webkit-font-smoothing:antialiased;--gutter:clamp(20px,2.45vw,48px)}
+:root[data-theme="light"]{color:#000;background:#fff;color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;background:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+.header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:32px;padding:18px var(--gutter) 18.75px}
+.identity{display:inline-flex;align-items:center;gap:12px;justify-self:start}
+.mark{width:38px;height:38px;display:block}
+.wordmark{font-size:23px;font-weight:700;letter-spacing:-1.18px;line-height:1}
+nav{display:flex;align-items:center;gap:clamp(27px,3.4vw,65px);font:400 16px "Helvetica Neue",Helvetica,Arial,sans-serif}
+nav a{min-height:44px;display:inline-flex;align-items:center;opacity:.55;transition:opacity .18s}
+nav a:hover,nav a[aria-current=page]{opacity:1}
+main{padding:clamp(72px,12vw,180px) var(--gutter) 100px}
+.kicker{font:11px "Helvetica Neue",Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;opacity:.52;margin:0 0 24px}
+h1{font-size:clamp(48px,9vw,132px);font-weight:400;letter-spacing:-.075em;line-height:.9;margin:0;max-width:1100px}
+.intro{font-size:clamp(16px,1.6vw,21px);line-height:1.55;max-width:560px;opacity:.66;margin:30px 0 0}
+.links{display:flex;flex-wrap:wrap;gap:clamp(28px,5vw,76px);margin-top:clamp(58px,9vw,112px);border-top:1px solid color-mix(in srgb,currentColor 22%,transparent);padding-top:22px}
+.link{display:flex;flex-direction:column;gap:9px;min-width:min(260px,100%);padding:8px 0 16px}
+.link small{font:11px "Helvetica Neue",Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;opacity:.5}
+.link strong{font-size:clamp(23px,3vw,38px);font-weight:400;letter-spacing:-.045em}
+.link span{font:13px "Helvetica Neue",Arial,sans-serif;opacity:.52}
+.link:hover strong{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+.footer{position:fixed;left:var(--gutter);bottom:22px;font:11px "Helvetica Neue",Arial,sans-serif;opacity:.42;letter-spacing:.03em}
+.theme{position:fixed;right:calc(var(--gutter) - 8px);bottom:14px;width:44px;height:44px;border:0;background:transparent;color:inherit;cursor:pointer;font-size:18px}
+@media(max-width:600px){.header{grid-template-columns:1fr;gap:3px;padding:10px var(--gutter) 10px}.mark{width:34px;height:34px}.wordmark{font-size:22px}nav{gap:25px;font-size:15px}main{padding-top:clamp(90px,24vw,145px)}.links{flex-direction:column;gap:20px}.footer{position:static;margin:30px var(--gutter) 22px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<header class="header">
+<a class="identity" href="/test/" aria-label="LifeAfterLogic home">
+<svg class="mark" viewBox="0 0 112 112" aria-hidden="true"><path fill="currentColor" d="M0 0H32V80H112V112H0ZM48 0H112V64H80V32H48Z"/></svg>
+<span class="wordmark">lifeafterlogic</span>
+</a>
+<nav aria-label="Main navigation">
+<a href="/test/experiments/">Experiments</a>
+<a href="/test/about/">About</a>
+</nav>
+</header>
+<main>
+<p class="kicker">LifeAfterLogic / Staging</p>
+<h1>Ideas in<br>progress.</h1>
+<p class="intro">A separate space for testing experiments, developing new work and refining the studio website before anything reaches the live site.</p>
+<div class="links">
+<a class="link" href="/test/experiments/"><small>01 / Research</small><strong>Experiments ↗</strong><span>Explore the latest visual and technical studies</span></a>
+<a class="link" href="/test/lab/stochastic-ink/"><small>02 / Audiovisual</small><strong>Stochastic Ink ↗</strong><span>WebGPU filament simulation driven by sound</span></a>
+<a class="link" href="/test/about/"><small>03 / Studio</small><strong>About ↗</strong><span>Background, approach and contact</span></a>
+<div class="link"><small>04 / Portfolio</small><strong>Work</strong><span>Portfolio section to be developed here</span></div>
+</div>
+</main>
+<p class="footer">Independent creative studio · Brighton, UK</p>
+<button class="theme" type="button" aria-label="Switch colour theme" title="Switch colour theme">◐</button>
+<script>
+(()=>{const root=document.documentElement,button=document.querySelector('.theme');let saved=null;try{saved=localStorage.getItem('lifeafterlogic-test-theme')}catch(e){}if(saved==='light')root.dataset.theme='light';button.addEventListener('click',()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('lifeafterlogic-test-theme',root.dataset.theme)}catch(e){}})})();
+</script>
+</body>
+</html>

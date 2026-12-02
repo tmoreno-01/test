@@ -1,71 +1,1180 @@
 <!doctype html>
-<html lang="en-GB" data-theme="dark">
+<html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- SEO metadata: regenerate route snapshots after editing with node scripts/render-routes.mjs. -->
+<meta name="description" content="Independent creative studio exploring design, moving image, interactive experiences, emerging visual technologies and everything in between.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://lifeafterlogic.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LifeAfterLogic">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="LifeAfterLogic">
+<meta property="og:description" content="Independent creative studio exploring design, moving image, interactive experiences, emerging visual technologies and everything in between.">
+<meta property="og:url" content="https://lifeafterlogic.com/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="LifeAfterLogic">
+<meta name="twitter:description" content="Independent creative studio exploring design, moving image, interactive experiences, emerging visual technologies and everything in between.">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://lifeafterlogic.com/#studio","name":"LifeAfterLogic","alternateName":"lifeafterlogic","url":"https://lifeafterlogic.com/","logo":"https://lifeafterlogic.com/favicon.svg","description":"Independent creative studio exploring design, moving image, interactive experiences, emerging visual technologies and everything in between.","email":"hello@lifeafterlogic.com","address":{"@type":"PostalAddress","addressLocality":"Brighton","addressCountry":"GB"},"sameAs":["https://www.instagram.com/lifeafterlogic/"]},{"@type":"WebSite","@id":"https://lifeafterlogic.com/#website","name":"LifeAfterLogic","url":"https://lifeafterlogic.com/","inLanguage":"en-GB","publisher":{"@id":"https://lifeafterlogic.com/#studio"}}]}</script>
+<meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#000000">
-<title>LifeAfterLogic — Test</title>
+<style>html{background:#000;color-scheme:dark}html[data-theme="light"]{background:#fff;color-scheme:light}html.home-route[data-theme="dark"]{background:#030303}</style>
+<script>
+const initialRoute = location.pathname.replace(/^\/test(?:\/|$)/,'/').replace(/^\/+|\/+$/g, "").toLowerCase() || location.hash.slice(1).toLowerCase();
+const initialHome = !["about","experiments","about.html","experiments.html","experiments/matter-of-perspective","experiments/matter-of-perspective.html","experiments/reset","experiments/reset.html","reset","experiments/mismemories","experiments/mismemories.html","experiments/unstable-continuity","experiments/unstable-continuity.html","neural"].includes(initialRoute);
+document.documentElement.classList.toggle("home-route", initialHome);
+// Direct archive visits should request the tile before the body is parsed.
+if (/^experiments(?:\.html)?$/.test(initialRoute)) {
+  const thumbnail = document.createElement("link");
+  thumbnail.rel = "preload";
+  thumbnail.as = "image";
+  thumbnail.href = "/test/media/matter-of-perspective/tile.webp";
+  thumbnail.setAttribute("fetchpriority", "high");
+  document.head.appendChild(thumbnail);
+}
+let initialTheme = null;
+try { initialTheme = localStorage.getItem("lifeafterlogic-theme"); } catch (_) {}
+document.documentElement.dataset.theme = initialTheme === "light" ? "light" : "dark";
+document.querySelector('meta[name="theme-color"]').content = initialTheme === "light" ? "#ffffff" : initialHome ? "#030303" : "#000000";
+document.documentElement.classList.add("site-loading");
+// Keep the native loader visible until the first real Gaussian frame is ready.
+// A slow first capture must never reveal an empty black stage.
+window.__siteLoaderFailSafe = initialHome ? 0 : window.setTimeout(() => {
+  document.documentElement.classList.remove("site-loading");
+}, 32000);
+</script>
+<title>lifeafterlogic</title>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.157.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.157.0/examples/jsm/",
+    "@lumaai/luma-web": "https://unpkg.com/@lumaai/luma-web@0.2.0/dist/library/luma-web.module.js"
+  }
+}
+</script>
+<script>
+if (initialHome) {
+  for (const origin of ['https://unpkg.com','https://lumalabs.ai']) {
+    const connection = document.createElement('link');
+    connection.rel = 'preconnect';
+    connection.href = origin;
+    connection.crossOrigin = 'anonymous';
+    document.head.append(connection);
+  }
+  const imports = JSON.parse(document.querySelector('script[type="importmap"]').textContent).imports;
+  for (const href of ['/test/spatial-home.js?v=touch-frame-pacing-21', imports.three, imports['three/addons/'] + 'controls/OrbitControls.js', imports['@lumaai/luma-web']]) {
+    const link = document.createElement('link');
+    link.rel = 'modulepreload';
+    link.href = href;
+    link.crossOrigin = 'anonymous';
+    document.head.append(link);
+  }
+  // Begin real module imports in the head, not after the body and route
+  // scripts have parsed. This also works when Safari ignores modulepreload.
+  const profileStartup = new URLSearchParams(location.search).has('perf');
+  const profileImport = (name, specifier) => {
+    const promise = import(specifier);
+    if(!profileStartup) return promise;
+    return promise.then(module => {
+      performance.mark('lal-profile:'+name);
+      return module;
+    });
+  };
+  if(profileStartup) performance.mark('lal-profile:imports-start');
+  window.__homeViewerDependencies = Promise.all([
+    profileImport('three-ready','three'),
+    profileImport('controls-ready','three/addons/controls/OrbitControls.js'),
+    profileImport('luma-ready','@lumaai/luma-web')
+  ]);
+  window.__homeViewerDependencies.catch(() => {});
+}
+</script>
+
 <link rel="icon" type="image/svg+xml" href="/test/favicon.svg">
+<script>
+// Fetch the matching native animation before the page content is parsed.
+(function(){const preload=document.createElement("link");preload.rel="preload";preload.as="image";preload.href=document.documentElement.dataset.theme==="light"?"/test/loader-logo-light-v5.gif":"/test/loader-logo-dark-v5.gif";document.head.appendChild(preload);})();
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&amp;display=swap"></noscript>
 <style>
-:root{font-family:"Poppins","Helvetica Neue",Helvetica,Arial,sans-serif;color:#fff;background:#000;font-synthesis:none;-webkit-font-smoothing:antialiased;--gutter:clamp(20px,2.45vw,48px)}
-:root[data-theme="light"]{color:#000;background:#fff;color-scheme:light}
-:root[data-theme="dark"]{color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;min-height:100svh;background:inherit;color:inherit}
-a{color:inherit;text-decoration:none}
-.header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:32px;padding:18px var(--gutter) 18.75px}
-.identity{display:inline-flex;align-items:center;gap:12px;justify-self:start}
-.mark{width:38px;height:38px;display:block}
-.wordmark{font-size:23px;font-weight:700;letter-spacing:-1.18px;line-height:1}
-nav{display:flex;align-items:center;gap:clamp(27px,3.4vw,65px);font:400 16px "Helvetica Neue",Helvetica,Arial,sans-serif}
-nav a{min-height:44px;display:inline-flex;align-items:center;opacity:.55;transition:opacity .18s}
-nav a:hover,nav a[aria-current=page]{opacity:1}
-main{padding:clamp(72px,12vw,180px) var(--gutter) 100px}
-.kicker{font:11px "Helvetica Neue",Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;opacity:.52;margin:0 0 24px}
-h1{font-size:clamp(48px,9vw,132px);font-weight:400;letter-spacing:-.075em;line-height:.9;margin:0;max-width:1100px}
-.intro{font-size:clamp(16px,1.6vw,21px);line-height:1.55;max-width:560px;opacity:.66;margin:30px 0 0}
-.links{display:flex;flex-wrap:wrap;gap:clamp(28px,5vw,76px);margin-top:clamp(58px,9vw,112px);border-top:1px solid color-mix(in srgb,currentColor 22%,transparent);padding-top:22px}
-.link{display:flex;flex-direction:column;gap:9px;min-width:min(260px,100%);padding:8px 0 16px}
-.link small{font:11px "Helvetica Neue",Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;opacity:.5}
-.link strong{font-size:clamp(23px,3vw,38px);font-weight:400;letter-spacing:-.045em}
-.link span{font:13px "Helvetica Neue",Arial,sans-serif;opacity:.52}
-.link:hover strong{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
-.footer{position:fixed;left:var(--gutter);bottom:22px;font:11px "Helvetica Neue",Arial,sans-serif;opacity:.42;letter-spacing:.03em}
-.theme{position:fixed;right:calc(var(--gutter) - 8px);bottom:14px;width:44px;height:44px;border:0;background:transparent;color:inherit;cursor:pointer;font-size:18px}
-@media(max-width:600px){.header{grid-template-columns:1fr;gap:3px;padding:10px var(--gutter) 10px}.mark{width:34px;height:34px}.wordmark{font-size:22px}nav{gap:25px;font-size:15px}main{padding-top:clamp(90px,24vw,145px)}.links{flex-direction:column;gap:20px}.footer{position:static;margin:30px var(--gutter) 22px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+:root {
+  font-family: "Poppins", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --page-bg: #fff; --page-fg: #000;
+  color: var(--page-fg); background: var(--page-bg); color-scheme: light; font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  --gutter: clamp(18px, 2.45vw, 48px);
+  --tile-gap: clamp(5px, .65vw, 12px);
+}
+:root[data-theme="dark"] { --page-bg: #000; --page-fg: #fff; color-scheme: dark; }
+* { box-sizing: border-box; }
+html { overflow-y: scroll; }
+body { margin: 0; min-height: 100vh; min-height: 100svh; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; }
+.header {
+  position: sticky; top: 0; z-index: 1000; background: var(--page-bg);
+  display: grid; grid-template-columns: 1fr auto; align-items: center;
+  column-gap: 36px; padding: 12.06px var(--gutter) 12.58px;
+}
+.identity { display: inline-flex; align-items: center; gap: 12px; justify-self: start; }
+.mark { appearance: none; border: 0; background: transparent; padding: 0; width: 44px; height: 44px; display: grid; place-items: center; color: inherit; cursor: pointer; touch-action: manipulation; }
+.mark svg { display: block; width: 38px; height: 38px; overflow: visible; }
+.wordmark { position: relative; top: var(--baseline-shift, 2px); font-size: 23px; font-weight: 700; letter-spacing: -1.18px; line-height: 1; white-space: nowrap; color: var(--page-fg); -webkit-text-fill-color: var(--page-fg); -webkit-text-stroke: var(--weight-stroke, .016em) var(--page-fg); }
+.wordmark-baseline { display: inline-block; width: 0; height: 0; padding: 0; border: 0; vertical-align: baseline; }
+/* Small typographic trademark, attached to the wordmark throughout its animation. */
+.wordmark::after { -webkit-text-stroke: 0; content: "TM"; position: absolute; left: calc(100% + 1.5px); top: var(--tm-top, 1px); font-family: inherit; font-size: .32em; font-weight: 400; line-height: 1; letter-spacing: 0; white-space: nowrap; }
+.identity { padding-inline-end: 13px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+nav { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; display: flex; align-items: center; gap: clamp(27px, 3.4vw, 65px); font-size: 16px; letter-spacing: -.35px; font-weight: 400; }
+nav a { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; transition: opacity 150ms ease; opacity: .52; }
+nav a:hover, nav a[aria-current="page"] { opacity: 1; }
+nav a[href^="/"] { position: relative; }
+nav a[href^="/"]::after, .contact-link .contact-label::after {
+  content: ""; position: absolute; left: 0; right: 0; top: calc(50% + .8em);
+  height: 1px; background: currentColor; pointer-events: none;
+  transform: scaleX(0); transform-origin: center;
+  transition: transform 380ms cubic-bezier(.22, 1, .36, 1);
+}
+nav a[href^="/"][aria-current="page"]::after { transform: scaleX(1); }
+nav .instagram { justify-content: center; width: 28px; min-width: 28px; margin-left: calc(-1 * clamp(8px, 1.6vw, 28px)); }
+nav .instagram svg { display: block; flex-shrink: 0; }
+:focus-visible { outline: 1px solid currentColor; outline-offset: 5px; }
+main { padding: 0 var(--gutter) var(--gutter); }
+section[hidden], nav a[hidden] { display: none; }
+.project-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--tile-gap); }
+.project-tile { position: relative; display: block; aspect-ratio: 16/10; overflow: hidden; }
+.project-tile--wide { grid-column: span 2; aspect-ratio: auto; }
+.project-tile img, .project-tile video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.project-tile .project-caption { position: absolute; inset: auto 0 0; padding: 15px; color: white; background: linear-gradient(transparent,rgba(0,0,0,.45)); opacity: 0; transition: opacity 170ms ease; font-size: 14px; }
+.project-tile:hover .project-caption, .project-tile:focus-visible .project-caption { opacity: 1; }
+.about-line { font-family: "Poppins", "Helvetica Neue", Helvetica, Arial, sans-serif; max-width: 1200px; text-wrap: balance; margin: clamp(45px, 9vw, 145px) 0 0; font-size: clamp(36px, 5.5vw, 82px); font-weight: 400; line-height: 1.05; letter-spacing: -.025em; }
+.studio-intro { max-width: 650px; margin: 24px 0 0; font-size: clamp(15px, 1.3vw, 19px); line-height: 1.65; font-weight: 400; }
+.studio-intro a { text-decoration: underline; text-underline-offset: 3px; }
+.experiment-intro { margin: 32px 0; max-width: 650px; font-size: 16px; line-height: 1.6; }
+.about-contact { margin-top: clamp(28px, 4vw, 54px); }
+.contact-link { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 0; font-family: inherit; font-size: 17px; font-weight: 400; letter-spacing: -.025em; line-height: 1; }
+.contact-link .contact-label { position: relative; padding-bottom: 3px; }
+.contact-link .contact-label::after { top: auto; bottom: 0; }
+.contact-link:is(:hover, :focus-visible, :active) .contact-label::after { transform: scaleX(1); }
+.contact-link .contact-arrow { width: 13px; height: 13px; flex: none; margin-bottom: 3px; transition: transform 180ms ease; }
+@media (hover: hover) { .contact-link:hover .contact-arrow { transform: translate(2px, -2px); } }
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 960px) { .project-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 600px) {
+  .header { grid-template-columns: 1fr; row-gap: 4px; padding: 2.2px var(--gutter) 2.45px; }
+  .identity { gap: 11px; }
+  .mark { width: 40px; height: 40px; }
+  .mark svg { width: 34.2px; height: 34.2px; }
+  .wordmark { font-size: 22px; }
+  nav { justify-content: flex-start; gap: 26px; font-size: 15px; }
+  nav .instagram { margin-left: auto; }
+  .project-grid { grid-template-columns: 1fr; }
+  .project-tile--wide { grid-column: auto; aspect-ratio: 16/10; }
+}
+@media (hover: none) { .project-tile .project-caption { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { *, *::after { transition: none !important; } }
+.theme-toggle { position: fixed; z-index: 20; right: calc(var(--gutter) - 8px); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); width: 44px; height: 44px; display: grid; place-items: center; padding: 0; appearance: none; border: 0; background: transparent; color: var(--page-fg); cursor: pointer; touch-action: manipulation; }
+.theme-toggle svg { display: block; width: 19px; height: 19px; stroke-width: 1.8; pointer-events: none; }
+/* The sun occupies more of its viewBox; size it optically to match Instagram. */
+.theme-toggle .icon-sun { width: 17px; height: 17px; }
+.theme-toggle .icon-sun, :root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+:root[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+@media (hover: hover) { .theme-toggle:hover svg { opacity: .65; } }
+main { padding-bottom: max(var(--gutter), 78px); }
+#site-loader { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 2147483647; display: grid; place-items: center; background: var(--page-bg); color: var(--page-fg); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 160ms ease, visibility 0s linear 160ms; }
+:root.site-loading #site-loader { opacity: 1; visibility: visible; pointer-events: auto; transition: none; }
+#site-loader .loader-image { display: block; width: 76px; height: 76px; object-fit: contain; }
+/* Use real black/white GIF palettes, not a Safari-dependent animated-image filter. */
+:root[data-theme="light"] #site-loader { background: #fff; }
+:root[data-theme="dark"] #site-loader { background: var(--page-bg); }
+/* Native animated image: no SVG morph, CSS sprite or per-frame JavaScript. */
+:root:not(.site-loading):not(.home-route) #site-loader .loader-image { display: none !important; }
+:root.home-route:not(.site-loading) #site-loader { transition: none; }
+@media (prefers-reduced-motion: reduce) { #site-loader { transition: none; } }
+/* Staggered project entrance, independent of project media and layout. */
+.project-tile.reveal-pending { opacity: 0; }
+.project-tile.reveal-enter { animation: project-reveal 480ms cubic-bezier(.22,1,.36,1) var(--reveal-delay,0ms) both; }
+.project-tile.reveal-pending:focus-within, .project-tile.reveal-enter:focus-within { opacity: 1; animation: none; }
+@keyframes project-reveal { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .project-tile.reveal-pending, .project-tile.reveal-enter { opacity: 1; animation: none; }
+}
+
+/* Immersive Gaussian-splat homepage: artwork is the background, not a separate panel. */
+:root.home-route { overflow: hidden; }
+:root.home-route[data-theme="dark"] { --page-bg: #030303; --page-fg: #fff; }
+.home-route, .home-route body { width: 100%; height: 100%; overflow: hidden; }
+.home-route body { min-height: 100%; background: var(--page-bg); }
+.home-route .header { position: fixed; inset: 0 0 auto; z-index: 1000; background: transparent; color: var(--page-fg); pointer-events: none; }
+.home-route .identity, .home-route nav a { pointer-events: auto; }
+.home-route nav { pointer-events: none; }
+.home-route nav a { opacity: .84; }
+.home-route nav a:hover { opacity: 1; }
+.home-route main { padding: 0; }
+.home-route #home { min-height: 100svh; }
+.home-route .theme-toggle { display: grid; background: transparent; color: var(--page-fg); z-index: 25; }
+.spatial-stage { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: var(--page-bg); isolation: isolate; }
+#spatial-canvas-root { position: absolute; inset: 0; }
+#spatial-canvas-root canvas { display: block; width: 100%; height: 100%; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.spatial-vignette { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+:root[data-theme="dark"] .spatial-vignette { background: radial-gradient(ellipse at center, transparent 34%, rgba(0,0,0,.18) 69%, rgba(0,0,0,.7) 125%); }
+/* The loader animation is a native image, including on mobile Safari. */
+
+/* Research archive / editorial study layout. */
+.experiment-grid { margin-top: 12px; }
+.experiment-tile { position: relative; aspect-ratio: 2 / 1; overflow: hidden; isolation: isolate; background: #080808; color: #fff; }
+.experiment-thumb { position: absolute; inset: 0; overflow: hidden; background: #080808; }
+.experiment-thumb img, .experiment-thumb iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; transition: transform 650ms cubic-bezier(.22,1,.36,1), opacity 350ms ease; }
+.experiment-thumb img { object-fit: cover; opacity: 1; z-index: 1; }
+.experiment-thumb iframe { pointer-events: none; z-index: 1; }
+.experiment-tile::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(180deg, transparent 42%, rgba(0,0,0,.08) 57%, rgba(0,0,0,.65) 100%); transition: opacity 350ms ease; }
+.experiment-tile-label { position: absolute; z-index: 3; inset: auto 0 0; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: clamp(13px,1.4vw,22px); color: #fff; font-size: clamp(14px,1.15vw,19px); line-height: 1.25; letter-spacing: -.025em; pointer-events: none; transition: transform 350ms cubic-bezier(.22,1,.36,1); }
+.experiment-tile-label span:last-child { font-size: 10px; opacity: .75; white-space: nowrap; letter-spacing: .015em; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .experiment-tile:hover .experiment-thumb img, .experiment-tile:hover .experiment-thumb iframe { transform: scale(1.045); opacity: .83; }
+  .experiment-tile:hover .experiment-tile-label { transform: translateY(-3px); }
+}
+.experiment-tile:focus-visible { outline-offset: 4px; outline-color: var(--page-fg); }
+@media (max-width: 600px) { .experiment-tile { aspect-ratio: 16 / 9; } }
+@media (prefers-reduced-motion: reduce) { .experiment-thumb img, .experiment-thumb iframe, .experiment-tile-label, .experiment-tile::after { transition: none; } }
+.media-placeholder { position: absolute; inset: 0; display: grid; place-items: center; background: #080808; color: #8d8d8d; font: 11px "Helvetica Neue",Arial,sans-serif; letter-spacing: .05em; }
+.study { max-width: 1800px; margin: 0 auto; padding: clamp(22px,4vw,66px) 0 28px; }
+.study-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding-bottom: clamp(26px,4vw,58px); }
+.study-back { display: inline-block; font-size: 12px; opacity: .65; margin-bottom: clamp(18px,3vw,34px); }
+.study-back:hover { opacity: 1; }
+.study-heading h1 { font-size: clamp(52px,8.3vw,142px); font-weight: 400; letter-spacing: -.065em; line-height: .91; margin: 0; }
+.study-meta { display: grid; gap: 6px; font-size: 13px; line-height: 1.3; text-align: right; opacity: .65; white-space: nowrap; padding-bottom: 5px; }
+.study-intro, .study-process { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gutter); border-top: 1px solid color-mix(in srgb,currentColor 19%,transparent); padding: clamp(20px,3vw,36px) 0 clamp(30px,4vw,60px); }
+.study h2 { margin: 0; font-size: clamp(23px,3vw,48px); font-weight: 400; line-height: 1.1; letter-spacing: -.045em; }
+.study-intro p,.study-process p { margin: 0; max-width: 680px; font-size: clamp(14px,1.2vw,18px); line-height: 1.65; }
+.study-hero { position: relative; width: 100%; aspect-ratio: 16/9; background: #030303; overflow: hidden; }
+.study-live, .study-live iframe, .study-hero video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: contain; }
+.study-live[hidden],.study-hero video[hidden] { display: none; }
+.study-media-caption { display: flex; justify-content: space-between; gap: 12px; padding: 13px 0; font-size: 12px; opacity: .75; }
+.study-action:hover { text-decoration: underline; text-underline-offset: 4px; }
+.study-gallery-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: clamp(58px,8vw,120px) 0 20px; }
+.study-gallery-heading span { font-size: 11px; opacity: .6; text-align: right; }
+.film-collage { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: clamp(6px,1vw,16px); }
+.film-collage img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+.film-collage img:first-child { grid-row: span 2; }
+@media (max-width: 650px) {
+  .film-collage { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; }
+  .film-collage img { height: auto; }
+  .film-collage img:first-child { grid-column: span 2; grid-row: auto; }
+}
+.study-gallery { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--tile-gap); }
+.study-gallery figure { margin: 0; position: relative; aspect-ratio: 16/10; overflow: hidden; background: #080808; }
+.study-gallery figure:nth-child(1),.study-gallery figure:nth-child(6) { grid-column: 1 / -1; aspect-ratio: 16/9; }
+.study-gallery img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .25s ease; }
+.study-gallery img.loaded { opacity: 1; z-index: 1; }
+.study-process { margin-top: clamp(58px,8vw,120px); }
+.study-intro > p:only-child { grid-column: 1 / -1; max-width: 62ch; }
+.study-process p + p { margin-top: 16px; }
+.study-credits { display: grid; gap: 6px; font-size: 12px; opacity: .68; padding: 20px 0 60px; border-top: 1px solid color-mix(in srgb,currentColor 19%,transparent); }
+.study-credits a { text-decoration: underline; text-underline-offset: 3px; }
+.contact-link.study-return { display: flex; width: fit-content; margin: clamp(24px,4vw,54px) 0 0 auto; }
+@media (prefers-reduced-motion: reduce) { .contact-link .contact-label::after, .contact-link .contact-arrow { transition: none; } }
+@media (max-width: 600px) { .study-heading { align-items: flex-start; } .study-meta { font-size: 10px; } .study-intro,.study-process { grid-template-columns: 1fr; gap: 18px; } .study-gallery-heading span { font-size: 10px; } .study-hero { aspect-ratio: 4/3; } }
+
+.study-heading { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:end; gap:clamp(20px,4vw,72px); padding-bottom:clamp(20px,2.5vw,40px); }
+.study-summary { min-width:0; max-width:60ch; }
+.study-summary .study-meta { text-align:left; padding:0; margin-bottom:10px; }
+.study-summary p { margin:0; font-size:clamp(15px,1.15vw,18px); line-height:1.5; }
+@media (max-width:700px) {
+  .study { padding-top:16px; }
+  .study-heading { grid-template-columns:minmax(0,1fr); gap:16px; }
+  .study-summary .study-meta { margin-bottom:5px; }
+}
+
+/* Full-width experiment layouts. Scale geometry with the available content
+   width, rather than fixed CSS-pixel limits that collapse at browser zoom-out. */
+html:has(#experiments:not([hidden])),html:has(#gaussian:not([hidden])),html:has(#reset:not([hidden])){--gutter:max(18px,2.45vw);--tile-gap:max(5px,.65vw)}
+#experiments{width:100%;max-width:none;margin-inline:0;container-type:inline-size}
+#experiments .experiment-tile-label{font-size:max(14px,1.15vw);padding:max(13px,1.4vw)}
+#experiments .experiment-tile-label span:last-child{font-size:max(10px,.65vw)}
+.study{width:100%;max-width:none;margin-inline:0;container-type:inline-size}
+@media(min-width:961px){
+ .study{padding-block-start:3.2vw;padding-block-end:2vw}
+ .study .study-heading{gap:3cqw;padding-bottom:2.7cqw}
+ .study .study-heading h1{font-size:7.5cqw}
+ .study .study-back{font-size:max(12px,.8cqw);margin-bottom:2cqw}
+ .study .study-summary .study-meta{font-size:max(12px,.85cqw);margin-bottom:.65cqw}
+ .study .study-summary p,.study .study-process p,.study .study-intro p{font-size:max(15px,1.15cqw);max-width:60ch}
+ .study h2{font-size:3cqw}
+ .study .study-gallery-heading{margin:5.2cqw 0 1.2cqw}
+ .study .study-process{margin-top:5.2cqw;padding:2.3cqw 0 3.5cqw}
+ .study .study-media-caption{font-size:max(11px,.75cqw)}
+}
+@media(max-width:600px){
+}
+
+
+/* Two-column experiment archive: natural row-major flow, no orphan stretching. */
+#experiments .experiment-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-auto-flow:row;grid-auto-rows:auto;width:100%;gap:var(--tile-gap)}
+#experiments .experiment-grid > a.experiment-tile{grid-column:auto;grid-row:auto;aspect-ratio:auto;height:16.5vw;height:16.5cqw;width:100%;min-width:0;min-height:0;max-height:none}
+@media(max-width:600px){
+ #experiments .experiment-grid{grid-template-columns:minmax(0,1fr)}
+ #experiments .experiment-grid > a.experiment-tile{grid-column:auto;grid-row:auto;height:auto;aspect-ratio:16/9}
+}
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+<style id="reset-production-styles">
+.reset-thumb img{object-fit:cover}
+.reset-stage{aspect-ratio:16/9;scroll-margin-top:24px;background:#090909;isolation:isolate}
+.reset-stage iframe,.reset-preview iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#050505}
+.reset-stage:fullscreen{width:100vw;height:100vh;aspect-ratio:auto}
+.reset-stage-placeholder,.reset-preview>span{position:absolute;inset:0;display:grid;place-content:center;background:#111;color:#aaa;font-size:11px}
+.reset-stage-placeholder button,.reset-controls button,.reset-previews button,.reset-study-buttons button,.reset-archive button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.reset-stage-placeholder button{padding:12px 18px;border:1px solid #777;color:#fff}
+.reset-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.reset-controls>div{display:flex;align-items:center;gap:clamp(12px,2vw,26px);flex-wrap:wrap}
+.reset-controls button,.reset-controls a,.reset-previews button{text-decoration:none;border-bottom:1px solid transparent;padding:0}
+.reset-controls button:hover,.reset-controls a:hover,.reset-previews button:hover{border-bottom-color:currentColor}
+.reset-previews{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--tile-gap)}
+.reset-previews figure{margin:0;min-width:0}
+.reset-preview{position:relative;aspect-ratio:16/10;overflow:hidden;background:#111}
+.reset-preview iframe{pointer-events:none}
+.reset-previews figcaption{display:flex;flex-direction:column;gap:6px;align-items:flex-start;font-size:12px;padding:10px 0}
+.reset-previews figcaption>span{opacity:.62;font-size:11px}
+.reset-note{font-size:14px;line-height:1.6;max-width:65ch;margin:0 0 20px;opacity:.76}
+.reset-study-buttons{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.reset-study-buttons button{display:flex;text-align:left;flex-direction:column;justify-content:space-between;gap:12px;min-height:70px;border:1px solid color-mix(in srgb,currentColor 20%,transparent);padding:12px;font-size:12px}
+.reset-study-buttons button span:first-child{font-size:10px;opacity:.64}
+.reset-study-buttons button[aria-pressed="true"]{background:var(--page-fg);color:var(--page-bg)}
+.reset-study-buttons button:hover{border-color:currentColor}
+.reset-archive{border-top:1px solid color-mix(in srgb,currentColor 20%,transparent);border-bottom:1px solid color-mix(in srgb,currentColor 20%,transparent)}
+.reset-archive summary{cursor:pointer;padding:18px 0;font-size:14px}
+.reset-archive summary span{float:right;font-size:11px;opacity:.6}
+.reset-search-row{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:12px 0}
+.reset-search-row input{font:inherit;color:inherit;background:none;border:1px solid color-mix(in srgb,currentColor 30%,transparent);padding:10px;width:min(100%,340px);border-radius:0}
+#reset-archive-count{font-size:11px;opacity:.7}
+.reset-archive-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--tile-gap)}
+.reset-archive-rows a{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1px solid color-mix(in srgb,currentColor 15%,transparent);padding:12px 0;font-size:12px}
+.reset-archive-rows a span:last-child{font-size:10px;opacity:.65;white-space:nowrap}
+#reset-more{padding:16px 0;text-decoration:underline}
+.reset-archive-links{display:flex;gap:20px;flex-wrap:wrap;margin-top:18px;font-size:12px}
+@media(max-width:800px){.reset-study-buttons{grid-template-columns:repeat(3,minmax(0,1fr))}.reset-previews{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.reset-stage{aspect-ratio:16/10}.reset-previews{grid-template-columns:1fr}.reset-study-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}.reset-archive-rows{grid-template-columns:1fr}}
+.reset-previews{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--tile-gap);align-items:start}
+.reset-previews .reset-preview{aspect-ratio:16/10;cursor:pointer}
+.reset-previews .reset-preview>span{background:#111;color:#aaa}
+.reset-previews figcaption{padding:9px 0 0;display:flex;flex-direction:row;align-items:center;justify-content:space-between}
+.reset-previews figcaption button{font-size:13px}
+.reset-previews figcaption>span{font-size:11px}
+@media(max-width:800px){.reset-previews{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.reset-previews{grid-template-columns:repeat(2,minmax(0,1fr))}.reset-previews .reset-preview{aspect-ratio:1/1}}
+.reset-editorial{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,5vw,90px);align-items:start;margin:clamp(48px,7vw,110px) 0}
+.reset-editorial h2{font-size:clamp(30px,4.5vw,70px);letter-spacing:-.045em;line-height:1.08;font-weight:400;margin:0;max-width:620px}
+.reset-editorial p{font-size:clamp(15px,1.5vw,21px);line-height:1.65;margin:0;max-width:650px}
+.reset-development{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 0;border-top:1px solid color-mix(in srgb,currentColor 20%,transparent);font-size:12px}
+.reset-development a:hover{text-decoration:underline;text-underline-offset:4px}
+.reset-stage iframe{z-index:1}
+.reset-controls button,.reset-controls a{min-height:36px;display:inline-flex;align-items:center}
+@media(max-width:600px){.reset-editorial{grid-template-columns:1fr;gap:16px;margin:40px 0}.reset-controls>div{gap:14px}.reset-development{font-size:11px}}
+.reset-previews .reset-preview > img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;pointer-events:none;background:#050505}
+.reset-previews .reset-preview > iframe{opacity:0;transition:opacity 160ms ease}
+.reset-previews .reset-preview > iframe.is-ready{opacity:1}
+@media(prefers-reduced-motion:reduce){.reset-previews .reset-preview > iframe{transition:none}}
+
+/* RESET: shared contact-link icon system and responsive artwork presentation. */
+#reset .reset-stage-placeholder{background:#050505 url('/test/media/reset/cover-final.webp') center/contain no-repeat}
+#reset .reset-controls{justify-content:flex-end;padding:6px 0 0;gap:0}
+#reset .reset-controls>div{justify-content:flex-end;gap:clamp(18px,2.4vw,38px);flex-wrap:nowrap}
+#reset .reset-controls .contact-link,#reset .reset-previews .contact-link{display:inline-flex;align-items:center;gap:10px;min-height:44px;border:0;font-size:13px;line-height:1}
+#reset .reset-controls .contact-arrow,#reset .reset-previews .contact-arrow{width:13px;height:13px}
+#reset .reset-controls .refresh-icon{width:14px;height:14px;flex:none;margin-bottom:3px}
+#reset .reset-previews figcaption{padding:0;justify-content:flex-end}
+#reset .reset-preview{aspect-ratio:16/10}
+#reset .reset-preview>img{object-fit:contain}
+#reset .reset-stage:fullscreen{width:100%;height:100%;aspect-ratio:auto}
+@media(max-width:1024px){
+ #reset .study-heading{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:24px;align-items:end}
+ #reset .study-heading h1{font-size:clamp(48px,8vw,88px)}
+ #reset .study-summary p{font-size:15px;line-height:1.55}
+ #reset .reset-previews{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ #reset .reset-editorial{gap:24px;margin:48px 0}
+}
+@media(max-width:600px){
+ #reset .study-heading{grid-template-columns:minmax(0,1fr);gap:14px;padding-bottom:20px}
+ #reset .study-heading h1{font-size:clamp(48px,12vw,72px)}
+ #reset .study-meta{text-align:left;margin-bottom:8px}
+ #reset .study-back{margin-bottom:16px}
+ #reset .reset-stage{aspect-ratio:16/10}
+ #reset .reset-previews{grid-template-columns:minmax(0,1fr);gap:12px}
+ #reset .reset-previews .reset-preview{aspect-ratio:16/10}
+ #reset .reset-editorial{grid-template-columns:minmax(0,1fr);gap:12px;margin:32px 0}
+ #reset .reset-editorial h2{font-size:32px}
+ #reset .study-gallery-heading{margin:32px 0 12px}
+ #reset .reset-controls>div{gap:20px}
+ #reset .reset-controls .contact-link,#reset .reset-previews .contact-link{font-size:13px}
+}
+
+
+#reset .reset-selected{margin-top:clamp(42px,6vw,94px)}
+#reset .reset-selected h2{font-weight:400;letter-spacing:-.045em;margin:0 0 18px}
+#reset .reset-still-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:31cqw 25cqw;gap:var(--tile-gap,12px)}
+#reset .reset-still-grid figure{margin:0;min-width:0;min-height:0;overflow:hidden;background:#050505}
+#reset .reset-still-grid figure:nth-child(1){grid-column:span 8}
+#reset .reset-still-grid figure:nth-child(n+2){grid-column:span 4}
+#reset .reset-detail-link{display:block;width:100%;height:100%;overflow:hidden;cursor:zoom-in}
+#reset .reset-detail-link img{display:block;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+@media(max-width:600px){#reset .reset-still-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:55cqw 56cqw 48cqw}#reset .reset-still-grid figure:nth-child(1){grid-column:1/-1}#reset .reset-still-grid figure:nth-child(n+2){grid-column:span 1}}
+
+
+#reset .reset-selected .reset-still-grid{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:17cqw 11cqw 23cqw;grid-auto-flow:unset;gap:var(--tile-gap,12px)}
+#reset .reset-selected .reset-still-grid figure:nth-child(1){grid-column:1/9;grid-row:1/3}
+#reset .reset-selected .reset-still-grid figure:nth-child(2){grid-column:9/13;grid-row:1}
+#reset .reset-selected .reset-still-grid figure:nth-child(3){grid-column:1/4;grid-row:3}
+#reset .reset-selected .reset-still-grid figure:nth-child(4){grid-column:4/9;grid-row:3}
+#reset .reset-selected .reset-still-grid figure:nth-child(5){grid-column:9/13;grid-row:2/4}
+#reset .reset-selected .reset-detail-link{height:100%;min-height:0}
+#reset .reset-selected .reset-detail-link img{object-fit:cover;image-rendering:pixelated}
+@media(max-width:600px){
+#reset .reset-selected .reset-still-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:42cqw 37cqw 30cqw 58cqw}
+#reset .reset-selected .reset-still-grid figure:nth-child(1){grid-column:1/3;grid-row:1}
+#reset .reset-selected .reset-still-grid figure:nth-child(2){grid-column:2;grid-row:2/4}
+#reset .reset-selected .reset-still-grid figure:nth-child(3){grid-column:1;grid-row:2}
+#reset .reset-selected .reset-still-grid figure:nth-child(4){grid-column:1;grid-row:3}
+#reset .reset-selected .reset-still-grid figure:nth-child(5){grid-column:1/3;grid-row:4}
+}
+
+</style>
+<style id="mismemories-production">/* Mismemories — shared experiment layout; only the media grids are project-specific. */
+#neural .study-heading{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--gutter);align-items:end}
+#neural .study-heading h1{font-size:clamp(38px,6.1vw,104px);letter-spacing:-.065em}
+#neural .study-summary{max-width:60ch;justify-self:end}
+#neural .study-summary p{font-size:clamp(15px,1.15vw,18px);line-height:1.5}
+#neural .neural-hero,#neural .neural-landscape{aspect-ratio:16/9;position:relative;background:#080808}
+#neural .neural-portrait{position:relative}
+#neural .neural-video{display:block;width:100%;height:100%;object-fit:contain}
+#neural .mismemories-variations,#neural .mismemories-portraits{display:grid;gap:var(--tile-gap);align-items:start}
+#neural .mismemories-variations{grid-template-columns:repeat(3,minmax(0,1fr))}
+#neural .mismemories-portraits{grid-template-columns:repeat(4,minmax(0,1fr))}
+#neural figure{margin:0;min-width:0}
+#neural .mismemories-stills{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:16cqw 12cqw 22cqw;gap:var(--tile-gap);aspect-ratio:auto;align-items:stretch}
+#neural .mismemories-stills figure{position:relative;min-width:0;min-height:0;overflow:hidden;background:#080808}
+#neural .mismemories-stills figure:nth-child(1){grid-column:1/9;grid-row:1/3}
+#neural .mismemories-stills figure:nth-child(2){grid-column:9/13;grid-row:1}
+#neural .mismemories-stills figure:nth-child(3){grid-column:1/4;grid-row:3}
+#neural .mismemories-stills figure:nth-child(4){grid-column:4/9;grid-row:3}
+#neural .mismemories-stills figure:nth-child(5){grid-column:9/13;grid-row:2/4}
+#neural .mismemories-stills img{display:block;position:static;width:100%;height:100%;aspect-ratio:auto;object-fit:cover;cursor:zoom-in}
+#neural .mismemories-stills figure:nth-child(3) img{object-position:50% 45%}
+#neural .mismemories-stills figure:nth-child(5) img{object-position:50% 63%}
+#neural .neural-video-retry{display:none!important}
+
+@media(max-width:760px){#neural .study-heading{grid-template-columns:1fr;gap:18px}#neural .study-heading h1{font-size:clamp(39px,10.2vw,76px)}#neural .study-summary{justify-self:start}}
+@media(max-width:600px){
+#neural .mismemories-variations{grid-template-columns:1fr}
+#neural .mismemories-portraits{grid-template-columns:repeat(2,minmax(0,1fr))}
+#neural .mismemories-stills{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:52cqw 30cqw 32cqw 42cqw}
+#neural .mismemories-stills figure:nth-child(1){grid-column:1/3;grid-row:1}
+#neural .mismemories-stills figure:nth-child(2){grid-column:1;grid-row:2}
+#neural .mismemories-stills figure:nth-child(3){grid-column:2;grid-row:2/4}
+#neural .mismemories-stills figure:nth-child(4){grid-column:1;grid-row:3}
+#neural .mismemories-stills figure:nth-child(5){grid-column:1/3;grid-row:4}
+}
+
+#neural .mismemories-variations{margin-top:var(--tile-gap)}
+#neural .neural-portrait{aspect-ratio:9/16;overflow:hidden;background:#080808}
+#neural .neural-landscape{overflow:hidden}
+@media(min-width:761px){#neural .study-heading{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#neural .study-summary{justify-self:end;width:min(100%,60ch)}}
+@media(max-width:760px){#neural .study-heading{grid-template-columns:1fr}#neural .study-summary{justify-self:start;width:auto}}
+html:has(#neural:not([hidden])){--gutter:max(18px,2.45vw);--tile-gap:max(5px,.65vw)}
+</style>
+<style id="mismemories-four-film-collage">
+/* Four-film collage. The featured 16:9 film and three 16:9 studies share outer edges. */
+#neural .mismemories-variations{grid-template-columns:minmax(0,3fr) minmax(0,1fr);grid-template-rows:repeat(3,minmax(0,1fr));align-items:stretch;aspect-ratio:64/27;gap:var(--tile-gap)}
+#neural .mismemories-variations figure{min-height:0;overflow:hidden;background:#080808}
+#neural .mismemories-variations figure:first-child{grid-column:1;grid-row:1/4}
+#neural .mismemories-variations figure:nth-child(n+2){grid-column:2}
+#neural .mismemories-variations .neural-landscape{width:100%;height:100%;aspect-ratio:auto}
+#neural .mismemories-variations video{object-fit:contain}
+@media(max-width:700px){
+ #neural .mismemories-variations{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto;aspect-ratio:auto}
+ #neural .mismemories-variations figure:first-child{grid-column:1/-1;grid-row:1}
+ #neural .mismemories-variations figure:nth-child(n+2){grid-column:auto;grid-row:2}
+ #neural .mismemories-variations .neural-landscape{height:auto;aspect-ratio:16/9}
+}
+</style>
+<style id="experiment-offset-grid">
+/* Offset the row divisions for a loose editorial collage, without changing tile heights. */
+@media(min-width:601px){
+ #experiments .experiment-grid{grid-template-columns:repeat(24,minmax(0,1fr))}
+ #experiments .experiment-grid > a.experiment-tile:nth-child(4n+1){grid-column:span 13}
+ #experiments .experiment-grid > a.experiment-tile:nth-child(4n+2){grid-column:span 11}
+ #experiments .experiment-grid > a.experiment-tile:nth-child(4n+3){grid-column:span 14}
+ #experiments .experiment-grid > a.experiment-tile:nth-child(4n+4){grid-column:span 10}
+}
+</style>
+<style id="reset-process-editorial">
+/* RESET: process and stills, editorial test layout. */
+#reset .study-process.reset-process-split{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(24px,4vw,76px);align-items:start;margin-top:clamp(44px,6vw,100px);padding:clamp(20px,3vw,40px) 0 0}
+#reset .reset-process-image{margin:0;min-width:0;align-self:stretch;position:relative;min-height:clamp(280px,35cqw,680px);overflow:hidden;background:#050505}
+#reset .reset-process-image .reset-detail-link{position:absolute;inset:0}
+#reset .reset-process-image img{object-fit:cover;object-position:center}
+#reset .reset-process-copy{min-width:0}
+#reset .reset-process-copy h2{margin:0 0 clamp(16px,2vw,30px)}
+#reset .reset-process-copy p{max-width:60ch}
+#reset .reset-selected[data-gallery-version="stills-process-split"]{margin-top:clamp(38px,5vw,78px)}
+#reset .reset-selected[data-gallery-version="stills-process-split"] .reset-still-grid{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:24cqw 28cqw;grid-auto-flow:unset}
+#reset .reset-selected[data-gallery-version="stills-process-split"] .reset-still-grid figure:nth-child(1){grid-column:1/6;grid-row:1}
+#reset .reset-selected[data-gallery-version="stills-process-split"] .reset-still-grid figure:nth-child(2){grid-column:6/13;grid-row:1}
+#reset .reset-selected[data-gallery-version="stills-process-split"] .reset-still-grid figure:nth-child(3){grid-column:1/8;grid-row:2}
+#reset .reset-selected[data-gallery-version="stills-process-split"] .reset-still-grid figure:nth-child(4){grid-column:8/13;grid-row:2}
+@media(max-width:760px){
+ #reset .study-process.reset-process-split{grid-template-columns:minmax(0,1fr);gap:22px;margin-top:38px}
+ #reset .reset-process-image{min-height:0;aspect-ratio:4/3}
+ #reset .reset-process-copy h2{margin-bottom:16px}
+ #reset .reset-selected[data-gallery-version="stills-process-split"] .reset-still-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:48cqw 52cqw}
+ #reset .reset-selected[data-gallery-version="stills-process-split"] .reset-still-grid figure:nth-child(1){grid-column:1;grid-row:1}
+ #reset .reset-selected[data-gallery-version="stills-process-split"] .reset-still-grid figure:nth-child(2){grid-column:2;grid-row:1}
+ #reset .reset-selected[data-gallery-version="stills-process-split"] .reset-still-grid figure:nth-child(3){grid-column:1;grid-row:2}
+ #reset .reset-selected[data-gallery-version="stills-process-split"] .reset-still-grid figure:nth-child(4){grid-column:2;grid-row:2}
+}
+</style>
+<style id="adaptive-header">
+/* A stable header that gently reveals the artwork beneath it. */
+:root{--adaptive-header-rgb:255,255,255}
+:root[data-theme="dark"]{--adaptive-header-rgb:0,0,0}
+:root:not(.home-route) .header[data-adaptive-scrolled]{
+  background:rgba(var(--adaptive-header-rgb),var(--adaptive-header-opacity,1));
+  -webkit-backdrop-filter:blur(10px);
+  backdrop-filter:blur(10px);
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  :root:not(.home-route) .header[data-adaptive-scrolled]{background:rgba(var(--adaptive-header-rgb),.88)}
+}
+@media(pointer:coarse){
+  :root:not(.home-route) .header[data-adaptive-scrolled]{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+}
+@media(prefers-reduced-motion:reduce){
+  :root:not(.home-route) .header[data-adaptive-scrolled]{background:var(--page-bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+</style>
 </head>
 <body>
+<div id="site-loader" aria-hidden="true"><img class="loader-image" width="76" height="76" alt="" decoding="sync" fetchpriority="high"></div>
+<script>
+function syncLoaderLogo() {
+  const image = document.querySelector('#site-loader img');
+  const source = '/test/loader-logo-' + document.documentElement.dataset.theme + '-v5.gif';
+  if (image.getAttribute('src') !== source) image.src = source;
+}
+syncLoaderLogo();
+</script>
 <header class="header">
-<a class="identity" href="/test/" aria-label="LifeAfterLogic home">
-<svg class="mark" viewBox="0 0 112 112" aria-hidden="true"><path fill="currentColor" d="M0 0H32V80H112V112H0ZM48 0H112V64H80V32H48Z"/></svg>
-<span class="wordmark">lifeafterlogic</span>
-</a>
-<nav aria-label="Main navigation">
-<a href="/test/experiments/">Experiments</a>
-<a href="/test/about/">About</a>
-</nav>
+  <a class="identity" href="/test/" aria-label="lifeafterlogic home">
+    <span class="mark" aria-hidden="true">
+      <svg id="symbol" viewBox="-4 -4 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+        <defs><mask id="cut" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="-4" y="-4" width="120" height="120" style="mask-type:luminance">
+          <rect x="-4" y="-4" width="120" height="120" fill="#fff"/>
+          <path id="cut-path" fill="#000" d="M32 -1L48 -1L48 32L80 32L80 64L113 64L113 80L32 80Z"/>
+        </mask></defs>
+        <rect id="open-shape" x="0" y="0" width="112" height="112" fill="currentColor" mask="url(#cut)"/>
+        <path id="close-shape" fill="currentColor" fill-rule="nonzero" visibility="hidden"/>
+      </svg>
+    </span>
+    <span class="wordmark">lifeafterlogic<span class="wordmark-baseline" aria-hidden="true"></span></span>
+  </a>
+  <nav aria-label="Main navigation">
+    <a href="/test/work" id="work-nav" hidden>Work</a>
+    <a href="/test/experiments">Experiments</a>
+    <a href="/test/about">About</a>
+    <a class="instagram" href="https://www.instagram.com/lifeafterlogic/" target="_blank" rel="noopener noreferrer" aria-label="lifeafterlogic on Instagram (opens in a new tab)">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <rect x="3" y="3" width="18" height="18" rx="5"/>
+        <circle cx="12" cy="12" r="4"/>
+        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+      </svg>
+    </a>
+  </nav>
 </header>
 <main>
-<p class="kicker">LifeAfterLogic / Staging</p>
-<h1>Ideas in<br>progress.</h1>
-<p class="intro">A separate space for testing experiments, developing new work and refining the studio website before anything reaches the live site.</p>
-<div class="links">
-<a class="link" href="/test/experiments/"><small>01 / Research</small><strong>Experiments ↗</strong><span>Explore the latest visual and technical studies</span></a>
-<a class="link" href="/test/lab/stochastic-ink/"><small>02 / Audiovisual</small><strong>Stochastic Ink ↗</strong><span>WebGPU filament simulation driven by sound</span></a>
-<a class="link" href="/test/about/"><small>03 / Studio</small><strong>About ↗</strong><span>Background, approach and contact</span></a>
-<div class="link"><small>04 / Portfolio</small><strong>Work</strong><span>Portfolio section to be developed here</span></div>
-</div>
+  <section id="home" aria-labelledby="home-heading">
+    <h1 class="visually-hidden" id="home-heading">LifeAfterLogic — a creative studio for things that don't exist yet</h1>
+    <div class="spatial-stage" id="spatial-stage" aria-label="Interactive 3D Gaussian-splat graffiti scenes">
+      <div id="spatial-canvas-root"></div>
+      <div class="spatial-vignette" aria-hidden="true"></div>
+      <!-- Static public 3D Gaussian captures by @Volt_Edge; visual direction referenced from @baaak3. Not original 4D capture data. -->
+      <div id="spatial-error" class="visually-hidden" role="status" hidden></div>
+    </div>
+  </section>
+  <section id="work" aria-labelledby="work-heading" hidden><h1 class="visually-hidden" id="work-heading">Work</h1><div class="project-grid" aria-label="Work projects"><!-- Add project tiles here. --></div></section>
+  <section id="experiments" aria-labelledby="experiments-heading" hidden>
+    <h1 class="visually-hidden" id="experiments-heading">Experiments</h1>
+    <div class="project-grid experiment-grid" aria-label="Experiments">
+      <a class="project-tile experiment-tile" href="/test/experiments/matter-of-perspective" aria-label="Matter of Perspective, experiment 001">
+        <div class="experiment-thumb" id="gaussian-thumb">
+          <img id="gaussian-cover" src="/test/media/matter-of-perspective/tile.webp" loading="eager" decoding="async" fetchpriority="low" alt="A brightly coloured fragment faces a suspended yellow point cloud" width="960" height="600">
+          <div class="media-placeholder" aria-hidden="true"></div>
+        </div>
+        <div class="experiment-tile-label"><span>Matter of Perspective</span><span>2026</span></div>
+      </a>
+      <a class="project-tile experiment-tile" href="/test/experiments/reset" aria-label="Reset, experiment 002">
+        <div class="experiment-thumb reset-thumb"><img class="loaded" src="/test/media/reset/cover.svg" alt="Reset — geometric pattern study" width="980" height="400" loading="lazy" decoding="async"></div>
+        <div class="experiment-tile-label"><span>Reset</span><span>2026</span></div>
+      </a>
+      <a class="project-tile experiment-tile" href="/test/experiments/mismemories" aria-label="Mismemories, experiment 003">
+        <div class="experiment-thumb"><img class="loaded" src="/test/media/mismemories-studies/frame-01.webp" alt="Pedestrians and traffic dissolving into fragments in the main Mismemories film" width="1250" height="702" loading="eager" decoding="async"></div>
+        <div class="experiment-tile-label"><span>Mismemories</span><span>2026</span></div>
+      </a>
+    </div>
+  </section>
+  <section id="gaussian" aria-labelledby="gaussian-heading" hidden>
+    <article class="study">
+      <div class="study-heading">
+        <div><a class="study-back" href="/test/experiments">Experiments <span aria-hidden="true">/</span> 001</a><h1 id="gaussian-heading">Matter of<br>Perspective</h1></div>
+        <div class="study-summary"><div class="study-meta">2026</div><p>A custom browser-based editor reconstructs each clip as an animated point cloud that can be scaled, rotated and placed alongside other clips. In Matter of Perspective, the clips form a ring. As it turns, one clip comes into view through gaps in another.</p></div>
+      </div>
+      <div class="study-hero" id="gaussian-hero">
+        <video id="gaussian-film" data-source="https://lifeafterlogic.com/media/experiments/matter-of-perspective-web.mp4" data-mobile="https://lifeafterlogic.com/media/experiments/phone/matter-of-perspective.mp4" controls playsinline preload="none" hidden aria-label="Matter of Perspective orbit film"></video>
+        <div id="gaussian-live" class="study-live"><div class="media-placeholder"><span>Loading spatial study</span></div></div>
+      </div>
+      <div class="study-media-caption"><span id="gaussian-media-label">Orbit film / 60 seconds / 30 fps</span></div>
+
+      <div class="study-gallery-heading"><h2>Film stills</h2></div>
+      <div class="film-collage" aria-label="Selected frames from Matter of Perspective">
+        <img data-route-src="/test/media/matter-of-perspective/still-yellow-1920.webp" alt="A yellow passage opens onto a narrow bridge of floating points" width="1920" height="1080" loading="lazy" decoding="async">
+        <img data-route-src="/test/media/matter-of-perspective/still-green-1920.webp" alt="A green path cuts diagonally across layers of foliage" width="1920" height="1080" loading="lazy" decoding="async">
+        <img data-route-src="/test/media/matter-of-perspective/still-red-1920.webp" alt="A pale torn surface frames a red awning on the right" width="1920" height="1080" loading="lazy" decoding="async">
+      </div>
+      <div class="study-gallery-heading"><h2>Inside the studio</h2></div>
+      <div class="study-gallery" id="gaussian-gallery" aria-label="Two views of the ring in the scene editor"><figure><img data-route-src="/test/media/matter-of-perspective/process-01.webp" width="1800" height="982" loading="lazy" alt="Side view of overlapping point clouds with individual scene controls open"><figcaption>From the side, painted walls overlap. Each clip has its own scale, dot size and rotation.</figcaption></figure><figure><img data-route-src="/test/media/matter-of-perspective/process-02.webp" width="1800" height="992" loading="lazy" alt="Oblique overhead view of the ring with the alignment panel open"><figcaption>Seen from above, the space between clips becomes visible.</figcaption></figure></div>
+
+
+      <div class="study-process"><h2>Process</h2><div><p>Reconstruction begins with two textures for each frame of footage, one for colour and one for depth. A WebGL vertex shader takes each sampled pixel’s position, its depth and the camera intrinsics to calculate a point in 3D. The corresponding colour pixel supplies the colour of the point.</p><p>During rendering, the GPU draws each point as a soft-edged disc. Its diameter on screen depends on the spacing between samples, the scene scale and the distance to the render camera. Seen from the original viewpoint, neighbouring discs overlap to reconstruct the image. From an oblique angle, foreground paint and distant foliage separate in depth, exposing areas the footage never captured.</p><p>Each clip has its own position, rotation and scale within the ring. The clips play simultaneously, so a single virtual camera can frame movement from several recordings in the same shot.</p></div></div>
+      <a class="contact-link study-return" href="/test/experiments"><span class="contact-label">All experiments</span><svg class="contact-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
+    </article>
+  </section>
+  <section id="neural" aria-labelledby="neural-heading" hidden>
+    <article class="study neural-study">
+      <div class="study-heading">
+        <div><a class="study-back" href="/test/experiments">Experiments <span aria-hidden="true">/</span> 003</a><h1 id="neural-heading">Mismemories</h1></div>
+        <div class="study-summary"><div class="study-meta">2026</div><p>Mismemories explores the distance between seeing a place and remembering it. In a series of generative films, the familiar rhythms of urban life unravel: figures dissolve, streets reconfigure and fragments of architecture return in altered forms. What remains is the impression of a city that feels recognisable but has never existed.</p></div>
+      </div>
+      <div class="study-hero neural-hero"><video class="neural-video" id="neural-hero-film" data-source="https://lifeafterlogic.com/media/experiments/FINAL_02_A1111_seed731_300f_1280x720_prob3_website_720p.mp4" data-mobile="https://lifeafterlogic.com/media/experiments/phone/mismemories-hero.mp4" data-r2-key="experiments/FINAL_02_A1111_seed731_300f_1280x720_prob3_website_720p.mp4" data-poster="/test/media/mismemories-studies/new-hero.webp" muted loop playsinline controls preload="none" aria-label="City reflections"></video></div>
+      <div class="mismemories-variations" aria-label="Selected films">
+        <figure><div class="neural-landscape"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/FINAL_01_RTNVE_seed114_300f_1280x720_prob3_website_720p.mp4" data-mobile="https://lifeafterlogic.com/media/experiments/phone/mismemories-sidetrack-02.mp4" data-r2-key="experiments/FINAL_01_RTNVE_seed114_300f_1280x720_prob3_website_720p.mp4" data-poster="/test/media/mismemories-studies/new-01b.webp" muted loop playsinline controls preload="none" aria-label="Sidetrack — final neural study"></video></div></figure>
+        <figure><div class="neural-landscape"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/FINAL_01_A1111_seed114_300f_1280x720_prob3_website_720p.mp4" data-mobile="https://lifeafterlogic.com/media/experiments/phone/mismemories-sidetrack-01.mp4" data-r2-key="experiments/FINAL_01_A1111_seed114_300f_1280x720_prob3_website_720p.mp4" data-poster="/test/media/mismemories-studies/new-01a.webp" muted loop playsinline controls preload="none" aria-label="Sidetrack — final study one"></video></div></figure>
+        <figure><div class="neural-landscape"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/upresunderground-web.mp4" data-mobile="https://lifeafterlogic.com/media/experiments/phone/upresunderground-mobile.mp4" data-poster="/test/media/unstable-continuity/upresunderground.webp" muted loop playsinline controls preload="none" aria-label="Underground — widescreen study"></video></div></figure>
+        <figure><div class="neural-landscape"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/regional-hq.mp4" data-mobile="https://lifeafterlogic.com/media/experiments/phone/mismemories-regional.mp4" data-r2-key="experiments/regional-hq.mp4" data-poster="/test/media/mismemories-studies/regional.webp" muted loop playsinline controls preload="none" aria-label="Regional — neural motion study"></video></div></figure>
+      </div>
+      <div class="study-process"><h2>Process</h2><div>
+        <p>Developed through ongoing research into neural video, Mismemories begins with noise rather than recorded footage. Images are synthesised across overlapping temporal windows, allowing forms to carry traces of their previous states as new ones emerge.</p>
+        <p>Spatial conditioning and the distribution of noise influence where the image holds together and where it breaks apart. By manipulating these conditions, familiar urban structures give way to unexpected transformations: figures merge with their surroundings, architecture loses its permanence and the distinction between subject and environment becomes unstable.</p>
+        <p>The films treat these instabilities as a creative material rather than something to correct. Each sequence becomes an imagined recollection, in which the apparent continuity of a place conceals an image constantly reconstructing itself.</p>
+      </div></div>
+      <div class="study-gallery-heading"><h2>Motion studies</h2></div>
+      <div class="mismemories-portraits" aria-label="Earlier portrait films">
+        <figure><div class="neural-portrait"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/highercar-web.mp4" data-mobile="https://lifeafterlogic.com/media/experiments/phone/highercar-mobile.mp4" data-poster="/test/media/unstable-continuity/highercar.webp" muted loop playsinline controls preload="none" aria-label="Highercar — neural motion study"></video></div></figure>
+        <figure><div class="neural-portrait"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/underground-web.mp4" data-mobile="https://lifeafterlogic.com/media/experiments/phone/underground-mobile.mp4" data-poster="/test/media/unstable-continuity/underground.webp" muted loop playsinline controls preload="none" aria-label="Underground — neural motion study"></video></div></figure>
+        <figure><div class="neural-portrait"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/highstreet-web.mp4" data-mobile="https://lifeafterlogic.com/media/experiments/phone/highstreet-mobile.mp4" data-poster="/test/media/unstable-continuity/highstreet.webp" muted loop playsinline controls preload="none" aria-label="High Street — neural motion study"></video></div></figure>
+        <figure><div class="neural-portrait"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/sidetrack-web.mp4" data-mobile="https://lifeafterlogic.com/media/experiments/phone/sidetrack-mobile.mp4" data-poster="/test/media/unstable-continuity/sidetrack.webp" muted loop playsinline controls preload="none" aria-label="Sidetrack — neural motion study"></video></div></figure>
+      </div>
+      <div class="study-gallery-heading"><h2>Stills</h2></div>
+      <div class="neural-stills mismemories-stills" aria-label="Selected film frames">
+        <figure><img data-route-src="/test/media/mismemories-studies/frame-01.webp" alt="Urban fragments, selected film frame" loading="lazy" decoding="async"></figure>
+        <figure><img data-route-src="/test/media/mismemories-studies/frame-02.webp" alt="Traffic and fragmented urban imagery" loading="lazy" decoding="async"></figure>
+        <figure><img data-route-src="/test/media/mismemories-studies/frame-03.webp" alt="Figure and architectural detail" loading="lazy" decoding="async"></figure>
+        <figure><img data-route-src="/test/media/mismemories-studies/frame-04.webp" alt="Shifting structures and street forms" loading="lazy" decoding="async"></figure>
+        <figure><img data-route-src="/test/media/unstable-continuity/underground.webp" alt="A dense crowd of overlapping faces and fragmented bodies from Underground" width="900" height="1600" loading="lazy" decoding="async"></figure>
+      </div>
+      <a class="contact-link study-return" href="/test/experiments"><span class="contact-label">All experiments</span><svg class="contact-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
+    </article>
+  </section>
+  <section id="reset" aria-labelledby="reset-heading" hidden>
+    <article class="study reset-study">
+      <div class="study-heading"><div><a class="study-back" href="/test/experiments">Experiments <span aria-hidden="true">/</span> 002</a><h1 id="reset-heading">Reset</h1></div><div class="study-summary"><div class="study-meta">2026</div><p>RESET treats composition as a process rather than a fixed outcome. A custom evolutionary engine couples graphic structures with populations of digital agents whose movement patterns evolve through inheritance, recombination and mutation. Form, colour and rhythm emerge through these processes, competition and feedback. Each refresh initiates a new system with no predetermined final state.</p></div></div>
+      <div class="study-hero reset-stage" id="reset-stage"><div class="reset-stage-placeholder" aria-hidden="true"></div></div>
+      <div class="study-media-caption reset-controls"><div><button type="button" class="contact-link" id="reset-reseed"><span class="contact-label">Refresh</span><svg class="refresh-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M13 6A5.2 5.2 0 1 0 13 10M13 2v4H9"/></svg></button><a class="contact-link" id="reset-full" href="/test/media/reset/versions/v.04/final.html" target="_blank" rel="noopener"><span class="contact-label">Fullscreen</span><svg class="contact-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M3 13 13 3M3 3h10v10"/></svg></a></div></div>
+      <div class="reset-editorial"><h2>Forms shaped by their own history.</h2><p>Rigid graphic structures coexist with organic processes of growth, decay and renewal. The artwork has no fixed sequence or predetermined final composition. Its present state is shaped by what has happened before.</p></div>
+
+      <div class="study-gallery-heading"><h2>Variations</h2></div>
+      <div class="reset-previews">
+        <figure><div class="reset-preview" data-study="10" data-seed="19373" data-layout="offset-atria"><img src="/test/media/reset/seed-19373.webp" alt="Reset — variation 01" loading="lazy" decoding="async"></div><figcaption><button class="contact-link" type="button" aria-label="Fullscreen variation 01"><span class="contact-label">01</span><svg class="contact-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M3 13 13 3M3 3h10v10"/></svg></button></figcaption></figure>
+        <figure><div class="reset-preview" data-study="10" data-seed="4291" data-layout="faulted-spines"><img src="/test/media/reset/seed-4291.webp" alt="Reset — variation 02" loading="lazy" decoding="async"></div><figcaption><button class="contact-link" type="button" aria-label="Fullscreen variation 02"><span class="contact-label">02</span><svg class="contact-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M3 13 13 3M3 3h10v10"/></svg></button></figcaption></figure>
+
+      </div>
+
+
+      <div class="study-process reset-process-split"><figure class="reset-process-image"><a href="/test/media/reset/still-boundary-17-01.svg" class="reset-detail-link" aria-label="Enlarge RESET artwork detail 1"><img src="/test/media/reset/still-boundary-17-01.svg" alt="Horizontal green signal traces intersecting a dense vertical cellular lattice" loading="lazy" decoding="async"></a></figure><div class="reset-process-copy"><h2>Process</h2>
+        <p>A custom JavaScript simulation and WebGL2 rendering engine combine a spatial ecology with a modular graphic language. Each digital agent carries a mutable genome and an inheritable sequence of movement instructions. These instructions can be added, removed, reordered or recombined, producing new behavioural combinations across generations. Agents acquire resources, expend energy, learn from local conditions and reproduce when resources and space permit. Mutation, selection and occasional genetic recombination alter the population across generations.</p>
+        <p>The genetic composition of local populations influences pattern, density, scale, colour, movement, rhythm and feedback. Locally dominant sequences of movement instructions are expressed through the pixel structures themselves. Neighbouring regions exchange material and signals; temporary alliances can coordinate their rhythms before separating again. Previous-frame sampling allows selected structures to propagate and reconstruct without sacrificing the precision of the underlying pixel geometry.</p>
+        <p>Environmental conditions shift over time. Populations can lose capabilities, become extinct within a region or recolonise it from adjacent territory. Residual traces influence later inhabitants, while bounded immigration helps maintain diversity. Complexity can increase or decrease as conditions change rather than following a predetermined progression.</p>
+        <p>From the initial procedural studies to the final evolutionary engine, the research explores how much control can be relinquished without losing formal coherence. The work runs locally in the browser, with no prerecorded sequence or remote simulation. It evolves while active; pausing or scrolling away retains the current session, and refreshing begins a new world.</p>
+      </div></div>
+      <section class="reset-selected" aria-labelledby="reset-selected-heading" data-gallery-version="stills-process-split"><h2 id="reset-selected-heading">Stills</h2><div class="reset-still-grid">
+<figure><a href="/test/media/reset/still-boundary-17-02.svg" class="reset-detail-link" aria-label="Enlarge RESET artwork detail 2"><img src="/test/media/reset/still-boundary-17-02.svg" alt="Violet microstructures at the boundary between fragmented traces and cyan square cells" loading="lazy" decoding="async"></a></figure>
+<figure><a href="/test/media/reset/detail-3-a89a3d948d.webp" class="reset-detail-link" aria-label="Enlarge RESET artwork detail 3"><img src="data:image/webp;base64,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" alt="Pink and yellow pigment boundaries" loading="lazy" decoding="async"></a></figure>
+<figure><a href="/test/media/reset/detail-4-e0139d6bdc.webp" class="reset-detail-link" aria-label="Enlarge RESET artwork detail 4"><img src="data:image/webp;base64,UklGRoYFAABXRUJQVlA4THkFAAAvjsJ7ABcgFkyu+ZPFko6YNLnWP6sFRCyYXMNOOIr5D7x14Fu2bbuNZNuqMBPekWZs/9PjovfxgJq3T4zfzIFBigQhkIqIjOg/BLdtBDlUz+hkf8JLkPNA855dgfONnAeWs8q+AE2dv2oCAO4sV8/TrecJADizAA0A/WHiq2mGh4lNGvbb661v6qnmHabO8IN1gHovO4rek/qmnmoA7Jt+cLEOUCOsb0t/Iq/UbKzqdItVnb4T9gVo9k1X0OybAPsCNPsmwL4Azb7pTo9m3wTYFwCnl586bWnOGAB6ALQbANB6APQAaD0AegC0+wGg9QB4F2AdoE6S23pdPajnVkflQZ0Sh9j//XewdMxRzUHzDzAAgFXZVK8v2sSg8Ny9Kx1dPwqmd8b56DpMbTqRzkCl8warblA636R03mDVN5Wu9LqmnmoOWld6XdOJ5BH1mqOddn/81z/++3KZuNLJY9ehOp7eloD1L9MCcAqpbCqd/75WRpx+jqUNwHG6U0MzN9bugVFtiFt6uKl9fWBgpg3/G8xMu+0601TVCXDbzHJ/3NRo7mbc0KD3MACArwAAVg19pU70rcqmug4A6joAKJ25ay+gfXUaNQ2bht+aBgBAnW66qNNNF3Xa1/Vs0s3Zvulnz3Kz5VsaGKG9mupkjPfpID2uk6kr9Lzpk+r1T4/VvLH5zpqjhpp90zE7nob6pj/noP00C4A60/cuFPi//46PGhw0/TBbX3ZXYmhmF7WBMDK1gTAy1aHOxHdd3Tjzw5WaPfj42nzsw76/3knzTuUVFhbaSfDoSg277sfJArBmzRpg4R/zMqdN8zLNLEPL//bEKLO594VfVM1c9gUo87yPA1c9joz2dKRZaqn6i6doDgst/X1Nv7BmzRpYY7cABsy5QTkD5ahQg1MoNbB51J4/fQPyZsQaADNaFmOYjQFzuOAZlTPlp5+OSyvDp6oBavzvfv8e7Gn6klBe6VTS0pOFNbBmjeNVlNmY84Ty009nyvT3a49nOn0D1MG3oBrKUN5YnoyP6BkF1sMDlPfujMy9pVvN7h+H19vcx+1qVwxQqgYoNUCZzV01Tz0bYIzB+TqMeX6Un86Un87oL06UvzgBUH46U346H4g6MBpKDaqh1GxoqOf5fLOyKyOmtwZW1VzB5emnjmnuag2sgcpZGYwBcxOMAfNUDq/zzRnA+eQ4vL6d8xN3Mh+H12EpdX7DKkMZAErVUAYoVTNQaijNQdprx668f+8sd/+lUpoKe655SzN/Nq1U87Ipp/veT+fj6Fqz5nJ4WFg47y38OaQyVP6sA8IRVnp0c46s3qunUll/cT06AAAAcMaFcHRVP0fWqyRfYCg1G6VqKAOUfaFUzcmBGWDNmjWwBsD0C8+NC3DhAgDA0i0sAFw2CxdCoFL7/N1hKAOUoQxQjgpQaqgnfpxQq6a755o1vbW7v4APOqzp77CmX9PBPDcuAFwAWDZ3WDZ74QLAhQsQqNQ+f19VBmDzgFI1lAFKzeCh+oTzY4N1A9YAGGPgWLBswALApVu4ABAClQpUKi0tC4dUmeHdcDwdsoPqJPt4hI/vfGiBNbAe22MGoJzPC0PZF6AMpWqG/10tz+m+vb0QIISgmtK0tLSRGJ657QSoKxNqOPNZdISPA3WElaHMN6xUDdBUoFTnR/4Z8Dnmgz1U/uJ0EmmemvNd7qrz9z8P7wU3seO+WWHH/eiB8nO/h2/Xjj++X6wBMAc3CwAXdtsulKqhjmt+bLBmjYFjw8LCZb+X7EGpoVR3OV+klGZzh2Y2d0opDa27PzMKYOnvBbD09wIKYAGWp55zyUDr76Uzrb+XoQw0Z5rz83hkzzSPLgQI+/x9kRrKAKVqKEM5Luy/dzgA" alt="Fragmented construction lines" loading="lazy" decoding="async"></a></figure>
+<figure><a href="/test/media/reset/still-boundary-17-05.svg" class="reset-detail-link" aria-label="Enlarge RESET artwork detail 5"><img src="/test/media/reset/still-boundary-17-05.svg" alt="Amber outlines and granular black space intersecting a violet pixel band" loading="lazy" decoding="async"></a></figure></div></section>
+
+      <a class="contact-link study-return" href="/test/experiments"><span class="contact-label">All experiments</span><svg class="contact-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
+    </article>
+  </section>
+  <section id="about" aria-labelledby="about-heading" hidden>
+    <h1 class="about-line" id="about-heading">A creative studio for things that don't exist&nbsp;yet</h1>
+    <p class="studio-intro">Independent creative studio exploring design, moving image, interactive experiences, emerging visual technologies and everything in between. UK-based and available for projects worldwide.</p>
+    <div class="about-contact">
+      <a class="contact-link" href="mailto:hello@lifeafterlogic.com"><span class="contact-label">Contact</span><svg class="contact-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
+    </div>
+  </section>
 </main>
-<p class="footer">Independent creative studio · Brighton, UK</p>
-<button class="theme" type="button" aria-label="Switch colour theme" title="Switch colour theme">◐</button>
+<button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch to dark mode" title="Switch to dark mode">
+<svg aria-hidden="true" focusable="false" class="icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                </svg>
+                <svg aria-hidden="true" focusable="false" class="icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+</button>
 <script>
-(()=>{const root=document.documentElement,button=document.querySelector('.theme');let saved=null;try{saved=localStorage.getItem('lifeafterlogic-test-theme')}catch(e){}if(saved==='light')root.dataset.theme='light';button.addEventListener('click',()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('lifeafterlogic-test-theme',root.dataset.theme)}catch(e){}})})();
+(function () {
+  const root = document.documentElement;
+  const button = document.getElementById("theme-toggle");
+  function apply(dark) {
+    root.dataset.theme = dark ? "dark" : "light";
+    syncLoaderLogo();
+    document.querySelector('meta[name="theme-color"]').content = dark ? (root.classList.contains("home-route") ? "#030303" : "#000000") : "#ffffff";
+    const label = dark ? "Switch to light mode" : "Switch to dark mode";
+    button.setAttribute("aria-label", label);
+    button.title = label;
+  }
+  let preference = null;
+  try { preference = localStorage.getItem("lifeafterlogic-theme"); } catch (_) {}
+  if (preference !== "dark" && preference !== "light") preference = null;
+  function syncTheme() {
+    apply(preference !== "light");
+    window.dispatchEvent(new Event("lifeafterlogic:theme-change"));
+  }
+  syncTheme();
+  window.addEventListener("lifeafterlogic:route-change", syncTheme);
+  button.addEventListener("click", () => {
+    preference = root.dataset.theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem("lifeafterlogic-theme", preference); } catch (_) {}
+    syncTheme();
+  });
+})();
+</script>
+<script>
+(() => {
+  'use strict';
+  const root = document.documentElement;
+  // Original supplied SVG motion 01 (expansion) and 02 (closure).
+  // Sampled from its 120 fps vector keyframes, preserving both distinct trajectories.
+  // Rows: source frame, box inset, cut left, cut top, inner left, inner bottom, cut right.
+  const opening = [
+    [19,32,56,32,56,56,80],[25,31.882,55.911,31.882,55.911,56.089,80.118],
+    [31,31.458,55.593,31.458,55.593,56.407,80.542],[37,30.618,54.963,30.615,55.012,56.988,81.385],
+    [43,29.19,53.892,29.172,54.18,57.82,82.828],[49,26.919,52.189,26.869,52.994,59.006,85.131],
+    [55,23.534,49.65,23.425,51.381,60.619,88.575],[61,19.173,46.38,18.969,49.634,62.366,93.031],
+    [67,14.78,43.085,14.438,48.56,63.44,97.562],[73,11.147,40.361,10.649,48.33,63.67,101.351],
+    [79,8.349,38.262,7.718,48.36,63.64,104.282],[85,6.21,36.658,5.479,48.368,63.632,106.521],
+    [91,4.564,35.423,3.757,48.332,63.668,108.243],[97,3.289,34.467,2.426,48.275,63.725,109.574],
+    [103,2.302,33.726,1.396,48.212,63.788,110.604],[109,1.543,33.157,.606,48.153,63.847,111.394],
+    [115,.97,32.728,.01,48.102,63.898,111.99],[121,.552,32.414,-.426,48.061,63.939,112.426],
+    [127,.264,32.198,-.726,48.03,63.97,112.726],[133,.087,32.066,-.909,48.01,63.99,112.909],
+    [139,.008,32.006,-.992,48.001,63.999,112.992],[142,0,32,-1,48,64,113]
+  ];
+  // Rows: frame, inset, left elbow x, left arm extent, right elbow x,
+  // right arm lower y, right inner x, right inner y. Endpoints are matched exactly.
+  const closing = [
+    [207,0,32,111.777978,48,63.666137,80,32],[213,0,32.033,110.996,48.011,63.2,80,32.065],
+    [219,0,32.263,109.31,48.086,62.672,80,32.515],[225,0,32.757,106.528,48.247,62.115,80,33.484],
+    [231,0,33.591,102.293,48.52,61.44,80,35.117],[237,.009,34.875,96.034,48.939,60.454,79.993,37.632],
+    [243,.183,36.782,86.814,49.562,58.804,79.863,41.37],[249,.626,39.592,73.546,50.479,56.91,79.531,46.874],
+    [255,1.417,43.676,59.576,51.813,58.851,78.937,54.875],[261,2.678,48.899,53.93,53.518,66.163,77.992,65.108],
+    [267,4.607,53.32,54.224,54.962,73.837,76.545,73.769],[273,7.563,55.65,55.65,55.722,78.334,74.328,78.334],
+    [279,12.199,56.454,56.454,55.985,79.911,70.851,79.911],[285,19.117,56.5,56.5,56,80,65.662,80],
+    [291,25.811,56.5,56.5,56,80,60.642,80],[297,29.573,56.5,56.5,56,80,57.82,80],
+    [303,31.319,56.5,56.5,56,80,56.511,80],[309,31.95,56.5,56.5,56,80,56.037,80],
+    [312,32,56.5,56.5,56,80,56,80]
+  ];
+  const identity = document.querySelector('.identity');
+  const cut = document.getElementById('cut-path');
+  const openShape = document.getElementById('open-shape');
+  const closeShape = document.getElementById('close-shape');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const hover = matchMedia('(any-hover: hover)');
+  const clamp = (n,a,b) => Math.min(b,Math.max(a,n));
+  function sample(rows, progress) {
+    const t = rows[0][0] + clamp(progress,0,1)*(rows[rows.length-1][0]-rows[0][0]);
+    let i = 1;
+    while (i < rows.length-1 && rows[i][0] < t) i++;
+    const a=rows[i-1], b=rows[i], f=(t-a[0])/(b[0]-a[0]);
+    return a.slice(1).map((v,j)=>v+(b[j+1]-v)*f);
+  }
+  const path = points => 'M'+points.map(p=>p.join(',')).join('L')+'Z';
+  const wordmark = document.querySelector('.wordmark');
+  const baselineProbe = wordmark.querySelector('.wordmark-baseline');
+  const symbol = document.getElementById('symbol');
+  function alignWordmark() {
+    const svg = symbol.getBoundingClientRect();
+    const text = wordmark.getBoundingClientRect();
+    const baselineOffset = baselineProbe.getBoundingClientRect().top - text.top;
+    // Closed square extends from y=32 to y=80 in the -4..116 SVG viewBox.
+    // Align the typographic baseline to its lower edge, not the line-box center.
+    // The descender of g naturally falls below this common baseline.
+    const squareBottom = svg.top + svg.height * (84 / 120);
+    const unshiftedTop = svg.top + (svg.height - text.height) / 2;
+    const shift = squareBottom - unshiftedTop - baselineOffset;
+    wordmark.style.setProperty('--baseline-shift', shift.toFixed(4) + 'px');
+    // Match the top of the small TM lettering to the top of the actual wordmark ink.
+    const size = parseFloat(getComputedStyle(wordmark).fontSize);
+    const family = getComputedStyle(wordmark).fontFamily;
+    const context = document.createElement('canvas').getContext('2d');
+    if (context) {
+      context.font = '700 ' + size + 'px ' + family;
+      const main = context.measureText('lifeafterlogic');
+      context.font = '400 ' + (size * .32) + 'px ' + family;
+      const tm = context.measureText('TM');
+      if (Number.isFinite(main.actualBoundingBoxAscent) && Number.isFinite(tm.fontBoundingBoxAscent) && Number.isFinite(tm.fontBoundingBoxDescent) && Number.isFinite(tm.actualBoundingBoxAscent)) {
+        const tmBaseline = (size * .32 + tm.fontBoundingBoxAscent - tm.fontBoundingBoxDescent) / 2;
+        const top = baselineOffset - main.actualBoundingBoxAscent - (tmBaseline - tm.actualBoundingBoxAscent);
+        wordmark.style.setProperty('--tm-top', top.toFixed(4) + 'px');
+      }
+    }
+  }
+  alignWordmark();
+  if (document.fonts) {
+    document.fonts.ready.then(alignWordmark);
+    document.fonts.addEventListener('loadingdone', alignWordmark);
+  }
+  window.addEventListener('resize', alignWordmark, {passive:true});
+  // Both logo instances use the same complete opening and closing motion.
+  function drawSymbol(p, openShape, cut, closeShape) {
+    if (p <= 1) {
+      const [inset,a,b,c,d,e]=sample(opening,p);
+      const size=112-2*inset;
+      openShape.setAttribute('x',inset); openShape.setAttribute('y',inset);
+      openShape.setAttribute('width',size); openShape.setAttribute('height',size);
+      cut.setAttribute('d',path([[a,b],[c,b],[c,a],[112-a,a],[112-a,d],[e,d],[e,112-a],[a,112-a]]));
+      openShape.setAttribute('visibility','visible');
+      closeShape.setAttribute('visibility','hidden');
+    } else {
+      const [x,l,r,u,v,w,z]=sample(closing,p-1), e=112-x, y=80-x;
+      closeShape.setAttribute('d',path([[x,x],[l,x],[l,y],[r,y],[r,e],[x,e]])+' '+path([[u,x],[e,x],[e,v],[w,v],[w,z],[u,z]]));
+      closeShape.setAttribute('visibility','visible');
+      openShape.setAttribute('visibility','hidden');
+    }
+  }
+  function draw(p) {
+    // Follow both the internal folding motion and the outer square contraction.
+    // The fold begins before the outer edge moves, so inset alone lags the logo.
+    const frame = p <= 1 ? sample(opening,p) : sample(closing,p-1);
+    const insetProgress = clamp(frame[0]/32,0,1);
+    const foldProgress = p <= 1
+      ? clamp((frame[1]-32)/24,0,1)
+      : clamp((frame[1]-32)/24.5,0,1);
+    const contraction = .65*foldProgress + .35*insetProgress;
+    // Animate thickness with the same foreground colour as the glyphs.
+    // Never paint the background colour onto the letters.
+    wordmark.style.setProperty('--weight-stroke',(.016*(1-contraction)).toFixed(6)+'em');
+    drawSymbol(p, openShape, cut, closeShape);
+  }
+  let position=1, target=1, raf=0, last=0, over=false, focused=false;
+  let touchMode=false, touchClosed=false, touchPress=false;
+  const coarse = matchMedia('(pointer: coarse)');
+  function tick(time) {
+    const dt=last ? Math.min(50,time-last) : 16.667;
+    last=time;
+    const duration=position>1 || target>1 ? 875 : 1025;
+    const delta=dt/duration;
+    position+=clamp(target-position,-delta,delta);
+    draw(position);
+    if (Math.abs(target-position)>0.000001) raf=requestAnimationFrame(tick);
+    else { position=target; draw(position); raf=0; last=0; }
+  }
+  function sync() {
+    // Touch uses a persistent toggle, not synthetic mouse hover or focus.
+    const want=touchMode?touchClosed:over||focused;
+    if(want) {
+      target=position<1?0:2;
+    } else {
+      if(position>=2) position=0;
+      target=1;
+    }
+    // Explicit taps play the animation; automatic hover respects reduced motion.
+    if(reduced.matches && !touchMode) { if(raf) cancelAnimationFrame(raf); raf=0;last=0;position=target;draw(position); }
+    else if(!raf && position!==target) raf=requestAnimationFrame(tick);
+  }
+  identity.addEventListener('pointerdown',e=>{
+    touchPress=e.pointerType==='touch'||e.pointerType==='pen';
+    if(touchPress){over=focused=false;}
+  });
+  identity.addEventListener('touchstart',()=>{touchPress=true;over=focused=false;},{passive:true});
+  identity.addEventListener('pointercancel',()=>{touchPress=false;});
+  identity.addEventListener('touchcancel',()=>{touchPress=false;});
+  identity.addEventListener('click',e=>{
+    if(e.button!==0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const isTouch=touchPress||e.pointerType==='touch'||e.pointerType==='pen'||e.sourceCapabilities?.firesTouchEvents||(e.detail>0 && !hover.matches && coarse.matches);
+    touchPress=false;
+    if(!isTouch) return;
+    if(!touchMode) touchClosed=false;
+    touchMode=true;
+    over=focused=false;
+    touchClosed=!touchClosed;
+    sync();
+    // The existing route handler still navigates to the homepage.
+  });
+  identity.addEventListener('pointerenter',e=>{
+    if(e.pointerType==='mouse' && hover.matches){touchMode=false;touchClosed=false;over=true;sync();}
+  });
+  identity.addEventListener('pointerleave',e=>{
+    if(e.pointerType==='mouse' && !touchMode){over=false;sync();}
+  });
+  identity.addEventListener('focus',()=>{
+    if(!touchPress && !touchMode && identity.matches(':focus-visible')){focused=true;sync();}
+  });
+  identity.addEventListener('blur',()=>{focused=false;if(!touchMode)sync();});
+  window.addEventListener('blur',()=>{over=focused=false;if(!touchMode)sync();});
+  if(reduced.addEventListener) reduced.addEventListener('change',sync);
+  else if(reduced.addListener) reduced.addListener(sync);
+  draw(1);
+  // Reveal tiles in document order as they enter the viewport, once per page load.
+  let activeGridPage = null, tileObserver = null;
+  const revealedTiles = new WeakSet();
+  function stopTileObserver() {
+    if(tileObserver) tileObserver.disconnect();
+    tileObserver = null;
+    document.querySelectorAll('.reveal-pending').forEach(tile=>tile.classList.remove('reveal-pending'));
+  }
+  function revealTiles(page) {
+    stopTileObserver();
+    // The experiment archive must be visible immediately, without a staggered reveal.
+    if(reduced.matches || !('IntersectionObserver' in window) || page!=='work') return;
+    const tiles = Array.from(document.getElementById(page).querySelectorAll('.project-tile')).filter(tile=>!revealedTiles.has(tile));
+    if(!tiles.length) return;
+    const order = new Map(tiles.map((tile,i)=>[tile,i]));
+    tileObserver = new IntersectionObserver(entries=>{
+      const batch = entries.filter(entry=>entry.isIntersecting && !revealedTiles.has(entry.target))
+        .sort((a,b)=>order.get(a.target)-order.get(b.target));
+      batch.forEach((entry,i)=>{
+        const tile=entry.target;
+        revealedTiles.add(tile);
+        if(tileObserver) tileObserver.unobserve(tile);
+        tile.style.setProperty('--reveal-delay',Math.min(i*75,450)+'ms');
+        tile.classList.remove('reveal-pending');
+        tile.classList.add('reveal-enter');
+        tile.addEventListener('animationend',()=>tile.classList.remove('reveal-enter'),{once:true});
+      });
+    },{threshold:0.01});
+    tiles.forEach(tile=>{tile.classList.add('reveal-pending');tileObserver.observe(tile);});
+  }
+  reduced.addEventListener('change',()=>{
+    if(reduced.matches) stopTileObserver();
+    else if(!document.documentElement.classList.contains('site-loading')) revealTiles(activeGridPage);
+  });
+  // Enable this when the studio has client projects ready to publish.
+  const SHOW_WORK = false;
+  document.getElementById('work-nav').hidden = !SHOW_WORK;
+  const pages=['home','work','experiments','about','gaussian','reset','neural'];
+  const publicPages=pages.filter(page=>page!=='work'||SHOW_WORK);
+  function prioritizeExperimentThumbnails() {
+    for(const image of document.querySelectorAll('#experiments .experiment-thumb img')) {
+      image.setAttribute('fetchpriority','high');
+      image.loading='eager';
+    }
+  }
+  for(const link of document.querySelectorAll('a[href="/test/experiments"]')) {
+    link.addEventListener('pointerenter',prioritizeExperimentThumbnails,{passive:true});
+    link.addEventListener('pointerdown',prioritizeExperimentThumbnails,{passive:true});
+    link.addEventListener('focus',prioritizeExperimentThumbnails);
+  }
+  function route() {
+    const segment=location.pathname.replace(/^\/test(?:\/|$)/,'/').replace(/^\/+|\/+$/g,'').toLowerCase();
+    const hash=location.hash.slice(1).toLowerCase();
+    const requested=/^experiments\/(?:mismemories|unstable-continuity)(?:\.html)?$/.test(segment)?'neural':/^experiments\/reset(?:\.html)?$/.test(segment)?'reset':/^experiments\/matter-of-perspective(?:\.html)?$/.test(segment)?'gaussian':pages.includes(segment.replace(/\.html$/,''))?segment.replace(/\.html$/,''):pages.includes(hash)?hash:'home';
+    const page=publicPages.includes(requested)?requested:'home';
+    root.classList.toggle('home-route',page==='home');
+    if((requested==='work'&&!SHOW_WORK)||segment==='home') history.replaceState(null,'','/test/');
+    if(page==='experiments') prioritizeExperimentThumbnails();
+    for(const id of pages) document.getElementById(id).hidden=id!==page;
+    // Do not expose hidden study image URLs to the speculative preload scanner.
+    // On the study route, restore the exact original sources and dimensions.
+    if(page==='gaussian')for(const image of document.querySelectorAll('#gaussian img[data-route-src]')){
+      image.src=image.dataset.routeSrc;
+      image.removeAttribute('data-route-src');
+    }
+    if(page==='neural'){
+      for(const image of document.querySelectorAll('#neural img[data-route-src]')){
+        image.src=image.dataset.routeSrc;image.removeAttribute('data-route-src');
+      }
+      for(const video of document.querySelectorAll('#neural video[data-poster]')){
+        video.poster=video.dataset.poster;video.removeAttribute('data-poster');
+      }
+    }
+    document.querySelectorAll('nav a').forEach(a=>{
+      if(!a.hidden && a.getAttribute('href')===(page==='home'?'/test/':(page==='gaussian'||page==='reset'||page==='neural')?'/test/experiments':'/test/'+page)) a.setAttribute('aria-current','page');
+      else a.removeAttribute('aria-current');
+    });
+    const seo = {"home":{"title":"LifeAfterLogic","description":"Independent creative studio exploring design, moving image, interactive experiences, emerging visual technologies and everything in between.","path":"/","robots":"index, follow, max-image-preview:large"},"about":{"title":"About — LifeAfterLogic | Independent Creative Technology Studio","description":"LifeAfterLogic is an independent UK-based creative technology studio exploring design, moving image and interactive experiences. Available for projects worldwide.","path":"/about","robots":"index, follow, max-image-preview:large"},"experiments":{"title":"Experiments — LifeAfterLogic","description":"Research and experiments in generative visuals, creative coding, AI-driven motion and interactive technology by LifeAfterLogic.","path":"/experiments","robots":"index, follow, max-image-preview:large"},"work":{"title":"Work — LifeAfterLogic","description":"Selected work by LifeAfterLogic, an independent creative technology studio.","path":"/work","robots":"noindex, follow"},"gaussian":{"title":"Matter of Perspective — LifeAfterLogic","description":"A 60-second moving-image experiment built from footage, per-frame depth maps and a rotating ring of animated point clouds.","path":"/experiments/matter-of-perspective","robots":"index, follow, max-image-preview:large"},"reset":{"title":"Reset — LifeAfterLogic","description":"RESET is an autonomous evolutionary artwork. Digital populations reproduce, mutate and adapt, continuously reorganising a graphic composition through local interactions, inheritance and feedback.","path":"/experiments/reset","robots":"index, follow, max-image-preview:large"},"neural":{"title":"Mismemories — LifeAfterLogic","description":"Mismemories explores the distance between seeing a place and remembering it. A series of generative films in which figures dissolve, streets reconfigure and fragments of architecture return in altered forms.","path":"/experiments/mismemories","robots":"index, follow, max-image-preview:large"}}[page];
+    document.title="lifeafterlogic";
+    document.querySelector('meta[name="description"]').content=seo.description;
+    document.querySelector('meta[name="robots"]').content='noindex, nofollow';
+    document.querySelector('link[rel="canonical"]').href='https://lifeafterlogic.com'+seo.path;
+    for(const prefix of ['og','twitter']) {
+      const attr=prefix==='og'?'property':'name';
+      document.querySelector('meta['+attr+'="'+prefix+':title"]').content=seo.title;
+      document.querySelector('meta['+attr+'="'+prefix+':description"]').content=seo.description;
+    }
+    document.querySelector('meta[property="og:url"]').content='https://lifeafterlogic.com'+seo.path;
+    if(activeGridPage!==page) {
+      activeGridPage=page;
+      if(!document.documentElement.classList.contains('site-loading')) revealTiles(page);
+    }
+    window.dispatchEvent(new CustomEvent('lifeafterlogic:route-change',{detail:{page}}));
+  }
+  document.querySelectorAll('nav a[href^="/"], .identity, .studio-intro a[href^="/"], .experiment-tile, .study-back, .study-return, .study-action').forEach(a=>a.addEventListener('click',e=>{
+    if(e.button!==0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    const href=a.getAttribute('href');
+    if(location.pathname!==href || location.hash) history.pushState(null,'',href);
+    route();
+    window.scrollTo(0,0);
+  }));
+  window.addEventListener('popstate',route);
+  window.addEventListener('hashchange',route);
+  route();
+
+  // Allow the overlay to paint before releasing it, including on cached loads.
+  let loaderStarted = performance.now(), loaderTimer = 0, releaseTimer = 0, loaderCycle = 0;
+  function finishLoader(homeSettleMs = 0) {
+    clearTimeout(loaderTimer);
+    clearTimeout(releaseTimer);
+    const cycle = ++loaderCycle;
+    let released = false;
+    const release = () => {
+      if (cycle !== loaderCycle || released) return;
+      released = true;
+      clearTimeout(releaseTimer);
+      clearTimeout(window.__siteLoaderFailSafe);
+      root.classList.remove('site-loading');
+      if(root.classList.contains('home-route') && new URLSearchParams(location.search).has('perf')) performance.mark('lal-profile:logo-gone');
+      revealTiles(activeGridPage);
+    };
+    // Only a fresh, progressively loaded homepage can request a brief
+    // settling window. A resumed scene or a complete opening has no delay.
+    if (root.classList.contains('home-route')) {
+      const delay = Number.isFinite(homeSettleMs) ? Math.max(0, Math.min(1000, homeSettleMs)) : 0;
+      if (delay && root.classList.contains('site-loading') && !document.hidden) {
+        releaseTimer = window.setTimeout(release, delay);
+      } else release();
+      return;
+    }
+    const remaining = Math.max(0, 2500 - (performance.now() - loaderStarted));
+    releaseTimer = window.setTimeout(() => {
+      if (cycle !== loaderCycle) return;
+      if (document.hidden) return release();
+      // Safari may batch class changes into a single frame.
+      releaseTimer = window.setTimeout(release, 500);
+      requestAnimationFrame(() => requestAnimationFrame(release));
+    }, remaining);
+  }
+  function beginSpatialLoader() {
+    ++loaderCycle;
+    clearTimeout(loaderTimer);
+    clearTimeout(releaseTimer);
+    clearTimeout(window.__siteLoaderFailSafe);
+    if (!root.classList.contains('site-loading')) {
+      loaderStarted = performance.now();
+      root.classList.add('site-loading');
+    }
+    // Release only after spatial-ready confirms a real capture has rendered.
+    // If the CDN is unusually slow, keep the animation up instead of showing black.
+
+  }
+  function readyLoader() {
+    if (root.classList.contains('home-route')) return;
+    Promise.resolve(document.fonts ? document.fonts.ready : undefined).then(() => {
+      if (!root.classList.contains('home-route')) finishLoader();
+    }, finishLoader);
+  }
+  if (new URLSearchParams(location.search).has('perf')) window.addEventListener('lifeafterlogic:startup-stage', event => {
+    console.info('LifeAfterLogic startup:',event.detail);
+  });
+  window.addEventListener('lifeafterlogic:spatial-loading', beginSpatialLoader);
+  window.addEventListener('lifeafterlogic:spatial-ready', event => {
+    if (root.classList.contains('home-route')) finishLoader(event.detail?.settleMs ?? 0);
+  });
+
+  window.addEventListener('lifeafterlogic:route-change', e => {
+    if (e.detail.page !== 'home' && root.classList.contains('site-loading')) finishLoader();
+  });
+  if (document.readyState === 'complete') readyLoader();
+  else window.addEventListener('load', readyLoader, {once:true});
+  window.addEventListener('pageshow', e => { if (e.persisted && !root.classList.contains('home-route')) readyLoader(); });
+  if (!initialHome) loaderTimer = window.setTimeout(() => {
+    if (!root.classList.contains('home-route')) finishLoader();
+  }, 30000);
+})();
+</script>
+<script>
+function loadHomeViewer() {
+  if (!document.getElementById('home').hidden) {
+    window.removeEventListener('lifeafterlogic:route-change', loadHomeViewer);
+    import('/test/spatial-home.js?v=touch-frame-pacing-21').catch(error => {
+      console.error('Homepage viewer failed to load',error);
+      if(!document.getElementById('home').hidden) {
+        window.dispatchEvent(new CustomEvent('lifeafterlogic:spatial-stalled',{detail:{message:'The 3D viewer could not start. Check your connection and refresh to try again.'}}));
+        const box=document.getElementById('spatial-error');
+        if(box){box.textContent='The 3D viewer could not load. Please refresh to try again.';box.hidden=false;}
+      }
+    });
+  }
+}
+window.addEventListener('lifeafterlogic:route-change', loadHomeViewer);
+loadHomeViewer();
+</script>
+<script type="module">
+function loadExperimentMedia() {
+  if (document.getElementById('experiments').hidden && document.getElementById('gaussian').hidden && document.getElementById('neural').hidden) return;
+  import('/test/experiment-media.js?v=r2-films-2');
+  if(!document.getElementById('neural').hidden)import('/test/neural-media.js?v=r2-films-2').catch(error=>console.error('Mismemories media failed to initialise',error));
+}
+window.addEventListener('lifeafterlogic:route-change', loadExperimentMedia);
+loadExperimentMedia();
+</script>
+<script src="/test/experiment-titles.js?v=7" defer></script>
+<script type="module">
+function loadResetMedia(){
+  if(!document.getElementById('reset').hidden)import('/test/reset-final-media.js?v=reset-v04-final-01').catch(error=>console.error('RESET failed to initialise',error));
+}
+window.addEventListener('lifeafterlogic:route-change',loadResetMedia);
+loadResetMedia();
+</script>
+<script id="adaptive-header-scroll">
+(()=>{
+  const header=document.querySelector('.header');
+  if(!header)return;
+  let frame=0,previous=-1;
+  function update(){
+    frame=0;
+    const y=document.documentElement.classList.contains('home-route')?0:Math.max(0,window.scrollY||0);
+    const progress=Math.min(1,y/220);
+    const eased=progress*progress*(3-2*progress);
+    const opacity=Math.round((1-.35*eased)*1000)/1000;
+    if(opacity===previous)return;
+    previous=opacity;
+    header.style.setProperty('--adaptive-header-opacity',String(opacity));
+    header.toggleAttribute('data-adaptive-scrolled',opacity<1);
+  }
+  function schedule(){if(!frame)frame=requestAnimationFrame(update)}
+  window.addEventListener('scroll',schedule,{passive:true});
+  window.addEventListener('pageshow',schedule);
+  window.addEventListener('lifeafterlogic:route-change',schedule);
+  update();
+})();
 </script>
 </body>
 </html>

@@ -50,7 +50,7 @@ export async function readPly(file,limit=300000,cleanup=true,coreOnly=false){
  if(!coreOnly && clean.opacity.length<count*.55)return result;
  return {...result,...clean,count:clean.opacity.length,removed:count-clean.opacity.length};
 }
-export function makeGaussian(THREE,data,orientation="x-flip",splatSize=1,opacityBoost=1){
+export function prepareGaussianData(data,splatSize=1,opacityBoost=1){
  const {pos,scales,rots,colors,opacity,count,center,span}=data;
  const width=1024,height=Math.ceil(count/width),texels=width*height*4;
  const a=new Float32Array(texels),b=new Float32Array(texels),c=new Float32Array(texels),d=new Float32Array(texels);
@@ -66,6 +66,12 @@ export function makeGaussian(THREE,data,orientation="x-flip",splatSize=1,opacity
   a[k+3]=Math.min(1,opacity[i]*opacityBoost);
   c[k+3]=rots[k+3];d[k+3]=1;
  }
+ return {width,height,count,a,b,c,d};
+}
+export function makeGaussian(THREE,data,orientation="x-flip",splatSize=1,opacityBoost=1){
+ return makePreparedGaussian(THREE,prepareGaussianData(data,splatSize,opacityBoost),orientation);
+}
+export function makePreparedGaussian(THREE,{width,height,count,a,b,c,d},orientation="x-flip"){
  const texture=arr=>{const t=new THREE.DataTexture(arr,width,height,THREE.RGBAFormat,THREE.FloatType);t.minFilter=t.magFilter=THREE.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;return t;};
  const textures=[a,b,c,d].map(texture);
  const geo=new THREE.InstancedBufferGeometry();

@@ -5,7 +5,8 @@ names=["highercar","underground","highstreet","citydreamer","sidetrack","upresun
 with tempfile.TemporaryDirectory() as tmp:
     for name in names:
         src=pathlib.Path(tmp)/f"{name}.mp4"
-        subprocess.run(["curl","-fL","--retry","2","--max-time","120","-o",str(src),f"https://media.tyronemoreno.com/motion/{name}-web.mp4"],check=True)
+        base = "https://media.tyronemoreno.com/motion/" if name == "citydreamer" else "https://lifeafterlogic.com/media/experiments/"
+        subprocess.run(["curl","-fL","--retry","2","--max-time","120","-o",str(src),f"{base}{name}-web.mp4"],check=True)
         dur=float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","default=nw=1:nk=1",str(src)]))
         old=Image.open(root/f"{name}.webp").convert("RGB").resize((96,96))
         candidates=[]

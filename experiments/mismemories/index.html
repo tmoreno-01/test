@@ -1,38 +1,48 @@
 <!doctype html>
 <html lang="en-GB">
 <head>
-<base href="/test/">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- SEO metadata: regenerate route snapshots after editing with node scripts/render-routes.mjs. -->
-<meta name="description" content="A series of synthetic recollections of urban life. Crowds, traffic and architecture slip between recognition and abstraction, as though a city were being remembered rather than recorded. Familiar forms surface, fracture and disappear, leaving behind the sensation of a place that never quite existed.">
+<meta name="description" content="Mismemories explores the distance between seeing a place and remembering it. A series of generative films in which figures dissolve, streets reconfigure and fragments of architecture return in altered forms.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://lifeafterlogic.com/experiments/mismemories">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="LifeAfterLogic">
 <meta property="og:locale" content="en_GB">
 <meta property="og:title" content="Mismemories — LifeAfterLogic">
-<meta property="og:description" content="A series of synthetic recollections of urban life. Crowds, traffic and architecture slip between recognition and abstraction, as though a city were being remembered rather than recorded. Familiar forms surface, fracture and disappear, leaving behind the sensation of a place that never quite existed.">
+<meta property="og:description" content="Mismemories explores the distance between seeing a place and remembering it. A series of generative films in which figures dissolve, streets reconfigure and fragments of architecture return in altered forms.">
 <meta property="og:url" content="https://lifeafterlogic.com/experiments/mismemories">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Mismemories — LifeAfterLogic">
-<meta name="twitter:description" content="A series of synthetic recollections of urban life. Crowds, traffic and architecture slip between recognition and abstraction, as though a city were being remembered rather than recorded. Familiar forms surface, fracture and disappear, leaving behind the sensation of a place that never quite existed.">
+<meta name="twitter:description" content="Mismemories explores the distance between seeing a place and remembering it. A series of generative films in which figures dissolve, streets reconfigure and fragments of architecture return in altered forms.">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://lifeafterlogic.com/#studio","name":"LifeAfterLogic","alternateName":"lifeafterlogic","url":"https://lifeafterlogic.com/","logo":"https://lifeafterlogic.com/favicon.svg","description":"Independent creative studio exploring design, moving image, interactive experiences, emerging visual technologies and everything in between.","email":"hello@lifeafterlogic.com","address":{"@type":"PostalAddress","addressLocality":"Brighton","addressCountry":"GB"},"sameAs":["https://www.instagram.com/lifeafterlogic/"]},{"@type":"WebSite","@id":"https://lifeafterlogic.com/#website","name":"LifeAfterLogic","url":"https://lifeafterlogic.com/","inLanguage":"en-GB","publisher":{"@id":"https://lifeafterlogic.com/#studio"}}]}</script>
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#000000">
 <style>html{background:#000;color-scheme:dark}html[data-theme="light"]{background:#fff;color-scheme:light}html.home-route[data-theme="dark"]{background:#030303}</style>
 <script>
-const initialPath = location.pathname.replace(/^\/+|\/+$/g, "").toLowerCase().replace(/^test(?:\/|$)/, "");
-const initialRoute = initialPath || location.hash.slice(1).toLowerCase();
-const initialHome = !["about","experiments","about.html","experiments.html","experiments/matter-of-perspective","experiments/matter-of-perspective.html","experiments/mismemories","experiments/mismemories.html","experiments/unstable-continuity","experiments/unstable-continuity.html","experiments/reset","experiments/reset.html"].includes(initialRoute);
+const initialRoute = location.pathname.replace(/^\/test(?:\/|$)/,'/').replace(/^\/+|\/+$/g, "").toLowerCase() || location.hash.slice(1).toLowerCase();
+const initialHome = !["about","experiments","about.html","experiments.html","experiments/matter-of-perspective","experiments/matter-of-perspective.html","experiments/reset","experiments/reset.html","reset","experiments/mismemories","experiments/mismemories.html","experiments/unstable-continuity","experiments/unstable-continuity.html","neural"].includes(initialRoute);
 document.documentElement.classList.toggle("home-route", initialHome);
+// Direct archive visits should request the tile before the body is parsed.
+if (/^experiments(?:\.html)?$/.test(initialRoute)) {
+  const thumbnail = document.createElement("link");
+  thumbnail.rel = "preload";
+  thumbnail.as = "image";
+  thumbnail.href = "/test/media/matter-of-perspective/tile.webp";
+  thumbnail.setAttribute("fetchpriority", "high");
+  document.head.appendChild(thumbnail);
+}
 let initialTheme = null;
 try { initialTheme = localStorage.getItem("lifeafterlogic-theme"); } catch (_) {}
 document.documentElement.dataset.theme = initialTheme === "light" ? "light" : "dark";
 document.querySelector('meta[name="theme-color"]').content = initialTheme === "light" ? "#ffffff" : initialHome ? "#030303" : "#000000";
 document.documentElement.classList.add("site-loading");
-// Fail open even if a script or remote asset never resolves.
-window.__siteLoaderFailSafe = window.setTimeout(() => document.documentElement.classList.remove("site-loading"), 32000);
+// Keep the native loader visible until the first real Gaussian frame is ready.
+// A slow first capture must never reveal an empty black stage.
+window.__siteLoaderFailSafe = initialHome ? 0 : window.setTimeout(() => {
+  document.documentElement.classList.remove("site-loading");
+}, 32000);
 </script>
 <title>Mismemories — LifeAfterLogic</title>
 <script type="importmap">
@@ -46,19 +56,39 @@ window.__siteLoaderFailSafe = window.setTimeout(() => document.documentElement.c
 </script>
 <script>
 if (initialHome) {
-  const lumaConnection = document.createElement('link');
-  lumaConnection.rel = 'preconnect';
-  lumaConnection.href = 'https://lumalabs.ai';
-  lumaConnection.crossOrigin = 'anonymous';
-  document.head.append(lumaConnection);
+  for (const origin of ['https://unpkg.com','https://lumalabs.ai']) {
+    const connection = document.createElement('link');
+    connection.rel = 'preconnect';
+    connection.href = origin;
+    connection.crossOrigin = 'anonymous';
+    document.head.append(connection);
+  }
   const imports = JSON.parse(document.querySelector('script[type="importmap"]').textContent).imports;
-  for (const href of ['/test/spatial-home.js?v=refresh-layout-3', imports.three, imports['three/addons/'] + 'controls/OrbitControls.js', imports['@lumaai/luma-web']]) {
+  for (const href of ['/test/spatial-home.js?v=touch-frame-pacing-21', imports.three, imports['three/addons/'] + 'controls/OrbitControls.js', imports['@lumaai/luma-web']]) {
     const link = document.createElement('link');
     link.rel = 'modulepreload';
     link.href = href;
     link.crossOrigin = 'anonymous';
     document.head.append(link);
   }
+  // Begin real module imports in the head, not after the body and route
+  // scripts have parsed. This also works when Safari ignores modulepreload.
+  const profileStartup = new URLSearchParams(location.search).has('perf');
+  const profileImport = (name, specifier) => {
+    const promise = import(specifier);
+    if(!profileStartup) return promise;
+    return promise.then(module => {
+      performance.mark('lal-profile:'+name);
+      return module;
+    });
+  };
+  if(profileStartup) performance.mark('lal-profile:imports-start');
+  window.__homeViewerDependencies = Promise.all([
+    profileImport('three-ready','three'),
+    profileImport('controls-ready','three/addons/controls/OrbitControls.js'),
+    profileImport('luma-ready','@lumaai/luma-web')
+  ]);
+  window.__homeViewerDependencies.catch(() => {});
 }
 </script>
 
@@ -87,7 +117,7 @@ button { font: inherit; }
 .header {
   position: sticky; top: 0; z-index: 1000; background: var(--page-bg);
   display: grid; grid-template-columns: 1fr auto; align-items: center;
-  column-gap: 36px; padding: 18px var(--gutter) 18.75px;
+  column-gap: 36px; padding: 12.06px var(--gutter) 12.58px;
 }
 .identity { display: inline-flex; align-items: center; gap: 12px; justify-self: start; }
 .mark { appearance: none; border: 0; background: transparent; padding: 0; width: 44px; height: 44px; display: grid; place-items: center; color: inherit; cursor: pointer; touch-action: manipulation; }
@@ -134,7 +164,7 @@ section[hidden], nav a[hidden] { display: none; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 960px) { .project-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 600px) {
-  .header { grid-template-columns: 1fr; row-gap: 4px; padding: 10px var(--gutter) 11px; }
+  .header { grid-template-columns: 1fr; row-gap: 4px; padding: 2.2px var(--gutter) 2.45px; }
   .identity { gap: 11px; }
   .mark { width: 40px; height: 40px; }
   .mark svg { width: 34.2px; height: 34.2px; }
@@ -410,9 +440,7 @@ html:has(#experiments:not([hidden])),html:has(#gaussian:not([hidden])),html:has(
 }
 
 </style>
-
-
-<style id="test-mismemories">/* Mismemories — shared experiment layout; only the media grids are project-specific. */
+<style id="mismemories-production">/* Mismemories — shared experiment layout; only the media grids are project-specific. */
 #neural .study-heading{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--gutter);align-items:end}
 #neural .study-heading h1{font-size:clamp(38px,6.1vw,104px);letter-spacing:-.065em}
 #neural .study-summary{max-width:60ch;justify-self:end}
@@ -451,8 +479,8 @@ html:has(#experiments:not([hidden])),html:has(#gaussian:not([hidden])),html:has(
 #neural .mismemories-variations{margin-top:var(--tile-gap)}
 #neural .neural-portrait{aspect-ratio:9/16;overflow:hidden;background:#080808}
 #neural .neural-landscape{overflow:hidden}
-@media(min-width:761px){#gaussian .study-heading,#reset .study-heading,#neural .study-heading{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#gaussian .study-summary,#reset .study-summary,#neural .study-summary{justify-self:end;width:min(100%,60ch)}}
-@media(max-width:760px){#gaussian .study-heading,#reset .study-heading,#neural .study-heading{grid-template-columns:1fr}#gaussian .study-summary,#reset .study-summary,#neural .study-summary{justify-self:start;width:auto}}
+@media(min-width:761px){#neural .study-heading{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#neural .study-summary{justify-self:end;width:min(100%,60ch)}}
+@media(max-width:760px){#neural .study-heading{grid-template-columns:1fr}#neural .study-summary{justify-self:start;width:auto}}
 html:has(#neural:not([hidden])){--gutter:max(18px,2.45vw);--tile-gap:max(5px,.65vw)}
 </style>
 <style id="mismemories-four-film-collage">
@@ -506,8 +534,8 @@ html:has(#neural:not([hidden])){--gutter:max(18px,2.45vw);--tile-gap:max(5px,.65
  #reset .reset-selected[data-gallery-version="stills-process-split"] .reset-still-grid figure:nth-child(4){grid-column:2;grid-row:2}
 }
 </style>
-<style id="adaptive-header-test">
-/* Test only: a stable header that gently reveals the artwork beneath it. */
+<style id="adaptive-header">
+/* A stable header that gently reveals the artwork beneath it. */
 :root{--adaptive-header-rgb:255,255,255}
 :root[data-theme="dark"]{--adaptive-header-rgb:0,0,0}
 :root:not(.home-route) .header[data-adaptive-scrolled]{
@@ -579,7 +607,7 @@ syncLoaderLogo();
     <div class="project-grid experiment-grid" aria-label="Experiments">
       <a class="project-tile experiment-tile" href="/test/experiments/matter-of-perspective" aria-label="Matter of Perspective, experiment 001">
         <div class="experiment-thumb" id="gaussian-thumb">
-          <img id="gaussian-cover" alt="A brightly coloured fragment faces a suspended yellow point cloud" width="960" height="600">
+          <img id="gaussian-cover" src="/test/media/matter-of-perspective/tile.webp" loading="eager" decoding="async" fetchpriority="low" alt="A brightly coloured fragment faces a suspended yellow point cloud" width="960" height="600">
           <div class="media-placeholder" aria-hidden="true"></div>
         </div>
         <div class="experiment-tile-label"><span>Matter of Perspective</span><span>2026</span></div>
@@ -592,7 +620,6 @@ syncLoaderLogo();
         <div class="experiment-thumb"><img class="loaded" src="/test/media/mismemories-studies/frame-01.webp" alt="Pedestrians and traffic dissolving into fragments in the main Mismemories film" width="1250" height="702" loading="eager" decoding="async"></div>
         <div class="experiment-tile-label"><span>Mismemories</span><span>2026</span></div>
       </a>
-
     </div>
   </section>
   <section id="gaussian" aria-labelledby="gaussian-heading" hidden>
@@ -609,12 +636,12 @@ syncLoaderLogo();
       
       <div class="study-gallery-heading"><h2>Film stills</h2></div>
       <div class="film-collage" aria-label="Selected frames from Matter of Perspective">
-        <img src="/test/media/matter-of-perspective/still-yellow-1920.webp" alt="A yellow passage opens onto a narrow bridge of floating points" width="1920" height="1080" loading="lazy" decoding="async">
-        <img src="/test/media/matter-of-perspective/still-green-1920.webp" alt="A green path cuts diagonally across layers of foliage" width="1920" height="1080" loading="lazy" decoding="async">
-        <img src="/test/media/matter-of-perspective/still-red-1920.webp" alt="A pale torn surface frames a red awning on the right" width="1920" height="1080" loading="lazy" decoding="async">
+        <img data-route-src="/test/media/matter-of-perspective/still-yellow-1920.webp" alt="A yellow passage opens onto a narrow bridge of floating points" width="1920" height="1080" loading="lazy" decoding="async">
+        <img data-route-src="/test/media/matter-of-perspective/still-green-1920.webp" alt="A green path cuts diagonally across layers of foliage" width="1920" height="1080" loading="lazy" decoding="async">
+        <img data-route-src="/test/media/matter-of-perspective/still-red-1920.webp" alt="A pale torn surface frames a red awning on the right" width="1920" height="1080" loading="lazy" decoding="async">
       </div>
       <div class="study-gallery-heading"><h2>Inside the studio</h2></div>
-      <div class="study-gallery" id="gaussian-gallery" aria-label="Two views of the ring in the scene editor"><figure><img src="/test/media/matter-of-perspective/process-01.webp" width="1800" height="982" loading="lazy" alt="Side view of overlapping point clouds with individual scene controls open"><figcaption>From the side, painted walls overlap. Each clip has its own scale, dot size and rotation.</figcaption></figure><figure><img src="/test/media/matter-of-perspective/process-02.webp" width="1800" height="992" loading="lazy" alt="Oblique overhead view of the ring with the alignment panel open"><figcaption>Seen from above, the space between clips becomes visible.</figcaption></figure></div>
+      <div class="study-gallery" id="gaussian-gallery" aria-label="Two views of the ring in the scene editor"><figure><img data-route-src="/test/media/matter-of-perspective/process-01.webp" width="1800" height="982" loading="lazy" alt="Side view of overlapping point clouds with individual scene controls open"><figcaption>From the side, painted walls overlap. Each clip has its own scale, dot size and rotation.</figcaption></figure><figure><img data-route-src="/test/media/matter-of-perspective/process-02.webp" width="1800" height="992" loading="lazy" alt="Oblique overhead view of the ring with the alignment panel open"><figcaption>Seen from above, the space between clips becomes visible.</figcaption></figure></div>
       
 
       <div class="study-process"><h2>Process</h2><div><p>Reconstruction begins with two textures for each frame of footage, one for colour and one for depth. A WebGL vertex shader takes each sampled pixel’s position, its depth and the camera intrinsics to calculate a point in 3D. The corresponding colour pixel supplies the colour of the point.</p><p>During rendering, the GPU draws each point as a soft-edged disc. Its diameter on screen depends on the spacing between samples, the scene scale and the distance to the render camera. Seen from the original viewpoint, neighbouring discs overlap to reconstruct the image. From an oblique angle, foreground paint and distant foliage separate in depth, exposing areas the footage never captured.</p><p>Each clip has its own position, rotation and scale within the ring. The clips play simultaneously, so a single virtual camera can frame movement from several recordings in the same shot.</p></div></div>
@@ -627,12 +654,12 @@ syncLoaderLogo();
         <div><a class="study-back" href="/test/experiments">Experiments <span aria-hidden="true">/</span> 003</a><h1 id="neural-heading">Mismemories</h1></div>
         <div class="study-summary"><div class="study-meta">2026</div><p>Mismemories explores the distance between seeing a place and remembering it. In a series of generative films, the familiar rhythms of urban life unravel: figures dissolve, streets reconfigure and fragments of architecture return in altered forms. What remains is the impression of a city that feels recognisable but has never existed.</p></div>
       </div>
-      <div class="study-hero neural-hero"><video class="neural-video" id="neural-hero-film" data-source="https://lifeafterlogic.com/media/experiments/FINAL_02_A1111_seed731_300f_1280x720_prob3_website_720p.mp4" data-mobile="https://lifeafterlogic.com/media/experiments/phone/mismemories-hero.mp4" data-r2-key="experiments/FINAL_02_A1111_seed731_300f_1280x720_prob3_website_720p.mp4" poster="/test/media/mismemories-studies/new-hero.webp" muted loop playsinline controls preload="none" aria-label="City reflections"></video></div>
+      <div class="study-hero neural-hero"><video class="neural-video" id="neural-hero-film" data-source="https://lifeafterlogic.com/media/experiments/FINAL_02_A1111_seed731_300f_1280x720_prob3_website_720p.mp4" data-mobile="https://lifeafterlogic.com/media/experiments/phone/mismemories-hero.mp4" data-r2-key="experiments/FINAL_02_A1111_seed731_300f_1280x720_prob3_website_720p.mp4" data-poster="/test/media/mismemories-studies/new-hero.webp" muted loop playsinline controls preload="none" aria-label="City reflections"></video></div>
       <div class="mismemories-variations" aria-label="Selected films">
-        <figure><div class="neural-landscape"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/FINAL_01_RTNVE_seed114_300f_1280x720_prob3_website_720p.mp4" data-mobile="https://lifeafterlogic.com/media/experiments/phone/mismemories-sidetrack-02.mp4" data-r2-key="experiments/FINAL_01_RTNVE_seed114_300f_1280x720_prob3_website_720p.mp4" poster="/test/media/mismemories-studies/new-01b.webp" muted loop playsinline controls preload="none" aria-label="Sidetrack — final neural study"></video></div></figure>
-        <figure><div class="neural-landscape"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/FINAL_01_A1111_seed114_300f_1280x720_prob3_website_720p.mp4" data-mobile="https://lifeafterlogic.com/media/experiments/phone/mismemories-sidetrack-01.mp4" data-r2-key="experiments/FINAL_01_A1111_seed114_300f_1280x720_prob3_website_720p.mp4" poster="/test/media/mismemories-studies/new-01a.webp" muted loop playsinline controls preload="none" aria-label="Sidetrack — final study one"></video></div></figure>
-        <figure><div class="neural-landscape"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/upresunderground-web.mp4" data-mobile="https://lifeafterlogic.com/media/experiments/phone/upresunderground-mobile.mp4" poster="/test/media/unstable-continuity/upresunderground.webp" muted loop playsinline controls preload="none" aria-label="Underground — widescreen study"></video></div></figure>
-        <figure><div class="neural-landscape"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/regional-hq.mp4" data-mobile="https://lifeafterlogic.com/media/experiments/phone/mismemories-regional.mp4" data-r2-key="experiments/regional-hq.mp4" poster="/test/media/mismemories-studies/regional.webp" muted loop playsinline controls preload="none" aria-label="Regional — neural motion study"></video></div></figure>
+        <figure><div class="neural-landscape"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/FINAL_01_RTNVE_seed114_300f_1280x720_prob3_website_720p.mp4" data-mobile="https://lifeafterlogic.com/media/experiments/phone/mismemories-sidetrack-02.mp4" data-r2-key="experiments/FINAL_01_RTNVE_seed114_300f_1280x720_prob3_website_720p.mp4" data-poster="/test/media/mismemories-studies/new-01b.webp" muted loop playsinline controls preload="none" aria-label="Sidetrack — final neural study"></video></div></figure>
+        <figure><div class="neural-landscape"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/FINAL_01_A1111_seed114_300f_1280x720_prob3_website_720p.mp4" data-mobile="https://lifeafterlogic.com/media/experiments/phone/mismemories-sidetrack-01.mp4" data-r2-key="experiments/FINAL_01_A1111_seed114_300f_1280x720_prob3_website_720p.mp4" data-poster="/test/media/mismemories-studies/new-01a.webp" muted loop playsinline controls preload="none" aria-label="Sidetrack — final study one"></video></div></figure>
+        <figure><div class="neural-landscape"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/upresunderground-web.mp4" data-mobile="https://lifeafterlogic.com/media/experiments/phone/upresunderground-mobile.mp4" data-poster="/test/media/unstable-continuity/upresunderground.webp" muted loop playsinline controls preload="none" aria-label="Underground — widescreen study"></video></div></figure>
+        <figure><div class="neural-landscape"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/regional-hq.mp4" data-mobile="https://lifeafterlogic.com/media/experiments/phone/mismemories-regional.mp4" data-r2-key="experiments/regional-hq.mp4" data-poster="/test/media/mismemories-studies/regional.webp" muted loop playsinline controls preload="none" aria-label="Regional — neural motion study"></video></div></figure>
       </div>
       <div class="study-process"><h2>Process</h2><div>
         <p>Developed through ongoing research into neural video, Mismemories begins with noise rather than recorded footage. Images are synthesised across overlapping temporal windows, allowing forms to carry traces of their previous states as new ones emerge.</p>
@@ -641,23 +668,23 @@ syncLoaderLogo();
       </div></div>
       <div class="study-gallery-heading"><h2>Motion studies</h2></div>
       <div class="mismemories-portraits" aria-label="Earlier portrait films">
-        <figure><div class="neural-portrait"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/highercar-web.mp4" data-mobile="https://lifeafterlogic.com/media/experiments/phone/highercar-mobile.mp4" poster="/test/media/unstable-continuity/highercar.webp" muted loop playsinline controls preload="none" aria-label="Highercar — neural motion study"></video></div></figure>
-        <figure><div class="neural-portrait"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/underground-web.mp4" data-mobile="https://lifeafterlogic.com/media/experiments/phone/underground-mobile.mp4" poster="/test/media/unstable-continuity/underground.webp" muted loop playsinline controls preload="none" aria-label="Underground — neural motion study"></video></div></figure>
-        <figure><div class="neural-portrait"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/highstreet-web.mp4" data-mobile="https://lifeafterlogic.com/media/experiments/phone/highstreet-mobile.mp4" poster="/test/media/unstable-continuity/highstreet.webp" muted loop playsinline controls preload="none" aria-label="High Street — neural motion study"></video></div></figure>
-        <figure><div class="neural-portrait"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/sidetrack-web.mp4" data-mobile="https://lifeafterlogic.com/media/experiments/phone/sidetrack-mobile.mp4" poster="/test/media/unstable-continuity/sidetrack.webp" muted loop playsinline controls preload="none" aria-label="Sidetrack — neural motion study"></video></div></figure>
+        <figure><div class="neural-portrait"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/highercar-web.mp4" data-mobile="https://lifeafterlogic.com/media/experiments/phone/highercar-mobile.mp4" data-poster="/test/media/unstable-continuity/highercar.webp" muted loop playsinline controls preload="none" aria-label="Highercar — neural motion study"></video></div></figure>
+        <figure><div class="neural-portrait"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/underground-web.mp4" data-mobile="https://lifeafterlogic.com/media/experiments/phone/underground-mobile.mp4" data-poster="/test/media/unstable-continuity/underground.webp" muted loop playsinline controls preload="none" aria-label="Underground — neural motion study"></video></div></figure>
+        <figure><div class="neural-portrait"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/highstreet-web.mp4" data-mobile="https://lifeafterlogic.com/media/experiments/phone/highstreet-mobile.mp4" data-poster="/test/media/unstable-continuity/highstreet.webp" muted loop playsinline controls preload="none" aria-label="High Street — neural motion study"></video></div></figure>
+        <figure><div class="neural-portrait"><video class="neural-video" data-source="https://lifeafterlogic.com/media/experiments/sidetrack-web.mp4" data-mobile="https://lifeafterlogic.com/media/experiments/phone/sidetrack-mobile.mp4" data-poster="/test/media/unstable-continuity/sidetrack.webp" muted loop playsinline controls preload="none" aria-label="Sidetrack — neural motion study"></video></div></figure>
       </div>
       <div class="study-gallery-heading"><h2>Stills</h2></div>
       <div class="neural-stills mismemories-stills" aria-label="Selected film frames">
-        <figure><img src="/test/media/mismemories-studies/frame-01.webp" alt="Urban fragments, selected film frame" loading="lazy" decoding="async"></figure>
-        <figure><img src="/test/media/mismemories-studies/frame-02.webp" alt="Traffic and fragmented urban imagery" loading="lazy" decoding="async"></figure>
-        <figure><img src="/test/media/mismemories-studies/frame-03.webp" alt="Figure and architectural detail" loading="lazy" decoding="async"></figure>
-        <figure><img src="/test/media/mismemories-studies/frame-04.webp" alt="Shifting structures and street forms" loading="lazy" decoding="async"></figure>
-        <figure><img src="/test/media/unstable-continuity/underground.webp" alt="A dense crowd of overlapping faces and fragmented bodies from Underground" width="900" height="1600" loading="lazy" decoding="async"></figure>
+        <figure><img data-route-src="/test/media/mismemories-studies/frame-01.webp" alt="Urban fragments, selected film frame" loading="lazy" decoding="async"></figure>
+        <figure><img data-route-src="/test/media/mismemories-studies/frame-02.webp" alt="Traffic and fragmented urban imagery" loading="lazy" decoding="async"></figure>
+        <figure><img data-route-src="/test/media/mismemories-studies/frame-03.webp" alt="Figure and architectural detail" loading="lazy" decoding="async"></figure>
+        <figure><img data-route-src="/test/media/mismemories-studies/frame-04.webp" alt="Shifting structures and street forms" loading="lazy" decoding="async"></figure>
+        <figure><img data-route-src="/test/media/unstable-continuity/underground.webp" alt="A dense crowd of overlapping faces and fragmented bodies from Underground" width="900" height="1600" loading="lazy" decoding="async"></figure>
       </div>
       <a class="contact-link study-return" href="/test/experiments"><span class="contact-label">All experiments</span><svg class="contact-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
     </article>
   </section>
-  <section id="reset" aria-labelledby="reset-heading">
+  <section id="reset" aria-labelledby="reset-heading" hidden>
     <article class="study reset-study">
       <div class="study-heading"><div><a class="study-back" href="/test/experiments">Experiments <span aria-hidden="true">/</span> 002</a><h1 id="reset-heading">Reset</h1></div><div class="study-summary"><div class="study-meta">2026</div><p>RESET treats composition as a process rather than a fixed outcome. A custom evolutionary engine couples graphic structures with populations of digital agents whose movement patterns evolve through inheritance, recombination and mutation. Form, colour and rhythm emerge through these processes, competition and feedback. Each refresh initiates a new system with no predetermined final state.</p></div></div>
       <div class="study-hero reset-stage" id="reset-stage"><div class="reset-stage-placeholder" aria-hidden="true"></div></div>
@@ -924,7 +951,8 @@ syncLoaderLogo();
   }
   function revealTiles(page) {
     stopTileObserver();
-    if(reduced.matches || !('IntersectionObserver' in window) || (page!=='work' && page!=='experiments')) return;
+    // The experiment archive must be visible immediately, without a staggered reveal.
+    if(reduced.matches || !('IntersectionObserver' in window) || page!=='work') return;
     const tiles = Array.from(document.getElementById(page).querySelectorAll('.project-tile')).filter(tile=>!revealedTiles.has(tile));
     if(!tiles.length) return;
     const order = new Map(tiles.map((tile,i)=>[tile,i]));
@@ -950,24 +978,50 @@ syncLoaderLogo();
   // Enable this when the studio has client projects ready to publish.
   const SHOW_WORK = false;
   document.getElementById('work-nav').hidden = !SHOW_WORK;
-  const pages=['home','work','experiments','about','gaussian','neural','reset'];
+  const pages=['home','work','experiments','about','gaussian','reset','neural'];
   const publicPages=pages.filter(page=>page!=='work'||SHOW_WORK);
+  function prioritizeExperimentThumbnails() {
+    for(const image of document.querySelectorAll('#experiments .experiment-thumb img')) {
+      image.setAttribute('fetchpriority','high');
+      image.loading='eager';
+    }
+  }
+  for(const link of document.querySelectorAll('a[href="/test/experiments"]')) {
+    link.addEventListener('pointerenter',prioritizeExperimentThumbnails,{passive:true});
+    link.addEventListener('pointerdown',prioritizeExperimentThumbnails,{passive:true});
+    link.addEventListener('focus',prioritizeExperimentThumbnails);
+  }
   function route() {
-    const segment=location.pathname.replace(/^\/+|\/+$/g,'').toLowerCase().replace(/^test(?:\/|$)/,'');
+    const segment=location.pathname.replace(/^\/test(?:\/|$)/,'/').replace(/^\/+|\/+$/g,'').toLowerCase();
     const hash=location.hash.slice(1).toLowerCase();
-    const requested=/^experiments\/reset(?:\.html)?$/.test(segment)?'reset':/^experiments\/(?:mismemories|unstable-continuity)(?:\.html)?$/.test(segment)?'neural':/^experiments\/matter-of-perspective(?:\.html)?$/.test(segment)?'gaussian':pages.includes(segment.replace(/\.html$/,''))?segment.replace(/\.html$/,''):pages.includes(hash)?hash:'home';
+    const requested=/^experiments\/(?:mismemories|unstable-continuity)(?:\.html)?$/.test(segment)?'neural':/^experiments\/reset(?:\.html)?$/.test(segment)?'reset':/^experiments\/matter-of-perspective(?:\.html)?$/.test(segment)?'gaussian':pages.includes(segment.replace(/\.html$/,''))?segment.replace(/\.html$/,''):pages.includes(hash)?hash:'home';
     const page=publicPages.includes(requested)?requested:'home';
     root.classList.toggle('home-route',page==='home');
     if((requested==='work'&&!SHOW_WORK)||segment==='home') history.replaceState(null,'','/test/');
+    if(page==='experiments') prioritizeExperimentThumbnails();
     for(const id of pages) document.getElementById(id).hidden=id!==page;
+    // Do not expose hidden study image URLs to the speculative preload scanner.
+    // On the study route, restore the exact original sources and dimensions.
+    if(page==='gaussian')for(const image of document.querySelectorAll('#gaussian img[data-route-src]')){
+      image.src=image.dataset.routeSrc;
+      image.removeAttribute('data-route-src');
+    }
+    if(page==='neural'){
+      for(const image of document.querySelectorAll('#neural img[data-route-src]')){
+        image.src=image.dataset.routeSrc;image.removeAttribute('data-route-src');
+      }
+      for(const video of document.querySelectorAll('#neural video[data-poster]')){
+        video.poster=video.dataset.poster;video.removeAttribute('data-poster');
+      }
+    }
     document.querySelectorAll('nav a').forEach(a=>{
-      if(!a.hidden && a.getAttribute('href')===(page==='home'?'/test/':(page==='gaussian'||page==='neural'||page==='reset')?'/test/experiments':'/test/'+page)) a.setAttribute('aria-current','page');
+      if(!a.hidden && a.getAttribute('href')===(page==='home'?'/test/':(page==='gaussian'||page==='reset'||page==='neural')?'/test/experiments':'/test/'+page)) a.setAttribute('aria-current','page');
       else a.removeAttribute('aria-current');
     });
-    const seo = {"home":{"title":"LifeAfterLogic","description":"Independent creative studio exploring design, moving image, interactive experiences, emerging visual technologies and everything in between.","path":"/","robots":"noindex, nofollow"},"about":{"title":"About — LifeAfterLogic | Independent Creative Technology Studio","description":"LifeAfterLogic is an independent UK-based creative technology studio exploring design, moving image and interactive experiences. Available for projects worldwide.","path":"/about","robots":"noindex, nofollow"},"experiments":{"title":"Experiments — LifeAfterLogic","description":"Research and experiments in generative visuals, creative coding, AI-driven motion and interactive technology by LifeAfterLogic.","path":"/experiments","robots":"noindex, nofollow"},"work":{"title":"Work — LifeAfterLogic","description":"Selected work by LifeAfterLogic, an independent creative technology studio.","path":"/work","robots":"noindex, nofollow"},"gaussian":{"title":"Matter of Perspective — LifeAfterLogic","description":"A 60-second moving-image experiment built from footage, per-frame depth maps and a rotating ring of animated point clouds.","path":"/experiments/matter-of-perspective","robots":"noindex, nofollow"},"neural":{"title":"Mismemories — LifeAfterLogic","description":"A series of synthetic recollections of urban life. Crowds, traffic and architecture slip between recognition and abstraction, as though a city were being remembered rather than recorded. Familiar forms surface, fracture and disappear, leaving behind the sensation of a place that never quite existed.","path":"/experiments/mismemories","robots":"noindex, nofollow"},"reset":{"title":"Reset — LifeAfterLogic","description":"RESET is an autonomous evolutionary artwork. Digital populations reproduce, mutate and adapt, continuously reorganising a graphic composition through local interactions, inheritance and feedback.","path":"/experiments/reset","robots":"noindex, nofollow"}}[page];
-    document.title=seo.title;
+    const seo = {"home":{"title":"LifeAfterLogic","description":"Independent creative studio exploring design, moving image, interactive experiences, emerging visual technologies and everything in between.","path":"/","robots":"index, follow, max-image-preview:large"},"about":{"title":"About — LifeAfterLogic | Independent Creative Technology Studio","description":"LifeAfterLogic is an independent UK-based creative technology studio exploring design, moving image and interactive experiences. Available for projects worldwide.","path":"/about","robots":"index, follow, max-image-preview:large"},"experiments":{"title":"Experiments — LifeAfterLogic","description":"Research and experiments in generative visuals, creative coding, AI-driven motion and interactive technology by LifeAfterLogic.","path":"/experiments","robots":"index, follow, max-image-preview:large"},"work":{"title":"Work — LifeAfterLogic","description":"Selected work by LifeAfterLogic, an independent creative technology studio.","path":"/work","robots":"noindex, follow"},"gaussian":{"title":"Matter of Perspective — LifeAfterLogic","description":"A 60-second moving-image experiment built from footage, per-frame depth maps and a rotating ring of animated point clouds.","path":"/experiments/matter-of-perspective","robots":"index, follow, max-image-preview:large"},"reset":{"title":"Reset — LifeAfterLogic","description":"RESET is an autonomous evolutionary artwork. Digital populations reproduce, mutate and adapt, continuously reorganising a graphic composition through local interactions, inheritance and feedback.","path":"/experiments/reset","robots":"index, follow, max-image-preview:large"},"neural":{"title":"Mismemories — LifeAfterLogic","description":"Mismemories explores the distance between seeing a place and remembering it. A series of generative films in which figures dissolve, streets reconfigure and fragments of architecture return in altered forms.","path":"/experiments/mismemories","robots":"index, follow, max-image-preview:large"}}[page];
+    document.title="lifeafterlogic";
     document.querySelector('meta[name="description"]').content=seo.description;
-    document.querySelector('meta[name="robots"]').content=seo.robots;
+    document.querySelector('meta[name="robots"]').content='noindex, nofollow';
     document.querySelector('link[rel="canonical"]').href='https://lifeafterlogic.com'+seo.path;
     for(const prefix of ['og','twitter']) {
       const attr=prefix==='og'?'property':'name';
@@ -983,9 +1037,8 @@ syncLoaderLogo();
   }
   document.querySelectorAll('nav a[href^="/"], .identity, .studio-intro a[href^="/"], .experiment-tile, .study-back, .study-return, .study-action').forEach(a=>a.addEventListener('click',e=>{
     if(e.button!==0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    const href=a.getAttribute('href');
-    if(href==='/test/')return; // Use the separate lightweight staging homepage.
     e.preventDefault();
+    const href=a.getAttribute('href');
     if(location.pathname!==href || location.hash) history.pushState(null,'',href);
     route();
     window.scrollTo(0,0);
@@ -996,7 +1049,7 @@ syncLoaderLogo();
 
   // Allow the overlay to paint before releasing it, including on cached loads.
   let loaderStarted = performance.now(), loaderTimer = 0, releaseTimer = 0, loaderCycle = 0;
-  function finishLoader() {
+  function finishLoader(homeSettleMs = 0) {
     clearTimeout(loaderTimer);
     clearTimeout(releaseTimer);
     const cycle = ++loaderCycle;
@@ -1007,9 +1060,19 @@ syncLoaderLogo();
       clearTimeout(releaseTimer);
       clearTimeout(window.__siteLoaderFailSafe);
       root.classList.remove('site-loading');
+      if(root.classList.contains('home-route') && new URLSearchParams(location.search).has('perf')) performance.mark('lal-profile:logo-gone');
       revealTiles(activeGridPage);
     };
-    const remaining = root.classList.contains('home-route') ? 0 : Math.max(0, 2500 - (performance.now() - loaderStarted));
+    // Only a fresh, progressively loaded homepage can request a brief
+    // settling window. A resumed scene or a complete opening has no delay.
+    if (root.classList.contains('home-route')) {
+      const delay = Number.isFinite(homeSettleMs) ? Math.max(0, Math.min(1000, homeSettleMs)) : 0;
+      if (delay && root.classList.contains('site-loading') && !document.hidden) {
+        releaseTimer = window.setTimeout(release, delay);
+      } else release();
+      return;
+    }
+    const remaining = Math.max(0, 2500 - (performance.now() - loaderStarted));
     releaseTimer = window.setTimeout(() => {
       if (cycle !== loaderCycle) return;
       if (document.hidden) return release();
@@ -1027,8 +1090,9 @@ syncLoaderLogo();
       loaderStarted = performance.now();
       root.classList.add('site-loading');
     }
-    // Let the viewer report readiness; never leave users stuck on a failed load.
-    loaderTimer = window.setTimeout(finishLoader, 30000);
+    // Release only after spatial-ready confirms a real capture has rendered.
+    // If the CDN is unusually slow, keep the animation up instead of showing black.
+
   }
   function readyLoader() {
     if (root.classList.contains('home-route')) return;
@@ -1036,24 +1100,37 @@ syncLoaderLogo();
       if (!root.classList.contains('home-route')) finishLoader();
     }, finishLoader);
   }
-  window.addEventListener('lifeafterlogic:spatial-loading', beginSpatialLoader);
-  window.addEventListener('lifeafterlogic:spatial-ready', () => {
-    if (root.classList.contains('home-route')) finishLoader();
+  if (new URLSearchParams(location.search).has('perf')) window.addEventListener('lifeafterlogic:startup-stage', event => {
+    console.info('LifeAfterLogic startup:',event.detail);
   });
+  window.addEventListener('lifeafterlogic:spatial-loading', beginSpatialLoader);
+  window.addEventListener('lifeafterlogic:spatial-ready', event => {
+    if (root.classList.contains('home-route')) finishLoader(event.detail?.settleMs ?? 0);
+  });
+
   window.addEventListener('lifeafterlogic:route-change', e => {
     if (e.detail.page !== 'home' && root.classList.contains('site-loading')) finishLoader();
   });
   if (document.readyState === 'complete') readyLoader();
   else window.addEventListener('load', readyLoader, {once:true});
   window.addEventListener('pageshow', e => { if (e.persisted && !root.classList.contains('home-route')) readyLoader(); });
-  loaderTimer = window.setTimeout(finishLoader, 30000);
+  if (!initialHome) loaderTimer = window.setTimeout(() => {
+    if (!root.classList.contains('home-route')) finishLoader();
+  }, 30000);
 })();
 </script>
-<script type="module">
+<script>
 function loadHomeViewer() {
   if (!document.getElementById('home').hidden) {
     window.removeEventListener('lifeafterlogic:route-change', loadHomeViewer);
-    import('/test/spatial-home.js?v=refresh-layout-3');
+    import('/test/spatial-home.js?v=touch-frame-pacing-21').catch(error => {
+      console.error('Homepage viewer failed to load',error);
+      if(!document.getElementById('home').hidden) {
+        window.dispatchEvent(new CustomEvent('lifeafterlogic:spatial-stalled',{detail:{message:'The 3D viewer could not start. Check your connection and refresh to try again.'}}));
+        const box=document.getElementById('spatial-error');
+        if(box){box.textContent='The 3D viewer could not load. Please refresh to try again.';box.hidden=false;}
+      }
+    });
   }
 }
 window.addEventListener('lifeafterlogic:route-change', loadHomeViewer);
@@ -1061,15 +1138,21 @@ loadHomeViewer();
 </script>
 <script type="module">
 function loadExperimentMedia() {
-  if (document.getElementById('experiments').hidden && document.getElementById('gaussian').hidden && document.getElementById('neural').hidden && document.getElementById('reset').hidden) return;
-  import('/test/experiment-media.js?v=r2-films-1');
-  if(!document.getElementById('neural').hidden){import('/test/neural-media.js?v=r2-films-1');}
-  if(!document.getElementById('reset').hidden)import('/test/reset-final-media.js?v=reset-v04-final-01');
+  if (document.getElementById('experiments').hidden && document.getElementById('gaussian').hidden && document.getElementById('neural').hidden) return;
+  import('/test/experiment-media.js?v=r2-films-2');
+  if(!document.getElementById('neural').hidden)import('/test/neural-media.js?v=r2-films-2').catch(error=>console.error('Mismemories media failed to initialise',error));
 }
 window.addEventListener('lifeafterlogic:route-change', loadExperimentMedia);
 loadExperimentMedia();
 </script>
-<script src="/test/experiment-titles.js?v=1" defer></script>
+<script src="/test/experiment-titles.js?v=7" defer></script>
+<script type="module">
+function loadResetMedia(){
+  if(!document.getElementById('reset').hidden)import('/test/reset-final-media.js?v=reset-v04-final-01').catch(error=>console.error('RESET failed to initialise',error));
+}
+window.addEventListener('lifeafterlogic:route-change',loadResetMedia);
+loadResetMedia();
+</script>
 <script id="adaptive-header-scroll">
 (()=>{
   const header=document.querySelector('.header');
