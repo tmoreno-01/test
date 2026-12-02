@@ -94,7 +94,7 @@
       if (!next.has(video)) {
         if (!video.paused) video.pause();
         active.delete(video);
-        if (!section.hidden && !failed.has(video)) { const button = retries.get(video); button.textContent = "Play film"; button.hidden = false; }
+        if (!section.hidden && !failed.has(video)) { const button = retries.get(video); button.textContent = "Play film"; button.hidden = video.hasAttribute("src"); }
         // Do not tear down the buffer during scrolling. Release only on route exit.
         if (section.hidden) { release(video); failed.delete(video); retries.get(video).hidden=true; }
         continue;
