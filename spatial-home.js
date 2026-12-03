@@ -293,12 +293,12 @@
     if(![...captures,...localSlots].some(x=>x.id===solo))solo=null;
     const lampId="9c6e8bac-3b79-4f39-a605-58999d33c33c";
     // Use the existing opening camera's projected wall estimates to choose
-    // which two mobile captures to request first. Original indices and
+    // which captures to request first on every device. Original indices and
     // transforms remain unchanged, so loading order never changes layout.
     const captureOrder = captures.map((_,i)=>i);
-    const timingKey="lifeafterlogic.capture-times.v1";
+    const timingKey=directTouch?"lifeafterlogic.capture-times.v1":"lifeafterlogic.capture-times.desktop.v1";
     let rememberedTimes={};
-    if(directTouch){
+    {
       try{
         const raw=JSON.parse(localStorage.getItem(timingKey)||"{}");
         for(const item of captures){
@@ -307,7 +307,7 @@
         }
       }catch(_){}
     }
-    if (directTouch) {
+    {
       const sin=Math.sin(cameraAngle),cos=Math.cos(cameraAngle);
       const distance=cameraDistance,cy=distance*.30,len=Math.hypot(distance,cy);
       const vertical=Math.tan(43*Math.PI/360),aspect=camera.aspect;
@@ -336,7 +336,7 @@
         const relative=score/maxScore;
         const measured=rememberedTimes[captures[i].id];
         const speed=measured?Math.max(.35,Math.min(2,2200/measured)):1;
-        return relative*(.7+.3*speed)+(i<2&&relative>=.5?.12:0);
+        return relative*(.7+.3*speed)+(directTouch&&i<2&&relative>=.5?.12:0);
       };
       captureOrder.sort((a,b)=>rank(b)-rank(a)||a-b);
     }
@@ -347,13 +347,12 @@
       if(index>=0)captureOrder.push(...captureOrder.splice(index,1));
     }
     const diagnosticStarts=debugStartup?new Map():null;
-    // Keep the proven two-stream iOS opening; use the extra capacity of
-    // desktop connections immediately and fill mobile scenes faster after reveal.
+    // Two prioritised scans first, then widen the queue after the first reveal.
     function downloadLimit() {
       const connection=navigator.connection;
       const constrained=connection?.saveData || /^(slow-2g|2g|3g)$/.test(connection?.effectiveType||"");
-      if(constrained)return 2;
-      return directTouch ? (revealed?3:2) : 4;
+      if(constrained||!revealed)return 2;
+      return directTouch ? 3 : 4;
     }
 
     function makeSplat(item){
@@ -680,6 +679,11 @@
     function revealScene() {
       if (revealed || state.disposed) return;
       revealed = true;
+      try{localStorage.setItem(timingKey,JSON.stringify(rememberedTimes));}catch(_){}
+      if(includeAlley&&!hostedAbort&&!pendingHosted&&!localMeshes.size){
+        clearTimeout(hostedTimer);
+        hostedTimer=setTimeout(loadHostedModels,500);
+      }
       clearTimeout(state.loadingTimeout);
       clearTimeout(firstFrameTimer);
       stopOpeningWatchdog();
@@ -711,7 +715,7 @@
     let previousTick = 0;
     let tickInterval = 1000 / 60;
     let pendingResolution = false;
-    if(includeAlley && new URLSearchParams(location.search).get("count")!=="6")hostedTimer=setTimeout(loadHostedModels,1500);
+    if(includeAlley)hostedTimer=setTimeout(loadHostedModels,8000);
     const targetInterval = 1000 / 60;
     let sampleStart = 0, renderedFrames = 0, blockedFrames = 0, cpuCost = 0, longTicks = 0, tickCount = 0;
     let stableWindows = 0, lastResize = 0, statsBusy = null;
@@ -1002,7 +1006,7 @@
         if(!state.disposed){
           const ms=Math.max(1,Math.round(performance.now()-requestedAt));
           captureTimings.push({id:item.id,ms,ok:!error});
-          if(directTouch&&!error&&ms<120000){
+          if(!error&&ms<120000){
             const previous=rememberedTimes[item.id];
             rememberedTimes[item.id]=Math.round(previous?previous*.5+ms*.5:ms);
             if(revealed)try{localStorage.setItem(timingKey,JSON.stringify(rememberedTimes));}catch(_){}
