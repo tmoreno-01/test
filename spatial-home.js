@@ -737,7 +737,10 @@
       if (slow) {
         stableWindows = 0;
         // A larger reduction is preferable to resizing the canvas repeatedly.
-        const next = Math.max(minQuality, quality - (backlog > .40 || meanCpu > 22 ? .16 : .09));
+        // Do not let the intentional one-frame gesture limit trigger a large
+        // quality drop; reserve the stronger step for genuine overload.
+        const severe = (!busy && backlog > .40) || meanCpu > 22 || fps < expected * .50;
+        const next = Math.max(minQuality, quality - (severe ? .16 : .09));
         if (next < quality && now - lastResize > (directTouch && busy ? 380 : 500)) { quality = next; pendingResolution = true; lastResize = now; }
       } else {
         stableWindows = headroom ? stableWindows + 1 : 0;
