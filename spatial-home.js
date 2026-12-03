@@ -729,7 +729,10 @@
       const expectedInterval = directTouch && !busy ? 1000 / 30 : targetInterval;
       const expected = 1000 / Math.max(expectedInterval, Math.min(33.4, tickInterval));
       const fps = renderedFrames * 1000 / elapsed;
-      const slow = backlog > .19 || meanCpu > 14 || (fps < expected * .78 && ((directTouch && busy) || longTicks > tickCount * .15));
+      // During camera interaction, a blocked submission is often intentional
+      // one-frame back-pressure, not evidence that resolution must be reduced.
+      // Use actual frame rate / CPU cost to detect overload while busy.
+      const slow = (!busy && backlog > .19) || meanCpu > 14 || (fps < expected * .78 && (busy || longTicks > tickCount * .15));
       const headroom = backlog < .035 && meanCpu < 9 && fps >= expected * .87 && longTicks < tickCount * .12;
       if (slow) {
         stableWindows = 0;
@@ -864,7 +867,7 @@
       for (const fence of gpuQueue.splice(0)) { try { gl.deleteSync(fence); } catch (_) {} }
     }
     state.clearGpuQueue = clearGpuQueue;
-    function gpuAvailable(requireEmpty = false) {
+    function gpuAvailable(requireEmpty = false, prioritizeCamera = false) {
       if (!useFences || (socialWebview&&!revealed)) return true;
       try {
         while (gpuQueue.length) {
@@ -873,10 +876,12 @@
           if (result === gl.WAIT_FAILED) { useFences = false; clearGpuQueue(); return true; }
           gl.deleteSync(gpuQueue.shift());
         }
-        // Two in-flight frames permit CPU/GPU overlap without a deep input queue.
-        // While covered by the loader on touch devices, do not queue redundant
-        // GPU work ahead of the first useful frame. Once visible, retain two slots.
-        return requireEmpty ? gpuQueue.length === 0 : gpuQueue.length < (directTouch&&!revealed?1:2);
+        // Keep only one frame in flight while the camera is moving. This applies
+        // to touch and pointer controls, so new input is never queued behind a
+        // second stale camera frame. Outside interaction, retain two slots for
+        // throughput; touch devices also stay at one before the first reveal.
+        const frameLimit = prioritizeCamera || (directTouch && !revealed) ? 1 : 2;
+        return requireEmpty ? gpuQueue.length === 0 : gpuQueue.length < frameLimit;
       } catch (_) { useFences = false; clearGpuQueue(); return true; }
     }
     function submitFrame() {
@@ -1101,7 +1106,11 @@
       const freshGesture = directTouch && needsRender && responsive;
       if ((continuous || freshGesture) && now + Math.min(3, tickInterval * .23) < nextDue && !revealPending) return;
       const firstUsefulFrame = !revealed && revealPending;
-      const gpuReady = gpuAvailable(pendingResolution);
+      // Advance desktop OrbitControls damping before checking GPU availability.
+      // If an older frame is still finishing, the camera continues moving toward
+      // the latest pointer position and that newest pose is rendered next.
+      if (controls.enableDamping) controls.update();
+      const gpuReady = gpuAvailable(pendingResolution, responsive);
       // The first successful scan must never wait behind a fence for an
       // earlier, invisible frame. Allow exactly one priority submission.
       // Defer resize/hosted uploads until the normal queue is available.
@@ -1127,8 +1136,7 @@
       if (fragmentsMoving) moveFragments(driftDelta);
       if (moving) orbit.rotation.y += driftDelta * orbitSpeed;
       needsRender = false;
-      // With damping disabled, OrbitControls updates the camera in the input handler.
-      if (controls.enableDamping) controls.update();
+      // Camera damping was advanced before the GPU gate; render the latest pose.
       for(const {mesh,holder} of localMeshes.values()) if(holder.visible && typeof mesh.updateForCamera==="function")mesh.updateForCamera(camera,renderer,now);
       const profileFrameStart=debugStartup&&!revealed?performance.now():null;
       renderer.render(scene, camera);
