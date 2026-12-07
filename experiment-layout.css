@@ -17,3 +17,14 @@
 #gaussian .study .study-gallery-heading{margin-top:clamp(20px,2.7vw,40px)}
 #reset .study .study-process.reset-process-split{margin-top:clamp(40px,5.4vw,90px);padding-top:clamp(18px,2.7vw,36px);padding-bottom:0}
 @media(max-width:760px){:is(#gaussian,#reset,#neural,#atnw) .study-heading{padding-bottom:22px}:is(#gaussian,#reset,#neural,#atnw) .study .study-gallery-heading{margin:29px 0 12px}:is(#gaussian,#reset,#neural,#atnw) .study .study-process{margin-top:34px}#reset .study .study-process.reset-process-split{margin-top:34px}}
+
+/* Editorial typography: equal columns, controlled rag, no stranded last words.
+   Higher specificity keeps the old embedded route styles from winning. */
+:is(#gaussian,#reset,#neural,#atnw) .study .study-heading{align-items:start}
+:is(#gaussian,#reset,#neural,#atnw) .study .study-summary{width:100%;max-width:none;min-width:0;justify-self:stretch;text-align:left}
+:is(#gaussian,#reset,#neural,#atnw) .study .study-summary p{width:100%;max-width:none;text-align:left;text-align-last:auto;white-space:normal;word-spacing:normal;letter-spacing:normal;overflow-wrap:normal;word-break:normal;line-height:1.5;text-wrap:pretty}
+@media(min-width:761px){
+  :is(#gaussian,#reset,#neural,#atnw) .study .study-summary p{text-wrap:balance}
+}
+:is(#gaussian,#reset,#neural,#atnw) .study .study-intro p,
+:is(#gaussian,#reset,#neural,#atnw) .study .study-process p{text-align:left;text-wrap:pretty;line-height:1.6}
