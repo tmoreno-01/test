@@ -9,3 +9,11 @@
 @media(max-width:760px){:is(#gaussian,#reset,#neural) .study-heading{grid-template-columns:minmax(0,1fr);gap:18px;padding-bottom:24px}:is(#gaussian,#reset,#neural) .study-summary{padding-top:0}:is(#gaussian,#reset,#neural) .study-summary .study-meta{margin-bottom:5px}:is(#gaussian,#reset,#neural) .study-back{margin-bottom:16px}}
 /* Keep long animated titles within the available column on intermediate screens. */
 @media(min-width:761px) and (max-width:1100px){:is(#gaussian,#reset,#neural) .study-heading h1{font-size:min(var(--mismemories-title-size),5.8cqw)}}
+
+/* Shared editorial rhythm: reduce vertical dead space by roughly ten percent. */
+:is(#gaussian,#reset,#neural,#atnw) .study-heading{padding-bottom:clamp(18px,2.43cqw,47px)}
+:is(#gaussian,#reset,#neural,#atnw) .study .study-gallery-heading{margin:clamp(40px,4.68cqw,108px) 0 clamp(12px,1.08cqw,18px)}
+:is(#gaussian,#reset,#neural,#atnw) .study .study-process{margin-top:clamp(40px,4.68cqw,108px);padding-top:clamp(18px,2.07cqw,33px);padding-bottom:clamp(27px,3.15cqw,54px)}
+#gaussian .study .study-gallery-heading{margin-top:clamp(20px,2.7vw,40px)}
+#reset .study .study-process.reset-process-split{margin-top:clamp(40px,5.4vw,90px);padding-top:clamp(18px,2.7vw,36px);padding-bottom:0}
+@media(max-width:760px){:is(#gaussian,#reset,#neural,#atnw) .study-heading{padding-bottom:22px}:is(#gaussian,#reset,#neural,#atnw) .study .study-gallery-heading{margin:29px 0 12px}:is(#gaussian,#reset,#neural,#atnw) .study .study-process{margin-top:34px}#reset .study .study-process.reset-process-split{margin-top:34px}}
