@@ -385,7 +385,7 @@ html:has(#experiments:not([hidden])),html:has(#gaussian:not([hidden])),html:has(
 @media(prefers-reduced-motion:reduce){.reset-previews .reset-preview > iframe{transition:none}}
 
 /* RESET: shared contact-link icon system and responsive artwork presentation. */
-#reset .reset-stage-placeholder{background:#050505 url('/test/media/reset/cover-final.webp') center/contain no-repeat}
+#reset .reset-stage-placeholder{background:#050505}#reset .reset-stage > iframe{opacity:0;transition:opacity 180ms ease}#reset .reset-stage > iframe.is-ready{opacity:1}@media(prefers-reduced-motion:reduce){#reset .reset-stage > iframe{transition:none}}
 #reset .reset-controls{justify-content:flex-end;padding:6px 0 0;gap:0}
 #reset .reset-controls>div{justify-content:flex-end;gap:clamp(18px,2.4vw,38px);flex-wrap:nowrap}
 #reset .reset-controls .contact-link,#reset .reset-previews .contact-link{display:inline-flex;align-items:center;gap:10px;min-height:44px;border:0;font-size:13px;line-height:1}
@@ -591,6 +591,8 @@ html:has(#neural:not([hidden])){--gutter:max(18px,2.45vw);--tile-gap:max(5px,.65
 .atnw-lightbox button{position:absolute;right:16px;top:16px;width:44px;height:44px;border:0;background:#111;color:#fff;font-size:24px;cursor:pointer}
 @media(max-width:600px){#atnw .atnw-gallery{grid-template-columns:1fr}}
 </style>
+<link rel="stylesheet" href="/test/experiment-layout.css?v=1">
+<style id="atnw-header-parity">#atnw .study-heading{align-items:start;padding-bottom:clamp(20px,2.7cqw,52px)}#atnw .study-summary{padding-top:clamp(5px,.55cqw,10px)}#atnw .study-summary .study-meta{display:block;text-align:left;margin:0 0 clamp(8px,.65cqw,12px);padding:0;font-size:max(12px,.85cqw);line-height:1.3}#atnw .study-summary p{text-wrap:pretty}@media(max-width:760px){#atnw .study-heading{padding-bottom:24px}#atnw .study-summary{padding-top:0}#atnw .study-summary .study-meta{margin-bottom:5px}}</style>
 </head>
 <body>
 <div id="site-loader" aria-hidden="true"><img class="loader-image" width="76" height="76" alt="" decoding="sync" fetchpriority="high"></div>
@@ -760,7 +762,7 @@ syncLoaderLogo();
       <div class="study-heading"><div><a class="study-back" href="/test/experiments">Experiments <span aria-hidden="true">/</span> 002</a><h1 id="reset-heading">Reset</h1></div><div class="study-summary"><div class="study-meta">2026</div><p>RESET treats composition as a process rather than a fixed outcome. A custom evolutionary engine couples graphic structures with populations of digital agents whose movement patterns evolve through inheritance, recombination and mutation. Form, colour and rhythm emerge through these processes, competition and feedback. Each refresh initiates a new system with no predetermined final state.</p></div></div>
       <div class="study-hero reset-stage" id="reset-stage"><div class="reset-stage-placeholder" aria-hidden="true"></div></div>
       <div class="study-media-caption reset-controls"><div><button type="button" class="contact-link" id="reset-reseed"><span class="contact-label">Refresh</span><svg class="refresh-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M13 6A5.2 5.2 0 1 0 13 10M13 2v4H9"/></svg></button><a class="contact-link" id="reset-full" href="/test/media/reset/versions/v.06/final.html" target="_blank" rel="noopener"><span class="contact-label">Fullscreen</span><svg class="contact-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M3 13 13 3M3 3h10v10"/></svg></a></div></div>
-      <div class="reset-editorial"><h2>Forms shaped by their own history.</h2><p>Graphic structures evolve through organic processes of growth, decay and renewal. Regions expand into neighbouring territory, divide and recede. Inherited movement rules propagate through captured territory, continually reshaping the composition. The artwork has no fixed sequence or predetermined final composition. Its present state is shaped by what has happened before.</p></div>
+      <div class="reset-editorial"><h2>Forms shaped by their own history.</h2><p>Graphic structures evolve through growth, decay and renewal. Regions expand into neighbouring territory, divide and recede. As territories change hands, new movement patterns spread into captured areas, continually reshaping the composition. The system retains a memory of previous exchanges, so the composition carries the effects of its own history. It has no fixed sequence or predetermined final composition.</p></div>
       
       <div class="study-gallery-heading"><h2>Variations</h2></div>
       <div class="reset-previews">
@@ -772,9 +774,9 @@ syncLoaderLogo();
 
       <div class="study-process reset-process-split"><figure class="reset-process-image"><a href="/test/media/reset/still-boundary-17-01.svg" class="reset-detail-link" aria-label="Enlarge RESET artwork detail 1"><img src="/test/media/reset/still-boundary-17-01.svg" alt="Horizontal green signal traces intersecting a dense vertical cellular lattice" loading="lazy" decoding="async"></a></figure><div class="reset-process-copy"><h2>Process</h2>
         <p>A custom JavaScript simulation and WebGL2 rendering engine combine a spatial ecology with a modular graphic language. Each digital agent carries a mutable genome and an inheritable sequence of movement instructions. These instructions can be added, removed, reordered or recombined, producing new behavioural combinations across generations. Agents acquire resources, expend energy, learn from local conditions and reproduce when resources and space permit. Mutation, selection and occasional genetic recombination alter the population across generations.</p>
-        <p>The genetic composition of local populations influences pattern, density, scale, colour, movement, rhythm and feedback. Locally dominant sequences of movement instructions are expressed through the pixel structures themselves. Neighbouring regions exchange material and signals; temporary alliances can coordinate their rhythms before separating again. Previous-frame sampling allows selected structures to propagate and reconstruct without sacrificing the precision of the underlying pixel geometry.</p>
+        <p>The genetic composition of local populations influences pattern, density, scale, colour, movement, rhythm and feedback. As regions expand into neighbouring territory, their distinct movement behaviours interact, producing new patterns that spread through the newly captured areas. Boundaries retain a memory of previous exchanges. Temporary alliances can enable hybrid reproduction between neighbouring populations before dissolving. Previous-frame sampling allows selected structures to persist, shift and rebuild across frames while retaining the underlying pixel geometry.</p>
         <p>Environmental conditions shift over time. Populations can lose capabilities, become extinct within a region or recolonise it from adjacent territory. Residual traces influence later inhabitants, while bounded immigration helps maintain diversity. Complexity can increase or decrease as conditions change rather than following a predetermined progression.</p>
-        <p>From the initial procedural studies to the final evolutionary engine, the research explores how much control can be relinquished without losing formal coherence. The work runs locally in the browser, with no prerecorded sequence or remote simulation. It evolves while active; pausing or scrolling away retains the current session, and refreshing begins a new world.</p>
+        <p>The final system explores how much control can be relinquished without losing formal coherence. The work runs locally in the browser, with no prerecorded sequence or remote simulation. It evolves while active; pausing or scrolling away retains the current session, and refreshing begins a new world.</p>
       </div></div>
       <section class="reset-selected" aria-labelledby="reset-selected-heading" data-gallery-version="stills-process-split"><h2 id="reset-selected-heading">Stills</h2><div class="reset-still-grid">
 <figure><a href="/test/media/reset/still-boundary-17-02.svg" class="reset-detail-link" aria-label="Enlarge RESET artwork detail 2"><img src="/test/media/reset/still-boundary-17-02.svg" alt="Violet microstructures at the boundary between fragmented traces and cyan square cells" loading="lazy" decoding="async"></a></figure>
@@ -1198,7 +1200,7 @@ loadExperimentMedia();
 <script src="/test/experiment-titles.js?v=15" defer></script>
 <script type="module">
 function loadResetMedia(){
-  if(!document.getElementById('reset').hidden)import('/test/reset-final-media.js?v=reset-v06-final-03-balanced').catch(error=>console.error('RESET failed to initialise',error));
+  if(!document.getElementById('reset').hidden)import('/test/reset-final-media.js?v=reset-v06-final-03-first-frame-fade').catch(error=>console.error('RESET failed to initialise',error));
 }
 window.addEventListener('lifeafterlogic:route-change',loadResetMedia);
 loadResetMedia();

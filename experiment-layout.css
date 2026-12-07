@@ -1,0 +1,11 @@
+/* Shared experiment header: match the Mismemories grid and typography. */
+:is(#gaussian,#reset,#neural) .study-heading{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--gutter);align-items:start;padding-bottom:clamp(20px,2.7cqw,52px)}
+:is(#gaussian,#reset,#neural) .study-heading>div{min-width:0}
+:is(#gaussian,#reset,#neural) .study-heading h1{font-size:var(--mismemories-title-size);line-height:.91;letter-spacing:-.065em}
+:is(#gaussian,#reset,#neural) .study-back{font-size:max(12px,.8cqw);margin-bottom:clamp(18px,2cqw,36px)}
+:is(#gaussian,#reset,#neural) .study-summary{justify-self:stretch;width:100%;max-width:none;min-width:0;text-align:left;direction:ltr;padding-top:clamp(5px,.55cqw,10px)}
+:is(#gaussian,#reset,#neural) .study-summary .study-meta{display:block;text-align:left;margin:0 0 clamp(8px,.65cqw,12px);padding:0;font-size:max(12px,.85cqw);line-height:1.3}
+:is(#gaussian,#reset,#neural) .study-summary p{display:block;width:100%;max-width:none;margin:0;padding:0;text-align:left;text-align-last:auto;text-indent:0;white-space:normal;text-wrap:pretty;word-spacing:normal;letter-spacing:normal;overflow-wrap:normal;word-break:normal;hyphens:none;font-size:clamp(15px,1.15vw,18px);line-height:1.5}
+@media(max-width:760px){:is(#gaussian,#reset,#neural) .study-heading{grid-template-columns:minmax(0,1fr);gap:18px;padding-bottom:24px}:is(#gaussian,#reset,#neural) .study-summary{padding-top:0}:is(#gaussian,#reset,#neural) .study-summary .study-meta{margin-bottom:5px}:is(#gaussian,#reset,#neural) .study-back{margin-bottom:16px}}
+/* Keep long animated titles within the available column on intermediate screens. */
+@media(min-width:761px) and (max-width:1100px){:is(#gaussian,#reset,#neural) .study-heading h1{font-size:min(var(--mismemories-title-size),5.8cqw)}}

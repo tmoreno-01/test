@@ -4,8 +4,18 @@
  const local='/test/media/reset/versions/v.06/final.html',previewLocal=local;
  const layouts=['columns','strata','territories','continuous','woven','archipelago','faultline','monolith','register','crossroads','constellation','interlace','cantilever','offset-register','nested-core','tributaries','asymmetric-loom','open-court','longitudinal','chambers','split-axis','keystone','orthogonal-delta','counterweight','stepped-court','broken-register','nested-bands','asymmetric-crossing','buttress','braided-spines','inset-chambers','offset-courtyard','staggered-terraces','split-cantilever','faulted-spines','offset-atria','unequal-register','interlocked-courts'];
  const motion=matchMedia('(prefers-reduced-motion: reduce)'),fresh=()=>crypto.getRandomValues(new Uint32Array(1))[0],pick=()=>layouts[Math.floor(Math.random()*layouts.length)];
- const source=(seed,layout,preview=true)=>(preview?previewLocal:local)+'#seed='+seed+'&layout='+encodeURIComponent(layout)+(preview?'&preview=1':'');
+ const source=(seed,layout,preview=true,panorama=false)=>(preview?previewLocal:local)+(panorama?'?v=superwide-25-1&superwide=1&pixel=large&pixelDensity=25':'')+'#seed='+seed+(layout?'&layout='+encodeURIComponent(layout):'')+(preview?'&preview=1':'');
  const link=page.querySelector('#reset-full'),reseed=page.querySelector('#reset-reseed'),fullLabel=link.querySelector('.contact-label');
+ // The panoramic variation is inserted by the shared module so every route has identical markup.
+ const grid=page.querySelector('.reset-previews');
+ const panoramaFigure=document.createElement('figure');
+ panoramaFigure.className='reset-superwide-figure';
+ panoramaFigure.innerHTML='<div class="reset-preview reset-superwide" data-superwide="1" data-density="25" aria-label="RESET — superwide 4:1 variation"></div><figcaption><button class="contact-link" type="button" aria-label="Fullscreen variation 03"><span class="contact-label">03</span><svg class="contact-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M3 13 13 3M3 3h10v10"/></svg></button></figcaption>';
+ grid.append(panoramaFigure);
+ const panorama=panoramaFigure.querySelector('.reset-preview');
+ const panoramaStyle=document.createElement('style');
+ panoramaStyle.textContent='#reset .reset-previews .reset-superwide-figure{grid-column:1/-1;width:100%;min-width:0}#reset .reset-previews .reset-superwide{aspect-ratio:4/1;width:100%;background:#050505}#reset .reset-superwide iframe{image-rendering:pixelated}';
+ document.head.append(panoramaStyle);
  const previews=[...page.querySelectorAll('.reset-preview')],ratios=new Map(previews.map(p=>[p,0]));
  let seed=fresh(),layout=pick(),frame=null,visible=false,full=false,active=null,variationFrame=null,stillFrame=null,cssFull=false,restoreStyle=null,oldOverflow='';
  let heroReady=false,warmFrame=null,warmTimer=0,warmScheduled=false;
@@ -13,7 +23,7 @@
  for(const p of previews){
    let s,l;do{s=fresh();}while(usedSeeds.has(s));usedSeeds.add(s);
    do{l=pick();}while(usedLayouts.has(l));usedLayouts.add(l);
-   p.dataset.seed=String(s);p.dataset.layout=l;
+   p.dataset.seed=String(s);p.dataset.layout=p===panorama?'':l;
    const poster=p.querySelector('img');if(poster)poster.loading='eager';
  }
  const overlay=document.createElement('div');
@@ -26,20 +36,20 @@
  exitSurface.hidden=false;
  hero.append(exitSurface);
  function message(f,type,data){if(f?.contentWindow)f.contentWindow.postMessage({type,...data},location.origin);}
- function makeFrame(s,l,preview=true){const f=document.createElement('iframe');f.title='RESET — live evolutionary composition';f.allowFullscreen=true;f.src=source(s,l,preview);return f;}
+ function makeFrame(s,l,preview=true,panorama=false){const f=document.createElement('iframe');f.title=panorama?'RESET — superwide 4:1 evolutionary composition':'RESET — live evolutionary composition';f.allowFullscreen=true;f.src=source(s,l,preview,panorama);return f;}
  function heroOn(){return !page.hidden&&!document.hidden&&(visible||full)&&(!active||active===hero);}
  function mount(){if(frame)return;const f=makeFrame(seed,layout,false);frame=f;f.addEventListener('load',()=>{if(frame===f){const back=f.contentDocument?.getElementById('back');if(back)back.hidden=true;message(f,'study-visibility',{visible:heroOn()});message(f,'study-quality',{fullscreen:full,full});}});hero.append(f);}
  function previewOn(p){return !page.hidden&&!document.hidden&&!active&&(ratios.get(p)||0)>.08;}
  function canWarm(){return heroReady&&!page.hidden&&!document.hidden&&!active&&!warmFrame;}
  function finishWarm(f){if(warmFrame!==f)return;clearTimeout(warmTimer);warmTimer=0;warmFrame=null;queueWarm();}
  function queueWarm(){
-   if(warmScheduled||!canWarm()||previews.every(p=>p.querySelector('iframe')||p.dataset.warmFailed))return;
+   if(warmScheduled||!canWarm()||previews.every(p=>p.querySelector('iframe')||p.dataset.warmFailed||(p===panorama&&!previewOn(p))))return;
    warmScheduled=true;
    // Let the hero settle first; prepare one variation at a time, even before it enters the viewport.
    setTimeout(()=>{warmScheduled=false;if(!canWarm())return;
-     const missing=previews.filter(p=>!p.querySelector('iframe')&&!p.dataset.warmFailed);
+     const missing=previews.filter(p=>!p.querySelector('iframe')&&!p.dataset.warmFailed&&(p!==panorama||previewOn(p)));
      const p=missing.find(previewOn)||missing[0];if(!p)return;
-     const f=makeFrame(Number(p.dataset.seed),p.dataset.layout);warmFrame=f;
+     const f=makeFrame(Number(p.dataset.seed),p.dataset.layout,true,p===panorama);warmFrame=f;
      f.addEventListener('load',()=>{if(f.isConnected)message(f,'study-visibility',{visible:previewOn(p)});});
      f.addEventListener('error',()=>{p.dataset.warmFailed='1';f.remove();finishWarm(f);},{once:true});
      warmTimer=setTimeout(()=>{if(warmFrame!==f)return;console.warn('RESET preview startup timed out; preserving its poster');f.remove();p.dataset.warmFailed='1';finishWarm(f);},45000);
@@ -90,7 +100,7 @@
    else{
      overlay.hidden=false;
      if(still){stillFrame=document.createElement('img');stillFrame.src=still;stillFrame.alt='RESET selected state';stillFrame.style.cssText='display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;pointer-events:none;';overlay.append(stillFrame);}else{
-     const f=makeFrame(Number(p.dataset.seed),p.dataset.layout,false);
+     const f=makeFrame(Number(p.dataset.seed),p.dataset.layout,false,p===panorama);
      f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;';
      variationFrame=f;
      f.addEventListener('load',()=>{if(variationFrame!==f)return;const back=f.contentDocument?.getElementById('back');if(back)back.hidden=true;message(f,'study-quality',{fullscreen:true,full:true});message(f,'study-visibility',{visible:active===overlay&&!document.hidden&&!page.hidden});});

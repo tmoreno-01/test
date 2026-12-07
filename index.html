@@ -591,6 +591,8 @@ html:has(#neural:not([hidden])){--gutter:max(18px,2.45vw);--tile-gap:max(5px,.65
 .atnw-lightbox button{position:absolute;right:16px;top:16px;width:44px;height:44px;border:0;background:#111;color:#fff;font-size:24px;cursor:pointer}
 @media(max-width:600px){#atnw .atnw-gallery{grid-template-columns:1fr}}
 </style>
+<link rel="stylesheet" href="/test/experiment-layout.css?v=1">
+<style id="atnw-header-parity">#atnw .study-heading{align-items:start;padding-bottom:clamp(20px,2.7cqw,52px)}#atnw .study-summary{padding-top:clamp(5px,.55cqw,10px)}#atnw .study-summary .study-meta{display:block;text-align:left;margin:0 0 clamp(8px,.65cqw,12px);padding:0;font-size:max(12px,.85cqw);line-height:1.3}#atnw .study-summary p{text-wrap:pretty}@media(max-width:760px){#atnw .study-heading{padding-bottom:24px}#atnw .study-summary{padding-top:0}#atnw .study-summary .study-meta{margin-bottom:5px}}</style>
 </head>
 <body>
 <div id="site-loader" aria-hidden="true"><img class="loader-image" width="76" height="76" alt="" decoding="sync" fetchpriority="high"></div>
@@ -1198,7 +1200,7 @@ loadExperimentMedia();
 <script src="/test/experiment-titles.js?v=15" defer></script>
 <script type="module">
 function loadResetMedia(){
-  if(!document.getElementById('reset').hidden)import('/test/reset-final-media.js?v=reset-v06-final-03-balanced').catch(error=>console.error('RESET failed to initialise',error));
+  if(!document.getElementById('reset').hidden)import('/test/reset-final-media.js?v=reset-superwide-25-1').catch(error=>console.error('RESET failed to initialise',error));
 }
 window.addEventListener('lifeafterlogic:route-change',loadResetMedia);
 loadResetMedia();
