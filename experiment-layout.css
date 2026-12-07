@@ -40,3 +40,15 @@
 @media(max-width:760px){
   .study .study-heading > .study-summary{align-self:start}
 }
+
+/* Experiment entrance spacing: 15% less top padding, 12% less breadcrumb margin.
+   Do not alter header bottom padding, title/summary alignment or artwork spacing. */
+.study{padding-block-start:clamp(18.7px,3.4vw,56.1px)}
+.study .study-back,
+:is(#gaussian,#reset,#neural,#atnw) .study .study-back{margin-bottom:clamp(15.84px,1.76cqw,31.68px)}
+@media(min-width:961px){.study{padding-block-start:2.72vw}}
+@media(max-width:700px){.study{padding-block-start:13.6px}}
+@media(max-width:760px){
+  .study .study-back,
+  :is(#gaussian,#reset,#neural,#atnw) .study .study-back{margin-bottom:14.08px}
+}
