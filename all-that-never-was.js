@@ -1,75 +1,35 @@
-(()=> {
-  const section=document.getElementById('atnw'), video=document.getElementById('atnw-film'), poster=document.getElementById('atnw-poster'), picker=document.getElementById('atnw-file'), preview=document.getElementById('atnw-preview'), message=document.getElementById('atnw-message');
-  if(!section||!video||!picker)return;
+(()=>{
+  const section=document.getElementById('atnw'),video=document.getElementById('atnw-film'),poster=document.getElementById('atnw-poster'),picker=document.getElementById('atnw-file'),preview=document.getElementById('atnw-preview'),message=document.getElementById('atnw-message');
+  if(!section||!video||!poster)return;
   const base='/test/media/all-that-never-was/';
+  const r2='https://lifeafterlogic.com/media/experiments/';
+  const desktop=r2+'all-that-never-was-web.mp4',phone=r2+'phone/all-that-never-was-mobile.mp4';
   const mobile=matchMedia('(max-width:700px), (pointer:coarse) and (max-height:540px)');
   const reduced=matchMedia('(prefers-reduced-motion:reduce)');
-  const r2='https://lifeafterlogic.com/media/experiments/';
-  const desktop=r2+'all-that-never-was-web.mp4', phone=r2+'phone/all-that-never-was-mobile.mp4';
-  let localUrl=null, coverChecked=false, loading=false, source=null;
-  const failed=new Set();
-  const gallery=section.querySelector('.atnw-gallery'), stills=section.querySelector('.atnw-stills');
-  let galleryLoaded=false;
+  const failed=new Set();let source=null,localUrl=null,restoreTime=0;
+  video.poster=base+'cover.webp?v=2';video.defaultMuted=video.muted=true;video.loop=true;
+  video.setAttribute('muted','');video.setAttribute('playsinline','');
+  const gallery=section.querySelector('.atnw-gallery');
   const dialog=document.createElement('dialog');dialog.className='atnw-lightbox';dialog.setAttribute('aria-label','Artwork still');
   const large=document.createElement('img');large.alt='';
   const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Close');
   dialog.append(large,close);document.body.append(dialog);
   let opener=null;
+  gallery?.addEventListener('click',e=>{const button=e.target.closest('button[data-full]');if(!button)return;opener=button;large.src=button.dataset.full;large.alt=button.querySelector('img')?.alt||'';dialog.showModal();close.focus();});
   close.addEventListener('click',()=>dialog.close());
   dialog.addEventListener('click',e=>{if(e.target===dialog||e.target===large)dialog.close();});
   dialog.addEventListener('close',()=>{large.removeAttribute('src');opener?.focus({preventScroll:true});opener=null;});
-  async function loadGallery(){
-    if(section.hidden||galleryLoaded||!gallery)return;
-    galleryLoaded=true;
-    try{
-      const response=await fetch(base+'stills/manifest.json',{cache:'no-cache'});
-      if(!response.ok)throw Error('No stills yet');
-      const names=await response.json();if(!Array.isArray(names))throw Error('Invalid manifest');
-      for(const name of names){
-        if(!/^[a-z0-9-]+\.webp$/i.test(name)||gallery.querySelector(`[data-still="${base}stills/${name}"]`))continue;
-        const figure=document.createElement('figure'),button=document.createElement('button'),img=document.createElement('img');
-        figure.hidden=true;button.type='button';button.setAttribute('aria-label','Enlarge artwork still');img.dataset.still=base+'stills/'+name;img.alt='Selected image from All That Never Was';img.loading='lazy';img.decoding='async';button.append(img);figure.append(button);gallery.append(figure);
-      }
-      for(const img of gallery.querySelectorAll('[data-still]')){
-        const url=img.dataset.still, name=url.split('/').pop();
-        if(!names.includes(name))continue;
-        const figure=img.closest('figure'), button=img.closest('button');
-        img.src=url;figure.hidden=false;
-        img.addEventListener('error',()=>{figure.hidden=true;stills.hidden=!gallery.querySelector('figure:not([hidden])');},{once:true});
-        button.addEventListener('click',()=>{opener=button;large.src=img.currentSrc||img.src;large.alt=img.alt;dialog.showModal();close.focus();});
-      }
-      stills.hidden=!gallery.querySelector('figure:not([hidden])');
-    }catch{galleryLoaded=false;}
-  }
-  window.addEventListener('lifeafterlogic:route-change',()=>{if(dialog.open)dialog.close();loadGallery();});
-  loadGallery();
-
-  async function exists(url,type){try{const r=await fetch(url,{method:'HEAD',cache:'no-cache'});return r.ok&&(r.headers.get('content-type')||'').toLowerCase().includes(type);}catch{return false;}}
-  function show(src){source=src;video.src=src;video.hidden=false;video.style.display='block';poster.hidden=true;poster.style.display='none';video.load();if(!section.hidden&&!reduced.matches)video.play().catch(()=>{});}
-  function unavailable(){video.hidden=true;video.style.display='none';poster.hidden=false;poster.style.display='block';preview.hidden=false;}
-  async function sync(){
-    const listing=document.getElementById('experiments');
-    if(!coverChecked&&(!section.hidden||!listing.hidden)){
-      coverChecked=true;if(await exists(base+'cover.webp','image/')){document.querySelectorAll('.atnw-cover').forEach(i=>{i.src=base+'cover.webp';i.width=1920;i.height=1080;});video.poster=base+'cover.webp';}
-    }
-    if(section.hidden){video.pause();return;}
-    if(localUrl){if(source!==localUrl)show(localUrl);return;}
-    if(loading||source&&!failed.has(source))return;
-    loading=true;
-    try {
-      for(const url of (mobile.matches?[phone,desktop]:[desktop,phone])){
-        if(failed.has(url))continue;
-        if(await exists(url,'video/')){if(!localUrl&&!section.hidden){preview.hidden=true;show(url);}return;}
-        failed.add(url);
-      }
-      unavailable();
-    } finally {loading=false;}
-  }
-  picker.addEventListener('change',()=>{const file=picker.files?.[0];if(!file)return;video.pause();if(localUrl)URL.revokeObjectURL(localUrl);localUrl=URL.createObjectURL(file);show(localUrl);message.textContent='';});
-  video.addEventListener('error',()=>{if(source)failed.add(source);if(localUrl){URL.revokeObjectURL(localUrl);localUrl=null;}source=null;unavailable();sync();});
-  mobile.addEventListener?.('change',()=>{if(!localUrl&&!section.hidden){const current=video.currentTime||0;video.pause();source=null;failed.clear();video.addEventListener('loadedmetadata',()=>{if(current<video.duration)video.currentTime=current;},{once:true});sync();}});
-  window.addEventListener('lifeafterlogic:route-change',()=>{if(!section.hidden){if(!source)failed.clear();else if(!reduced.matches)video.play().catch(()=>{});}sync();});
+  function showPoster(){poster.hidden=false;poster.style.display='block';}
+  function hidePoster(){poster.hidden=true;poster.style.display='none';}
+  function unavailable(){video.pause();video.hidden=true;video.style.display='none';showPoster();if(preview)preview.hidden=false;if(message)message.textContent='The film could not be loaded.';}
+  function show(src){source=src;showPoster();video.hidden=false;video.style.display='block';video.preload='auto';video.src=src;video.load();if(preview)preview.hidden=true;if(message)message.textContent='';if(!section.hidden&&!reduced.matches)video.play().catch(()=>{});}
+  function sync(){if(section.hidden){video.pause();return;}if(localUrl){if(source!==localUrl)show(localUrl);return;}if(source&&!failed.has(source)){if(!reduced.matches)video.play().catch(()=>{});return;}const preferred=mobile.matches?[phone,desktop]:[desktop,phone];const local=mobile.matches?[base+'phone/all-that-never-was-mobile.mp4',base+'all-that-never-was-web.mp4']:[base+'all-that-never-was-web.mp4',base+'phone/all-that-never-was-mobile.mp4'];const next=[...preferred,...local].find(s=>!failed.has(s));if(next)show(next);else unavailable();}
+  video.addEventListener('loadeddata',()=>{if(source){hidePoster();if(restoreTime>0&&Number.isFinite(video.duration)){video.currentTime=Math.min(restoreTime,Math.max(0,video.duration-.1));restoreTime=0;}}});
+  video.addEventListener('playing',hidePoster);
+  video.addEventListener('error',()=>{if(source)failed.add(source);if(localUrl){URL.revokeObjectURL(localUrl);localUrl=null;}source=null;showPoster();sync();});
+  picker?.addEventListener('change',()=>{const file=picker.files?.[0];if(!file)return;video.pause();if(localUrl)URL.revokeObjectURL(localUrl);localUrl=URL.createObjectURL(file);show(localUrl);});
+  mobile.addEventListener?.('change',()=>{if(!localUrl&&!section.hidden){restoreTime=video.currentTime||0;video.pause();source=null;failed.clear();sync();}});
+  window.addEventListener('lifeafterlogic:route-change',()=>{if(dialog.open)dialog.close();if(!section.hidden&&!source)failed.clear();sync();});
   window.addEventListener('pagehide',e=>{if(!e.persisted&&localUrl)URL.revokeObjectURL(localUrl);});
-  video.defaultMuted=video.muted=true;video.loop=true;
   sync();
 })();
