@@ -568,6 +568,28 @@ html:has(#neural:not([hidden])){--gutter:max(18px,2.45vw);--tile-gap:max(5px,.65
 }
 </style>
 <style id="atnw-title-layout">#atnw .study-heading h1{white-space:nowrap;font-size:clamp(34px,7.5cqw,142px)}@media(max-width:760px){#atnw .study-heading h1{font-size:clamp(34px,10.5vw,75px)}}</style>
+<style id="unified-study-layout">
+:is(#gaussian,#reset,#neural,#atnw) .study-heading{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--gutter);align-items:end}
+:is(#gaussian,#reset,#neural,#atnw) .study-summary{justify-self:end;width:100%;max-width:none;min-width:0}
+:is(#gaussian,#reset,#neural,#atnw) .study-summary p{max-width:none;font-size:clamp(15px,1.15vw,18px);line-height:1.5}
+#gaussian .study-gallery-heading{margin-top:clamp(22px,3vw,44px)}
+@media(max-width:760px){:is(#gaussian,#reset,#neural,#atnw) .study-heading{grid-template-columns:minmax(0,1fr);gap:18px}:is(#gaussian,#reset,#neural,#atnw) .study-summary{justify-self:start;width:100%}}
+#atnw-heading{min-width:0}
+#atnw-heading .atnw-fixed,#atnw-heading .atnw-animated{display:block;width:100%;height:1em;line-height:1;white-space:nowrap;position:relative}
+#atnw-heading .atnw-animated .typing-text{position:absolute;left:0;top:0;white-space:nowrap;transform-origin:left center}
+#atnw-heading .atnw-animated .typing-probe{position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;width:max-content;white-space:nowrap}
+#atnw .atnw-gallery{display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,1vw,16px);margin-bottom:clamp(40px,6vw,90px)}
+#atnw .atnw-gallery figure{margin:0;min-width:0}
+#atnw .atnw-gallery figure:nth-child(5n+1){grid-column:1/-1}
+#atnw .atnw-gallery button{display:block;width:100%;background:none;padding:0;border:0;cursor:zoom-in}
+#atnw .atnw-gallery img{display:block;width:100%;height:auto}
+#atnw .atnw-gallery figure[hidden],#atnw .atnw-stills[hidden]{display:none}
+.atnw-lightbox{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;border:0;background:#090909;color:#fff;margin:0;padding:0}
+.atnw-lightbox[open]{display:grid;place-items:center}
+.atnw-lightbox img{max-width:100%;max-height:100dvh;object-fit:contain}
+.atnw-lightbox button{position:absolute;right:16px;top:16px;width:44px;height:44px;border:0;background:#111;color:#fff;font-size:24px;cursor:pointer}
+@media(max-width:600px){#atnw .atnw-gallery{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <div id="site-loader" aria-hidden="true"><img class="loader-image" width="76" height="76" alt="" decoding="sync" fetchpriority="high"></div>
@@ -648,6 +670,26 @@ syncLoaderLogo();
       </div>
       
       <div id="atnw-preview" class="study-process" style="padding-top:16px" hidden><p id="atnw-message" role="status"></p><label style="display:inline-block;font-size:13px;cursor:pointer"><span class="contact-label">Choose local film</span> <input id="atnw-file" type="file" accept="video/mp4,video/webm" style="max-width:100%;font:inherit"></label></div>
+      <div class="study-process atnw-process"><h2>Process</h2><div><p>The work begins with noise and a collection of visual influences drawn from historical painting, contemporary portraiture and documentary photography. Each new image is generated in relation to the previous one, carrying forward fragments of its composition, colour and texture.</p><p>A custom system of short- and long-term memory determines which visual traits persist, which are forgotten and which return in altered forms. Cultural influences overlap and shift as the sequence develops. Rather than interpolating between finished images, the system continually generates new ones, creating a visual history that is shaped by its own past.</p></div></div>
+      <div class="atnw-stills" hidden><div class="study-gallery-heading"><h2>Stills</h2></div><div class="atnw-gallery" aria-label="Selected stills from the experiment"><figure hidden><button type="button" aria-label="Enlarge artwork still 1"><img data-still="/test/media/all-that-never-was/stills/main-01.webp" alt="All That Never Was — selected generative image 1" loading="lazy" decoding="async"></button></figure>
+<figure hidden><button type="button" aria-label="Enlarge artwork still 2"><img data-still="/test/media/all-that-never-was/stills/main-02.webp" alt="All That Never Was — selected generative image 2" loading="lazy" decoding="async"></button></figure>
+<figure hidden><button type="button" aria-label="Enlarge artwork still 3"><img data-still="/test/media/all-that-never-was/stills/main-03.webp" alt="All That Never Was — selected generative image 3" loading="lazy" decoding="async"></button></figure>
+<figure hidden><button type="button" aria-label="Enlarge artwork still 4"><img data-still="/test/media/all-that-never-was/stills/main-04.webp" alt="All That Never Was — selected generative image 4" loading="lazy" decoding="async"></button></figure>
+<figure hidden><button type="button" aria-label="Enlarge artwork still 5"><img data-still="/test/media/all-that-never-was/stills/main-05.webp" alt="All That Never Was — selected generative image 5" loading="lazy" decoding="async"></button></figure>
+<figure hidden><button type="button" aria-label="Enlarge artwork still 6"><img data-still="/test/media/all-that-never-was/stills/main-06.webp" alt="All That Never Was — selected generative image 6" loading="lazy" decoding="async"></button></figure>
+<figure hidden><button type="button" aria-label="Enlarge artwork still 7"><img data-still="/test/media/all-that-never-was/stills/main-07.webp" alt="All That Never Was — selected generative image 7" loading="lazy" decoding="async"></button></figure>
+<figure hidden><button type="button" aria-label="Enlarge artwork still 8"><img data-still="/test/media/all-that-never-was/stills/archive-01.webp" alt="All That Never Was — selected generative image 8" loading="lazy" decoding="async"></button></figure>
+<figure hidden><button type="button" aria-label="Enlarge artwork still 9"><img data-still="/test/media/all-that-never-was/stills/archive-02.webp" alt="All That Never Was — selected generative image 9" loading="lazy" decoding="async"></button></figure>
+<figure hidden><button type="button" aria-label="Enlarge artwork still 10"><img data-still="/test/media/all-that-never-was/stills/archive-03.webp" alt="All That Never Was — selected generative image 10" loading="lazy" decoding="async"></button></figure>
+<figure hidden><button type="button" aria-label="Enlarge artwork still 11"><img data-still="/test/media/all-that-never-was/stills/archive-04.webp" alt="All That Never Was — selected generative image 11" loading="lazy" decoding="async"></button></figure>
+<figure hidden><button type="button" aria-label="Enlarge artwork still 12"><img data-still="/test/media/all-that-never-was/stills/archive-05.webp" alt="All That Never Was — selected generative image 12" loading="lazy" decoding="async"></button></figure>
+<figure hidden><button type="button" aria-label="Enlarge artwork still 13"><img data-still="/test/media/all-that-never-was/stills/archive-06.webp" alt="All That Never Was — selected generative image 13" loading="lazy" decoding="async"></button></figure>
+<figure hidden><button type="button" aria-label="Enlarge artwork still 14"><img data-still="/test/media/all-that-never-was/stills/archive-07.webp" alt="All That Never Was — selected generative image 14" loading="lazy" decoding="async"></button></figure>
+<figure hidden><button type="button" aria-label="Enlarge artwork still 15"><img data-still="/test/media/all-that-never-was/stills/archive-08.webp" alt="All That Never Was — selected generative image 15" loading="lazy" decoding="async"></button></figure>
+<figure hidden><button type="button" aria-label="Enlarge artwork still 16"><img data-still="/test/media/all-that-never-was/stills/archive-09.webp" alt="All That Never Was — selected generative image 16" loading="lazy" decoding="async"></button></figure>
+<figure hidden><button type="button" aria-label="Enlarge artwork still 17"><img data-still="/test/media/all-that-never-was/stills/archive-10.webp" alt="All That Never Was — selected generative image 17" loading="lazy" decoding="async"></button></figure>
+<figure hidden><button type="button" aria-label="Enlarge artwork still 18"><img data-still="/test/media/all-that-never-was/stills/archive-11.webp" alt="All That Never Was — selected generative image 18" loading="lazy" decoding="async"></button></figure>
+<figure hidden><button type="button" aria-label="Enlarge artwork still 19"><img data-still="/test/media/all-that-never-was/stills/archive-12.webp" alt="All That Never Was — selected generative image 19" loading="lazy" decoding="async"></button></figure></div></div>
       <a class="contact-link study-return" href="/test/experiments"><span class="contact-label">All experiments</span><svg class="contact-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
     </article>
   </section>
@@ -661,7 +703,7 @@ syncLoaderLogo();
         <video id="gaussian-film" data-source="https://lifeafterlogic.com/media/experiments/matter-of-perspective-web.mp4" data-mobile="https://lifeafterlogic.com/media/experiments/phone/matter-of-perspective.mp4" controls playsinline preload="none" hidden aria-label="Matter of Perspective orbit film"></video>
         <div id="gaussian-live" class="study-live"><div class="media-placeholder"><span>Loading spatial study</span></div></div>
       </div>
-      <div class="study-media-caption"><span id="gaussian-media-label">Orbit film / 60 seconds / 30 fps</span></div>
+      
       
       <div class="study-gallery-heading"><h2>Film stills</h2></div>
       <div class="film-collage" aria-label="Selected frames from Matter of Perspective">
@@ -1152,7 +1194,7 @@ function loadExperimentMedia() {
 window.addEventListener('lifeafterlogic:route-change', loadExperimentMedia);
 loadExperimentMedia();
 </script>
-<script src="/test/experiment-titles.js?v=14" defer></script>
+<script src="/test/experiment-titles.js?v=15" defer></script>
 <script type="module">
 function loadResetMedia(){
   if(!document.getElementById('reset').hidden)import('/test/reset-final-media.js?v=reset-v06-final-03-first-frame-fade').catch(error=>console.error('RESET failed to initialise',error));
@@ -1183,6 +1225,6 @@ loadResetMedia();
   update();
 })();
 </script>
-<script src="/test/all-that-never-was.js?v=2" defer></script>
+<script src="/test/all-that-never-was.js?v=3" defer></script>
 </body>
 </html>

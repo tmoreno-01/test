@@ -4,9 +4,7 @@
     // Reserve the width of both spellings so the surrounding layout stays still.
     const typeStyle=document.createElement("style");
     typeStyle.textContent=`
-      .typing-word{display:inline-grid;position:relative;white-space:nowrap;vertical-align:baseline;grid-template-columns:max-content;grid-template-rows:auto}
-      .typing-word>.typing-text{position:absolute;left:0;top:0;width:max-content;white-space:nowrap;transform-origin:left center}
-      .typing-word>.typing-probe{position:absolute;left:0;top:0;width:max-content;white-space:nowrap;visibility:hidden;pointer-events:none}
+      .typing-word{display:inline-grid;white-space:nowrap;vertical-align:baseline}
       .typing-word>span{grid-area:1/1}
       .typing-measure{visibility:hidden;pointer-events:none}
       .typing-text{justify-self:start;position:relative}
@@ -30,9 +28,9 @@
         .about-typing-fixed,.about-typing-live{font-size:min(var(--about-type-size,1em),7.25vw)}
       }
       .about-typing-probe{position:absolute;left:0;top:0;display:inline-block;width:max-content;max-width:none;white-space:pre;visibility:hidden;pointer-events:none}
+      
 
-
-
+      
     `;
     document.head.append(typeStyle);
     const pick = values => values[Math.floor(Math.random() * values.length)];
@@ -76,13 +74,19 @@
       return [...result];
     }
     function drawVariant(t,phraseOnly=false) {
+      if(t.isAtnw){
+        const whole=Math.random()<.72;
+        const pool=whole?t.phrases:t.variants;
+        const fitting=pool.filter(v=>v!==t.correct&&t.fits(v));
+        const fresh=fitting.filter(v=>!t.recent.includes(v));
+        const value=pick(fresh.length?fresh:fitting)||t.correct;
+        t.lastWhole=whole;t.recent.push(value);if(t.recent.length>16)t.recent.shift();
+        return value;
+      }
       const whole=t.isAbout ? t.fittingPhrases.length>0&&(phraseOnly||!t.fittingTypos.length||Math.random()<.72) : !t.lastWhole && Math.random()<0.22;
       const pool=whole?(t.isAbout?t.fittingPhrases:t.correct==="Reset"?["Repeat","Restart","Return","Restore","Rewind","Reform","Rewrite","Renew","Recall","Rebuild","Reboot","Reorder","Reframe","Rerun"]:otherWords):(t.isAbout?t.fittingTypos:t.variants);
-      const fitting=t.isAbout||!t.fits?pool:pool.filter(t.fits);
-      const fallback=t.isAbout||!t.fits?fitting:t.variants.filter(t.fits);
-      const eligible=fitting.length?fitting:fallback;
-      const candidates=eligible.filter(v=>v!==t.correct&&!t.recent.includes(v));
-      const value=pick(candidates.length?candidates:eligible.filter(v=>v!==t.correct))||t.correct;
+      const candidates=pool.filter(v=>v!==t.correct&&!t.recent.includes(v));
+      const value=pick(candidates.length?candidates:pool.filter(v=>v!==t.correct))||t.correct;
       t.lastWhole=whole;
       t.recent.push(value);
       if(t.recent.length>24)t.recent.shift();
@@ -90,7 +94,7 @@
     }
     const titles=[];
     const aboutMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
-
+    
     function resetTitle(t){
       clearTimeout(t.timer);t.timer=null;t.running=false;t.word.classList.remove("typing-active","typing-editing");
       writeTitle(t,t.correct);
@@ -98,10 +102,11 @@
     }
     function writeTitle(t,value){
       t.text.textContent=t.isAbout?value.replace(/exist yet$/,"exist\u00a0yet"):value;
-      if(!t.isAbout){
+      if(t.isAtnw){
         t.text.style.transform="";
-        const available=t.word.clientWidth, width=t.text.getBoundingClientRect().width;
-        if(available>0&&width>available+.1)t.text.style.transform="scaleX("+Math.min(1,available/width)+")";
+        const width=t.text.getBoundingClientRect().width;
+        const available=t.word.clientWidth-4;
+        if(available>0&&width>available)t.text.style.transform="scaleX("+available/width+")";
       }
     }
     const betweenMs=(min,max)=>min+Math.random()*(max-min);
@@ -155,7 +160,7 @@
             slipped=true;
             const nearby={e:"wr",r:"et",s:"ad",p:"ol",c:"xv",t:"ry",i:"uo",v:"cb"};
             const prefix=current;
-            const choices=Array.from(nearby[target[slipAt].toLowerCase()] || "etaoin").filter(c=>c!==target[slipAt]&&(!t.fits||t.fits(prefix+c)));
+            const choices=Array.from(nearby[target[slipAt].toLowerCase()] || "etaoin").filter(c=>c!==target[slipAt]&&(!(t.isAbout||t.isAtnw)||t.fits(prefix+c)));
             if(!choices.length){type();return;}
             current+=pick(choices);
             writeTitle(t,current);
@@ -277,7 +282,35 @@
       }
       titles.push(t);
     }
+    function mountAtnw(heading){
+      const correct="Never Was";
+      const fixed=document.createElement("span");fixed.className="atnw-fixed";fixed.textContent="All That";
+      const word=document.createElement("span");word.className="atnw-animated typing-word";
+      const text=document.createElement("span");text.className="typing-text";text.textContent=correct;
+      const probe=document.createElement("span");probe.className="typing-probe";
+      word.append(text,probe);heading.replaceChildren(fixed,word);
+      heading.dataset.typingMounted="1";heading.setAttribute("aria-label","All That Never Was");
+      fixed.setAttribute("aria-hidden","true");word.setAttribute("aria-hidden","true");
+      const phrases=["Ever Was","Once Was","Could Be","Could Have","Might Be","Was Lost","Was Left","Was Known","Was Seen","Was Real","Will Be","Never Is","Never Ends","Never Lived","Never Knew","Never Came","Never Will","Never Were","Still Is","Still Remains","Fades Away","Came Before","Could Exist","Was Imagined","Was Forgotten","Was Remembered"];
+      const variants=aboutTypos(correct);
+      const t={heading,owner:heading.closest("section"),word,text,correct,phrases,variants,isAtnw:true,isAbout:false,recent:[],lastWhole:false,visible:false,running:false,timer:null};
+      function measure(value){probe.textContent=value;return probe.getBoundingClientRect().width;}
+      t.fits=value=>{const w=measure(value);probe.textContent="";return w<=word.clientWidth*1.06-4;};
+      let previousWidth=0;
+      t.layout=()=>{
+        const width=heading.clientWidth;if(!width||width===previousWidth&&!t.fontDirty)return;
+        previousWidth=width;t.fontDirty=false;
+        resetTitle(t);heading.style.fontSize="";
+        const font=parseFloat(getComputedStyle(heading).fontSize);
+        const required=Math.max(measure("All That"),measure(correct));
+        if(required>width-6)heading.style.fontSize=(font*(width-6)/required*.99)+"px";
+        probe.textContent="";
+      };
+      titles.push(t);
+      if("ResizeObserver" in window)new ResizeObserver(syncTitles).observe(heading);
+    }
     for(const heading of document.querySelectorAll(".study-heading h1, #about-heading")){
+      if(heading.id==="atnw-heading"){if(!heading.dataset.typingMounted)mountAtnw(heading);continue;}
       if(heading.id==="about-heading"){
         if(!heading.dataset.typingMounted)mountAbout(heading);
         continue;
@@ -296,14 +329,7 @@
       }
       const text=document.createElement("span");text.className="typing-text";text.textContent=correct;word.append(text);
       tail.textContent=tail.textContent.trimEnd().slice(0,-correct.length);heading.append(word);
-      const probe=document.createElement("span");probe.className="typing-probe";word.append(probe);
-      const fits=value=>{
-        probe.textContent=value;
-        const ok=probe.getBoundingClientRect().width<=word.getBoundingClientRect().width+.1;
-        probe.textContent="";
-        return ok;
-      };
-      titles.push({heading,owner:heading.closest("section"),word,text,correct,variants,isAbout,fits,recent:[],lastWhole:false,visible:false,running:false,timer:null});
+      titles.push({heading,owner:heading.closest("section"),word,text,correct,variants,isAbout,recent:[],lastWhole:false,visible:false,running:false,timer:null});
     }
     // One clock for visible titles. The caret stays lit through keystrokes,
     // then alternates half a second on and off while the words are at rest.
@@ -322,7 +348,7 @@
       for(const t of titles){
         const r=t.heading.getBoundingClientRect();
         t.visible=!t.owner.hidden&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth;
-        if(t.isAbout&&t.visible)t.layout();
+        if((t.isAbout||t.isAtnw)&&t.visible)t.layout();
         startTitle(t);
       }
       syncCaretClock();
@@ -341,11 +367,11 @@
         loaderObserver.observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
       }
       if(document.fonts?.addEventListener)document.fonts.addEventListener("loadingdone",()=>{
-        for(const t of titles)if(t.isAbout)t.fontDirty=true;
+        for(const t of titles)if(t.isAbout||t.isAtnw)t.fontDirty=true;
         syncTitles();
       });
       document.fonts?.ready.then(()=>{
-        for(const t of titles)if(t.isAbout)t.fontDirty=true;
+        for(const t of titles)if(t.isAbout||t.isAtnw)t.fontDirty=true;
         syncTitles();
       });
       if(aboutMotion.addEventListener)aboutMotion.addEventListener("change",syncTitles);

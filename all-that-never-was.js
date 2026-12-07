@@ -7,13 +7,44 @@
   const desktop=base+'all-that-never-was-web.mp4', phone=base+'phone/all-that-never-was-mobile.mp4';
   let localUrl=null, coverChecked=false, loading=false, source=null;
   const failed=new Set();
+  const gallery=section.querySelector('.atnw-gallery'), stills=section.querySelector('.atnw-stills');
+  let galleryLoaded=false;
+  const dialog=document.createElement('dialog');dialog.className='atnw-lightbox';dialog.setAttribute('aria-label','Artwork still');
+  const large=document.createElement('img');large.alt='';
+  const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Close');
+  dialog.append(large,close);document.body.append(dialog);
+  let opener=null;
+  close.addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('click',e=>{if(e.target===dialog||e.target===large)dialog.close();});
+  dialog.addEventListener('close',()=>{large.removeAttribute('src');opener?.focus({preventScroll:true});opener=null;});
+  async function loadGallery(){
+    if(section.hidden||galleryLoaded||!gallery)return;
+    galleryLoaded=true;
+    try{
+      const response=await fetch(base+'stills/manifest.json',{cache:'no-cache'});
+      if(!response.ok)throw Error('No stills yet');
+      const names=await response.json();if(!Array.isArray(names))throw Error('Invalid manifest');
+      for(const img of gallery.querySelectorAll('[data-still]')){
+        const url=img.dataset.still, name=url.split('/').pop();
+        if(!names.includes(name))continue;
+        const figure=img.closest('figure'), button=img.closest('button');
+        img.src=url;figure.hidden=false;
+        img.addEventListener('error',()=>{figure.hidden=true;stills.hidden=!gallery.querySelector('figure:not([hidden])');},{once:true});
+        button.addEventListener('click',()=>{opener=button;large.src=img.currentSrc||img.src;large.alt=img.alt;dialog.showModal();close.focus();});
+      }
+      stills.hidden=!gallery.querySelector('figure:not([hidden])');
+    }catch{galleryLoaded=false;}
+  }
+  window.addEventListener('lifeafterlogic:route-change',()=>{if(dialog.open)dialog.close();loadGallery();});
+  loadGallery();
+
   async function exists(url,type){try{const r=await fetch(url,{method:'HEAD',cache:'no-cache'});return r.ok&&(r.headers.get('content-type')||'').toLowerCase().includes(type);}catch{return false;}}
   function show(src){source=src;video.src=src;video.hidden=false;video.style.display='block';poster.hidden=true;poster.style.display='none';video.load();if(!section.hidden&&!reduced.matches)video.play().catch(()=>{});}
   function unavailable(){video.hidden=true;video.style.display='none';poster.hidden=false;poster.style.display='block';preview.hidden=false;}
   async function sync(){
     const listing=document.getElementById('experiments');
     if(!coverChecked&&(!section.hidden||!listing.hidden)){
-      coverChecked=true;if(await exists(base+'cover.webp','image/')){document.querySelectorAll('.atnw-cover').forEach(i=>{i.src=base+'cover.webp';i.width=1280;i.height=720;});video.poster=base+'cover.webp';}
+      coverChecked=true;if(await exists(base+'cover.webp','image/')){document.querySelectorAll('.atnw-cover').forEach(i=>{i.src=base+'cover.webp';i.width=1920;i.height=1080;});video.poster=base+'cover.webp';}
     }
     if(section.hidden){video.pause();return;}
     if(localUrl){if(source!==localUrl)show(localUrl);return;}

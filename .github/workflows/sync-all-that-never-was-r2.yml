@@ -1,6 +1,10 @@
 name: Sync All That Never Was from R2 to test site
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/sync-all-that-never-was-r2.yml"
 permissions:
   contents: write
   pages: write
@@ -40,7 +44,34 @@ jobs:
           mkdir -p "$dest/phone"
           cp "$tmp/desktop.mp4" "$dest/all-that-never-was-web.mp4"
           cp "$tmp/mobile.mp4" "$dest/phone/all-that-never-was-mobile.mp4"
-          ffmpeg -hide_banner -loglevel error -y -ss 12 -i "$tmp/desktop.mp4" -frames:v 1 -vf scale=1280:720:flags=lanczos -c:v libwebp -quality 90 "$dest/cover.webp"
+          mkdir -p "$dest/stills"
+          ffmpeg -hide_banner -loglevel error -y -ss 12.6 -i "$tmp/desktop.mp4" -frames:v 1 -c:v libwebp -quality 95 "$dest/cover.webp"
+          cp "$dest/cover.webp" "$dest/tile.webp"
+          times=(0 2.7 6.3 10.8 12.6 19.8 23.4)
+          for i in "${!times[@]}"; do
+            name=$(printf 'main-%02d.webp' "$((i+1))")
+            ffmpeg -hide_banner -loglevel error -y -ss "${times[$i]}" -i "$tmp/desktop.mp4" -frames:v 1 -c:v libwebp -quality 95 "$dest/stills/$name"
+          done
+          # Optional curated original-resolution stills from earlier renders.
+          if npx --yes wrangler@4 r2 object get lifeafterlogic-media/experiments/all-that-never-was-stills.zip --remote --file "$tmp/archive.zip"; then
+            python3 - "$tmp/archive.zip" "$dest/stills" <<'PY'
+          import pathlib, re, sys, zipfile
+          out=pathlib.Path(sys.argv[2])
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              for item in z.infolist():
+                  name=pathlib.PurePosixPath(item.filename).name
+                  if re.fullmatch(r'archive-\d{2}\.webp',name) and 0<item.file_size<=20*1024*1024:
+                      (out/name).write_bytes(z.read(item))
+          PY
+          fi
+          for image in "$dest"/stills/*.webp; do
+            ffmpeg -v error -xerror -i "$image" -f null -
+          done
+          python3 - "$dest/stills" <<'PY'
+          import json, pathlib, sys
+          folder=pathlib.Path(sys.argv[1])
+          (folder/'manifest.json').write_text(json.dumps(sorted(p.name for p in folder.glob('*.webp'))))
+          PY
       - name: Update test mirror only
         env:
           GH_TOKEN: ${{ github.token }}
