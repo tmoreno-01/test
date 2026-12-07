@@ -15,6 +15,7 @@
 @media(max-width:700px){
  #atnw .atnw-gallery.atnw-collage{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  #atnw .atnw-gallery.atnw-collage .atnw-band{display:contents}
+ #atnw .atnw-gallery.atnw-collage .atnw-band.atnw-lead{display:block;grid-column:1/-1}
  #atnw .atnw-gallery.atnw-collage figure:nth-child(n){grid-column:span 1;grid-row:auto}
  #atnw .atnw-gallery.atnw-collage figure[data-feature]{grid-column:1/-1}
  #atnw .atnw-gallery.atnw-collage button{aspect-ratio:1/1;height:auto}
