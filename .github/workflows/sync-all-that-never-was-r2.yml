@@ -1,0 +1,58 @@
+name: Sync All That Never Was from R2 to test site
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: atnw-test-media
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Read both R2 renditions and validate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          npx --yes wrangler@4 r2 object get lifeafterlogic-media/experiments/all-that-never-was-web.mp4 --remote --file "$tmp/desktop.mp4"
+          npx --yes wrangler@4 r2 object get lifeafterlogic-media/experiments/phone/all-that-never-was-mobile.mp4 --remote --file "$tmp/mobile.mp4"
+          for film in "$tmp/desktop.mp4" "$tmp/mobile.mp4"; do
+            ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height -of json "$film"
+            ffmpeg -v error -xerror -i "$film" -f null -
+          done
+          dest=media/all-that-never-was
+          mkdir -p "$dest/phone"
+          cp "$tmp/desktop.mp4" "$dest/all-that-never-was-web.mp4"
+          cp "$tmp/mobile.mp4" "$dest/phone/all-that-never-was-mobile.mp4"
+          ffmpeg -hide_banner -loglevel error -y -ss 12 -i "$tmp/desktop.mp4" -frames:v 1 -vf scale=1280:720:flags=lanczos -c:v libwebp -quality 90 "$dest/cover.webp"
+      - name: Update test mirror only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "tmoreno-01/test"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add media/all-that-never-was
+          if ! git diff --cached --quiet; then
+            git commit -m 'Sync All That Never Was films from R2 to test mirror'
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"

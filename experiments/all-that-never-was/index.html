@@ -567,6 +567,7 @@ html:has(#neural:not([hidden])){--gutter:max(18px,2.45vw);--tile-gap:max(5px,.65
   :root:not(.home-route) .header[data-adaptive-scrolled]{background:var(--page-bg);-webkit-backdrop-filter:none;backdrop-filter:none}
 }
 </style>
+<style id="atnw-title-layout">#atnw .study-heading h1{white-space:nowrap;font-size:clamp(34px,7.5cqw,142px)}@media(max-width:760px){#atnw .study-heading h1{font-size:clamp(34px,10.5vw,75px)}}</style>
 </head>
 <body>
 <div id="site-loader" aria-hidden="true"><img class="loader-image" width="76" height="76" alt="" decoding="sync" fetchpriority="high"></div>
@@ -645,8 +646,8 @@ syncLoaderLogo();
         <img class="atnw-cover" id="atnw-poster" src="/test/media/all-that-never-was/tile.webp" alt="A selected frame from the evolving figurative artwork" width="192" height="108" style="width:100%;height:100%;object-fit:contain;display:block">
         <video id="atnw-film" controls playsinline preload="metadata" hidden poster="/test/media/all-that-never-was/tile.webp" aria-label="All That Never Was — film study" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none"></video>
       </div>
-      <div class="study-media-caption"><span>Film study / 25 seconds / 10 fps</span><span>Test presentation</span></div>
-      <div id="atnw-preview" class="study-process" style="padding-top:16px"><p id="atnw-message" role="status">The film is not yet hosted on this test mirror. Choose a local render to preview the film here.</p><label style="display:inline-block;font-size:13px;cursor:pointer"><span class="contact-label">Choose local film</span> <input id="atnw-file" type="file" accept="video/mp4,video/webm" style="max-width:100%;font:inherit"></label></div>
+      
+      <div id="atnw-preview" class="study-process" style="padding-top:16px" hidden><p id="atnw-message" role="status"></p><label style="display:inline-block;font-size:13px;cursor:pointer"><span class="contact-label">Choose local film</span> <input id="atnw-file" type="file" accept="video/mp4,video/webm" style="max-width:100%;font:inherit"></label></div>
       <a class="contact-link study-return" href="/test/experiments"><span class="contact-label">All experiments</span><svg class="contact-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
     </article>
   </section>
@@ -1151,7 +1152,7 @@ function loadExperimentMedia() {
 window.addEventListener('lifeafterlogic:route-change', loadExperimentMedia);
 loadExperimentMedia();
 </script>
-<script src="/test/experiment-titles.js?v=13" defer></script>
+<script src="/test/experiment-titles.js?v=14" defer></script>
 <script type="module">
 function loadResetMedia(){
   if(!document.getElementById('reset').hidden)import('/test/reset-final-media.js?v=reset-v06-final-03-balanced').catch(error=>console.error('RESET failed to initialise',error));
@@ -1182,6 +1183,6 @@ loadResetMedia();
   update();
 })();
 </script>
-<script src="/test/all-that-never-was.js?v=1" defer></script>
+<script src="/test/all-that-never-was.js?v=2" defer></script>
 </body>
 </html>

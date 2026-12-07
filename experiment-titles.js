@@ -4,7 +4,9 @@
     // Reserve the width of both spellings so the surrounding layout stays still.
     const typeStyle=document.createElement("style");
     typeStyle.textContent=`
-      .typing-word{display:inline-grid;white-space:nowrap;vertical-align:baseline}
+      .typing-word{display:inline-grid;position:relative;white-space:nowrap;vertical-align:baseline;grid-template-columns:max-content;grid-template-rows:auto}
+      .typing-word>.typing-text{position:absolute;left:0;top:0;width:max-content;white-space:nowrap;transform-origin:left center}
+      .typing-word>.typing-probe{position:absolute;left:0;top:0;width:max-content;white-space:nowrap;visibility:hidden;pointer-events:none}
       .typing-word>span{grid-area:1/1}
       .typing-measure{visibility:hidden;pointer-events:none}
       .typing-text{justify-self:start;position:relative}
@@ -76,8 +78,11 @@
     function drawVariant(t,phraseOnly=false) {
       const whole=t.isAbout ? t.fittingPhrases.length>0&&(phraseOnly||!t.fittingTypos.length||Math.random()<.72) : !t.lastWhole && Math.random()<0.22;
       const pool=whole?(t.isAbout?t.fittingPhrases:t.correct==="Reset"?["Repeat","Restart","Return","Restore","Rewind","Reform","Rewrite","Renew","Recall","Rebuild","Reboot","Reorder","Reframe","Rerun"]:otherWords):(t.isAbout?t.fittingTypos:t.variants);
-      const candidates=pool.filter(v=>v!==t.correct&&!t.recent.includes(v));
-      const value=pick(candidates.length?candidates:pool.filter(v=>v!==t.correct))||t.correct;
+      const fitting=t.isAbout||!t.fits?pool:pool.filter(t.fits);
+      const fallback=t.isAbout||!t.fits?fitting:t.variants.filter(t.fits);
+      const eligible=fitting.length?fitting:fallback;
+      const candidates=eligible.filter(v=>v!==t.correct&&!t.recent.includes(v));
+      const value=pick(candidates.length?candidates:eligible.filter(v=>v!==t.correct))||t.correct;
       t.lastWhole=whole;
       t.recent.push(value);
       if(t.recent.length>24)t.recent.shift();
@@ -91,7 +96,14 @@
       writeTitle(t,t.correct);
       if(t.isAbout)t.chain=0;
     }
-    function writeTitle(t,value){t.text.textContent=t.isAbout?value.replace(/exist yet$/,"exist\u00a0yet"):value;}
+    function writeTitle(t,value){
+      t.text.textContent=t.isAbout?value.replace(/exist yet$/,"exist\u00a0yet"):value;
+      if(!t.isAbout){
+        t.text.style.transform="";
+        const available=t.word.clientWidth, width=t.text.getBoundingClientRect().width;
+        if(available>0&&width>available+.1)t.text.style.transform="scaleX("+Math.min(1,available/width)+")";
+      }
+    }
     const betweenMs=(min,max)=>min+Math.random()*(max-min);
     function startTitle(t){
       if(!t.visible||t.owner.hidden||document.hidden||(t.isAbout&&document.documentElement.classList.contains("site-loading"))){resetTitle(t);return;}
@@ -143,7 +155,7 @@
             slipped=true;
             const nearby={e:"wr",r:"et",s:"ad",p:"ol",c:"xv",t:"ry",i:"uo",v:"cb"};
             const prefix=current;
-            const choices=Array.from(nearby[target[slipAt].toLowerCase()] || "etaoin").filter(c=>c!==target[slipAt]&&(!t.isAbout||t.fits(prefix+c)));
+            const choices=Array.from(nearby[target[slipAt].toLowerCase()] || "etaoin").filter(c=>c!==target[slipAt]&&(!t.fits||t.fits(prefix+c)));
             if(!choices.length){type();return;}
             current+=pick(choices);
             writeTitle(t,current);
@@ -284,7 +296,14 @@
       }
       const text=document.createElement("span");text.className="typing-text";text.textContent=correct;word.append(text);
       tail.textContent=tail.textContent.trimEnd().slice(0,-correct.length);heading.append(word);
-      titles.push({heading,owner:heading.closest("section"),word,text,correct,variants,isAbout,recent:[],lastWhole:false,visible:false,running:false,timer:null});
+      const probe=document.createElement("span");probe.className="typing-probe";word.append(probe);
+      const fits=value=>{
+        probe.textContent=value;
+        const ok=probe.getBoundingClientRect().width<=word.getBoundingClientRect().width+.1;
+        probe.textContent="";
+        return ok;
+      };
+      titles.push({heading,owner:heading.closest("section"),word,text,correct,variants,isAbout,fits,recent:[],lastWhole:false,visible:false,running:false,timer:null});
     }
     // One clock for visible titles. The caret stays lit through keystrokes,
     // then alternates half a second on and off while the words are at rest.
