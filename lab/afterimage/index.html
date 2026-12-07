@@ -404,6 +404,7 @@ async function loadLocalFile(file) {
 
 async function loadDemo() {
   try {
+    showOverlay("Loading sample specimen", "Fetching the demo Gaussian splat…");
     $("sourceType").textContent = "Demo scene";
     loadStatus("Loading sample Gaussian specimen…", false);
     const mesh = new SplatMesh({
@@ -517,6 +518,7 @@ function applyPreset(name) {
   const preset = presets[name];
   if (!preset) return;
   for (const [key,value] of Object.entries(preset)) updateRange(key, value, key === "lag" ? " s" : "");
+  $("echoReadout").textContent = state.echoes + " copies";
   document.querySelectorAll("#presets button").forEach(button => button.classList.toggle("active", button.dataset.preset === name));
   if (baseGroup) updateScene(elapsed);
 }
