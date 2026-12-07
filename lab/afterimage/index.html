@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08090c">
+<meta name="robots" content="noindex,nofollow">
+<title>Afterimage — LifeAfterLogic Lab</title>
+<style>
+:root{color-scheme:light;--paper:#f4f4f1;--white:#fff;--ink:#171817;--muted:#777a76;--line:#e3e4df;--soft:#f0f1ed}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--paper);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+body{min-height:100svh}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{min-height:100svh;display:grid;grid-template-rows:62px minmax(0,1fr)}
+.topbar{height:62px;padding:0 25px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:20px;background:rgba(255,255,255,.88)}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:inherit}
+.mark{width:27px;height:27px;display:block}
+.brand-name{font-size:15px;font-weight:700;letter-spacing:-.65px}
+.brand-sub{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-left:4px}
+.top-meta{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
+main{min-height:0;display:grid;grid-template-columns:326px minmax(0,1fr);gap:13px;padding:13px}
+.panel{min-height:0;overflow:auto;background:var(--white);border:1px solid var(--line);padding:20px 19px 16px;display:flex;flex-direction:column;gap:17px}
+.eyebrow{font-size:9px;letter-spacing:.17em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:39px;line-height:.92;letter-spacing:-2.5px;font-weight:500;margin:8px 0 0}
+.intro{font-size:11px;line-height:1.65;color:#777970;margin:11px 0 0;max-width:278px}
+.section{border-top:1px solid var(--line);padding-top:13px;display:flex;flex-direction:column;gap:11px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.section-title{font-size:9px;text-transform:uppercase;letter-spacing:.15em;color:#6d6e68}
+.small-note{font-size:9px;color:#999a94;font-variant-numeric:tabular-nums}
+.dropzone{position:relative;border:1px dashed #c6c7c0;background:#fbfbfa;padding:12px;display:flex;align-items:center;gap:11px;min-height:64px;transition:background .18s,border-color .18s}
+.dropzone.drag{background:#eff1ed;border-color:#555}
+.drop-icon{width:29px;height:29px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;font-size:16px;flex:0 0 auto}
+.drop-copy{min-width:0;display:flex;flex-direction:column;gap:4px}
+.drop-copy strong{font-size:11px;font-weight:500}
+.drop-copy span{font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:218px}
+.file-input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.transport{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+.btn{min-height:34px;border:1px solid #d6d7d1;background:#fff;color:#222;padding:0 9px;font-size:9px;letter-spacing:.08em;text-transform:uppercase;transition:background .16s,border .16s}
+.btn:hover{background:#f1f1ed;border-color:#aaa}
+.btn.primary{background:#191919;border-color:#191919;color:#fff}
+.btn.primary:hover{background:#383838}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.wide{width:100%}
+.control{display:flex;flex-direction:column;gap:5px}
+.control-label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:10px}
+.control-label output{font-variant-numeric:tabular-nums;color:#777970}
+input[type=range]{width:100%;height:3px;appearance:none;background:#deded9;outline:none;margin:5px 0 3px}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:12px;height:12px;border-radius:50%;background:#202020;border:0}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#202020;border:0}
+.presets{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.presets button,.segmented button{height:31px;background:#fff;border:1px solid var(--line);font-size:8px;color:#666;letter-spacing:.02em;padding:0 4px}
+.presets button.active,.segmented button.active{background:#1b1b1b;color:#fff;border-color:#1b1b1b}
+.segmented{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.select{width:100%;height:33px;border:1px solid var(--line);background:#fff;padding:0 9px;font-size:10px;color:#222}
+.statusline{display:flex;align-items:center;gap:7px;font-size:9px;color:#777970;min-height:14px}
+.dot{width:6px;height:6px;border-radius:50%;background:#aaa;display:inline-block;flex:0 0 auto}
+.dot.live{background:#3a9a67;box-shadow:0 0 0 3px #e2f2e8}
+.capture-note{font-size:9px;line-height:1.55;color:#898a84}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:10px;color:#555}
+.toggle-row input{accent-color:#222;width:13px;height:13px}
+.toggle-row label{display:flex;align-items:center;gap:7px;cursor:pointer}
+.stage{min-width:0;min-height:0;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 44%,#15191e 0%,#090b0f 42%,#050608 100%);border:1px solid #d7d8d3;display:grid;place-items:center}
+#art{display:block;max-width:100%;max-height:100%;outline:none;touch-action:none}
+.stage-tools{position:absolute;top:13px;right:13px;display:flex;gap:5px;z-index:3}
+.tool-btn{width:34px;height:34px;border:1px solid rgba(255,255,255,.17);background:rgba(20,22,26,.72);color:#eee;font-size:14px;backdrop-filter:blur(10px)}
+.tool-btn:hover{background:rgba(255,255,255,.16)}
+.stage-caption{position:absolute;left:16px;bottom:13px;font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:#858b91;pointer-events:none}
+.stage-status{position:absolute;right:16px;bottom:13px;font-size:8px;letter-spacing:.08em;color:#777f86;pointer-events:none;text-align:right}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none;padding:25px;z-index:2}
+.overlay-card{max-width:300px;background:rgba(13,15,18,.78);border:1px solid rgba(255,255,255,.12);padding:17px 20px;font-size:10px;line-height:1.65;color:#aeb3b8;backdrop-filter:blur(14px)}
+.overlay-card strong{display:block;font-size:12px;color:#f2f3f3;font-weight:500;margin-bottom:5px}
+.hidden{display:none!important}
+footer{font-size:8px;color:#999a94;line-height:1.55;margin-top:auto}
+@media(max-width:980px){main{grid-template-columns:300px minmax(0,1fr);padding:9px;gap:9px}.panel{padding:17px 15px}}
+@media(max-width:700px){.app{grid-template-rows:54px auto}.topbar{height:54px;padding:0 14px}.top-meta{font-size:8px}main{display:flex;flex-direction:column;padding:8px;gap:8px}.stage{order:0;min-height:58svh}.panel{order:1;overflow:visible}.stage-tools{top:8px;right:8px}.tool-btn{width:32px;height:32px}.stage-caption{left:10px;bottom:9px}.stage-status{right:10px;bottom:9px}.panel{gap:15px}.intro{max-width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.stage:fullscreen{width:100vw;height:100vh;border:0}
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
+    "@sparkjsdev/spark": "https://sparkjs.dev/releases/spark/2.4.0/spark.module.js"
+  }
+}
+</script>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+<a class="brand" href="/test/staging/" aria-label="LifeAfterLogic test home">
+<svg class="mark" viewBox="0 0 112 112" fill="none" aria-hidden="true"><path d="M17 17V95H95M17 17H95V95" stroke="currentColor" stroke-width="8"/><path d="M17 56H95" stroke="currentColor" stroke-width="8"/></svg>
+<span class="brand-name">LifeAfterLogic</span><span class="brand-sub">Lab / 002</span>
+</a>
+<div class="top-meta">Gaussian memory / temporal echoes</div>
+</header>
+<main>
+<aside class="panel">
+<div>
+<div class="eyebrow">Experiment 002 / Gaussian memory</div>
+<h1>Afterimage</h1>
+<p class="intro">A form leaves traces of the shapes it occupied. Gaussian specimens split into delayed copies, drift out of alignment and slowly dissolve into their own history.</p>
+</div>
+
+<section class="section">
+<div class="section-head"><span class="section-title">01 / Specimen</span><span class="small-note" id="sourceType">Demo scene</span></div>
+<div class="dropzone" id="dropzone">
+<div class="drop-icon">↥</div>
+<div class="drop-copy"><strong>Drop a Gaussian PLY / SPZ</strong><span id="fileName">X-Splat gaussians_rgb.ply · SPZ · SPLAT</span></div>
+<input class="file-input" id="fileInput" type="file" accept=".ply,.spz,.splat,.ksplat,application/octet-stream">
+</div>
+<div class="transport"><button class="btn primary" id="demoBtn">Load demo</button><button class="btn" id="resetBtn">Reset form</button><button class="btn" id="randomBtn">Randomise</button></div>
+<div class="statusline"><span class="dot" id="loadDot"></span><span id="loadStatus">Loading sample Gaussian specimen…</span></div>
+</section>
+
+<section class="section">
+<div class="section-head"><span class="section-title">02 / Memory presets</span><span class="small-note">Temporal behaviour</span></div>
+<div class="presets" id="presets">
+<button class="active" data-preset="afterimage">Afterimage</button>
+<button data-preset="interference">Interfere</button>
+<button data-preset="fracture">Fracture</button>
+<button data-preset="bloom">Bloom</button>
+</div>
+</section>
+
+<section class="section">
+<div class="section-head"><span class="section-title">03 / Echo structure</span><span class="small-note" id="echoReadout">5 copies</span></div>
+<div class="control"><label class="control-label" for="echoes"><span>Ghost copies</span><output id="echoesOut">5</output></label><input id="echoes" type="range" min="0" max="8" step="1" value="5"></div>
+<div class="control"><label class="control-label" for="separation"><span>Spatial separation</span><output id="separationOut">0.72</output></label><input id="separation" type="range" min="0" max="1.5" step=".01" value=".72"></div>
+<div class="control"><label class="control-label" for="lag"><span>Memory delay</span><output id="lagOut">0.48 s</output></label><input id="lag" type="range" min="0" max="1.8" step=".01" value=".48"></div>
+<div class="control"><label class="control-label" for="drift"><span>Temporal drift</span><output id="driftOut">0.52</output></label><input id="drift" type="range" min="0" max="1.2" step=".01" value=".52"></div>
+</section>
+
+<section class="section">
+<div class="section-head"><span class="section-title">04 / Transformation</span><span class="small-note">Per-Gaussian field</span></div>
+<div class="control"><label class="control-label" for="deformation"><span>Form distortion</span><output id="deformationOut">0.72</output></label><input id="deformation" type="range" min="0" max="1.5" step=".01" value=".72"></div>
+<div class="control"><label class="control-label" for="dissolve"><span>Fragmentation</span><output id="dissolveOut">0.28</output></label><input id="dissolve" type="range" min="0" max="1" step=".01" value=".28"></div>
+<div class="control"><label class="control-label" for="opacity"><span>Echo opacity</span><output id="opacityOut">0.30</output></label><input id="opacity" type="range" min=".03" max=".65" step=".01" value=".30"></div>
+<div class="control"><label class="control-label" for="decay"><span>Memory decay</span><output id="decayOut">0.78</output></label><input id="decay" type="range" min=".45" max=".96" step=".01" value=".78"></div>
+<label class="control-label" for="palette"><span>Colour treatment</span></label>
+<select class="select" id="palette"><option value="glacial">Glacial / spectral</option><option value="oxide">Oxide / warm</option><option value="mono">Monochrome</option><option value="prism">Prismatic</option></select>
+</section>
+
+<section class="section">
+<div class="section-head"><span class="section-title">05 / Composition</span><span class="small-note">Viewport</span></div>
+<div class="toggle-row">
+<label><input id="showOriginal" type="checkbox" checked> Original form</label>
+<label><input id="showGhosts" type="checkbox" checked> Ghosts</label>
+<label><input id="autoOrbit" type="checkbox" checked> Auto orbit</label>
+</div>
+<div class="segmented" id="ratioButtons"><button type="button" class="active" data-ratio="landscape">16:9</button><button type="button" data-ratio="square">1:1</button><button type="button" data-ratio="portrait">9:16</button></div>
+<select class="select" id="resolution"><option value="preview">Preview resolution</option><option value="high">1080 / High resolution</option></select>
+</section>
+
+<section class="section">
+<div class="section-head"><span class="section-title">06 / Capture</span><span class="small-note">Local output</span></div>
+<div class="transport"><button class="btn primary" id="pauseBtn">Pause time</button><button class="btn" id="stillBtn">Save still</button><button class="btn" id="recordBtn">Record</button></div>
+<div class="capture-note">The specimen stays on your device. Upload an X-Splat export named gaussians_rgb.ply to explore its own surface and internal structure. X-Splat outputs are subject to the research/evaluation licence supplied with the project.</div>
+<div class="statusline"><span class="dot live" id="gpuDot"></span><span id="gpuStatus">Initialising browser renderer…</span></div>
+</section>
+<footer>LifeAfterLogic / Afterimage<br>Local Gaussian processing · Spark renderer · no upload or server-side rendering</footer>
+</aside>
+
+<section class="stage" id="stage">
+<canvas id="art" tabindex="0" aria-label="Interactive Gaussian afterimage specimen"></canvas>
+<div class="stage-tools">
+<button class="tool-btn" id="cameraBtn" title="Reset camera" aria-label="Reset camera">⌖</button>
+<button class="tool-btn" id="fullscreenBtn" title="Fullscreen" aria-label="Fullscreen">⛶</button>
+</div>
+<div class="stage-caption" id="stageCaption">Afterimage / demo specimen</div>
+<div class="stage-status" id="stageStatus">5 temporal copies · drag to orbit</div>
+<div class="overlay" id="overlay"><div class="overlay-card"><strong id="overlayTitle">Preparing the specimen</strong><span id="overlayText">Initialising the Gaussian renderer and loading the sample scene…</span></div></div>
+</section>
+</main>
+</div>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { SparkRenderer, SplatMesh, dyno } from "@sparkjsdev/spark";
+
+const $ = id => document.getElementById(id);
+const canvas = $("art");
+const stage = $("stage");
+const overlay = $("overlay");
+const SAMPLE_URL = "https://sparkjs.dev/assets/splats/butterfly.spz";
+const MAX_ECHOES = 8;
+const ratios = { landscape: 16/9, square: 1, portrait: 9/16 };
+const palettes = {
+  glacial: [0x9bdde0,0x8baed0,0xc9b5e0,0xd9e8e8,0x9cb9c4,0xd8c4dc,0xbed7dc,0xb7c2e0],
+  oxide: [0xf1b28b,0xd88b83,0xb97c91,0xe3c8a7,0xc98b6e,0x9f748b,0xe5a98d,0xc4a0a0],
+  mono: [0xe7e8e6,0xc4c8ca,0x9fa5aa,0xd7d9d7,0xadb3b6,0xeeeeeb,0x92999e,0xc7cbca],
+  prism: [0x7fe1d2,0x9d9aff,0xf0a9d5,0xe8d88e,0x81c9ef,0xc4a2f4,0xe99b9b,0x9de2ad]
+};
+const presets = {
+  afterimage: { echoes:5, separation:.72, lag:.48, drift:.52, deformation:.72, dissolve:.28, opacity:.30, decay:.78 },
+  interference: { echoes:7, separation:.36, lag:.82, drift:.78, deformation:1.05, dissolve:.12, opacity:.24, decay:.84 },
+  fracture: { echoes:6, separation:1.18, lag:.31, drift:.72, deformation:1.34, dissolve:.72, opacity:.25, decay:.72 },
+  bloom: { echoes:8, separation:1.36, lag:.68, drift:.94, deformation:.86, dissolve:.36, opacity:.22, decay:.83 }
+};
+const state = {
+  echoes:5, separation:.72, lag:.48, drift:.52, deformation:.72,
+  dissolve:.28, opacity:.30, decay:.78, palette:"glacial",
+  ratio:"landscape", resolution:"preview", showOriginal:true, showGhosts:true,
+  autoOrbit:true, paused:false
+};
+
+let renderer, scene, camera, controls, spark;
+let sourcePacked = null;
+let modelGroups = [];
+let baseGroup = null;
+let baseMesh = null;
+let ghosts = [];
+let modelScale = 1;
+let elapsed = 0;
+let lastFrame = 0;
+let randomSeed = 0;
+let recorder = null;
+let recordChunks = [];
+let activeFileName = "demo specimen";
+let rendererReady = false;
+
+function status(message, good) {
+  $("gpuStatus").textContent = message;
+  $("gpuStatus").style.color = good ? "#43835e" : "#888";
+  $("gpuDot").classList.toggle("live", !!good);
+}
+function loadStatus(message, good) {
+  $("loadStatus").textContent = message;
+  $("loadDot").classList.toggle("live", !!good);
+}
+function showOverlay(title, message) {
+  $("overlayTitle").textContent = title;
+  $("overlayText").textContent = message;
+  overlay.classList.remove("hidden");
+}
+function hideOverlay() { overlay.classList.add("hidden"); }
+
+function createGhostModifier(uniforms) {
+  return dyno.dynoBlock(
+    { gsplat: dyno.Gsplat },
+    { gsplat: dyno.Gsplat },
+    ({ gsplat }) => {
+      const modifier = new dyno.Dyno({
+        inTypes: { gsplat: dyno.Gsplat, time: "float", phase: "float", deform: "float", dissolve: "float" },
+        outTypes: { gsplat: dyno.Gsplat },
+        globals: () => [dyno.unindent([
+          "float afterHash(vec3 p) {",
+          "  p = fract(p * 0.1031);",
+          "  p += dot(p, p.yzx + 33.33);",
+          "  return fract((p.x + p.y) * p.z);",
+          "}",
+          "vec3 afterFlow(vec3 p, float t, float seed) {",
+          "  return vec3(",
+          "    sin(p.y * 3.1 + t * 0.24 + seed),",
+          "    cos(p.z * 3.7 - t * 0.21 + seed * 1.31),",
+          "    sin(p.x * 3.4 + p.y * 1.6 + t * 0.18 + seed * 0.73)",
+          "  );",
+          "}"
+        ].join(String.fromCharCode(10)))],
+        statements: ({ inputs, outputs }) => dyno.unindentLines([
+          outputs.gsplat + " = " + inputs.gsplat + ";",
+          "vec3 p = " + inputs.gsplat + ".center;",
+          "float id = float(" + inputs.gsplat + ".index);",
+          "float seed = " + inputs.phase + " + id * 0.00017;",
+          "float t = " + inputs.time + ";",
+          "float deform = " + inputs.deform + ";",
+          "float dissolve = " + inputs.dissolve + ";",
+          "float h = afterHash(p * 8.13 + vec3(seed));",
+          "vec3 flow = afterFlow(p, t, seed);",
+          "float wave = sin(dot(p, normalize(vec3(0.7, 1.1, 0.83))) * 7.0 - t * 0.46 + seed * 2.0);",
+          "vec3 radial = normalize(p + vec3(0.0001));",
+          "vec3 displacement = (flow * 0.62 + radial * wave * 0.28) * deform * 0.055;",
+          "float breakup = smoothstep(1.0 - dissolve * 0.72, 1.08, h + 0.12 * sin(t * 0.18 + seed * 3.0));",
+          outputs.gsplat + ".center += displacement;",
+          outputs.gsplat + ".center += normalize(flow + radial * 0.25) * breakup * dissolve * 0.075;",
+          "float swell = 1.0 + sin(t * 0.31 + seed * 1.7) * deform * 0.11;",
+          outputs.gsplat + ".scales *= swell;",
+          outputs.gsplat + ".rgba.a *= 1.0 - breakup * dissolve * 0.94;"
+        ].join(String.fromCharCode(10)))
+      });
+      return {
+        gsplat: modifier.apply({
+          gsplat,
+          time: uniforms.time,
+          phase: uniforms.phase,
+          deform: uniforms.deform,
+          dissolve: uniforms.dissolve
+        }).gsplat
+      };
+    }
+  );
+}
+
+function disposeCurrentModel() {
+  if (!sourcePacked) return;
+  for (const group of modelGroups) {
+    scene.remove(group);
+    const mesh = group.userData.splatMesh;
+    if (mesh) {
+      mesh.packedSplats = undefined;
+      mesh.splats = undefined;
+      try { mesh.dispose(); } catch (e) {}
+    }
+  }
+  try { sourcePacked.dispose(); } catch (e) {}
+  sourcePacked = null;
+  modelGroups = [];
+  ghosts = [];
+  baseGroup = null;
+  baseMesh = null;
+}
+
+function addSplatToGroup(mesh, center, scale) {
+  const group = new THREE.Group();
+  mesh.position.copy(center).multiplyScalar(-1);
+  group.add(mesh);
+  group.scale.setScalar(scale);
+  group.rotation.x = Math.PI;
+  group.userData.splatMesh = mesh;
+  scene.add(group);
+  modelGroups.push(group);
+  return group;
+}
+
+async function installModel(mesh, label) {
+  showOverlay("Reading Gaussian structure", "Decoding the specimen and preparing its temporal copies…");
+  await mesh.initialized;
+  if (!mesh.packedSplats) throw new Error("This file did not contain a standard packed Gaussian splat cloud.");
+  disposeCurrentModel();
+
+  sourcePacked = mesh.packedSplats;
+  const box = mesh.getBoundingBox(true);
+  const center = box.getCenter(new THREE.Vector3());
+  const size = box.getSize(new THREE.Vector3());
+  const maxDimension = Math.max(size.x, size.y, size.z, 0.0001);
+  modelScale = 2.05 / maxDimension;
+
+  mesh.editable = false;
+  mesh.raycastable = false;
+  mesh.opacity = 0.98;
+  mesh.recolor.setHex(0xf0eee9);
+  baseMesh = mesh;
+  baseGroup = addSplatToGroup(mesh, center.clone(), modelScale);
+
+  for (let i = 0; i < MAX_ECHOES; i++) {
+    const copy = new SplatMesh({ packedSplats: sourcePacked, editable: false, raycastable: false });
+    await copy.initialized;
+    const uniforms = {
+      time: dyno.dynoFloat(0),
+      phase: dyno.dynoFloat((i + 1) * 1.731 + randomSeed),
+      deform: dyno.dynoFloat(state.deformation),
+      dissolve: dyno.dynoFloat(state.dissolve)
+    };
+    copy.objectModifier = createGhostModifier(uniforms);
+    copy.updateGenerator();
+    copy.recolor.setHex(palettes[state.palette][i % palettes[state.palette].length]);
+    copy.opacity = state.opacity;
+    const group = addSplatToGroup(copy, center.clone(), modelScale);
+    ghosts.push({ mesh:copy, group, uniforms, index:i + 1 });
+  }
+
+  activeFileName = label;
+  $("fileName").textContent = label;
+  $("sourceType").textContent = label.toLowerCase().includes("ply") ? "X-Splat / PLY" : "Gaussian splat";
+  $("stageCaption").textContent = "Afterimage / " + label;
+  $("stageStatus").textContent = "8 echo layers ready · drag to orbit";
+  $("echoReadout").textContent = state.echoes + " copies";
+  fitCamera();
+  updateScene(elapsed);
+  hideOverlay();
+  loadStatus("Loaded · " + ghosts[0].mesh.numSplats.toLocaleString("en-GB") + " Gaussian source", true);
+}
+
+async function loadLocalFile(file) {
+  if (!file) return;
+  const extension = file.name.split(".").pop().toLowerCase();
+  if (!["ply","spz","splat","ksplat"].includes(extension)) {
+    loadStatus("Choose a Gaussian .ply, .spz, .splat or .ksplat file", false);
+    return;
+  }
+  try {
+    loadStatus("Reading " + file.name + "…", false);
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const mesh = new SplatMesh({
+      fileBytes: bytes,
+      fileName: file.name,
+      lod: true,
+      lodAbove: 250000,
+      onProgress: event => {
+        if (event.lengthComputable) loadStatus("Loading " + Math.round(event.loaded / event.total * 100) + "%", false);
+      }
+    });
+    await installModel(mesh, file.name);
+  } catch (error) {
+    console.error(error);
+    showOverlay("Could not load this specimen", String(error.message || error));
+    loadStatus("Load failed · check that this is a Gaussian splat PLY", false);
+  }
+}
+
+async function loadDemo() {
+  try {
+    $("sourceType").textContent = "Demo scene";
+    loadStatus("Loading sample Gaussian specimen…", false);
+    const mesh = new SplatMesh({
+      url: SAMPLE_URL,
+      lod: true,
+      lodAbove: 250000,
+      onProgress: event => {
+        if (event.lengthComputable) loadStatus("Loading sample " + Math.round(event.loaded / event.total * 100) + "%", false);
+      }
+    });
+    await installModel(mesh, "Butterfly demo");
+    $("sourceType").textContent = "Demo scene";
+    loadStatus("Demo loaded · drop an X-Splat PLY to replace it", true);
+  } catch (error) {
+    console.error(error);
+    showOverlay("Drop in a specimen", "The sample could not be reached. Drop an X-Splat gaussians_rgb.ply file here to begin.");
+    loadStatus("Sample unavailable · waiting for a local Gaussian file", false);
+  }
+}
+
+function fitCamera() {
+  camera.position.set(0, 0, 4.35);
+  controls.target.set(0, 0, 0);
+  controls.minDistance = 0.35;
+  controls.maxDistance = 30;
+  controls.update();
+}
+
+function fitCanvas() {
+  if (!rendererReady) return;
+  const width = Math.max(1, stage.clientWidth - 28);
+  const height = Math.max(1, stage.clientHeight - 28);
+  const ratio = ratios[state.ratio];
+  let cssWidth = width;
+  let cssHeight = cssWidth / ratio;
+  if (cssHeight > height) {
+    cssHeight = height;
+    cssWidth = cssHeight * ratio;
+  }
+  canvas.style.width = cssWidth + "px";
+  canvas.style.height = cssHeight + "px";
+
+  let outputWidth, outputHeight;
+  if (state.ratio === "portrait") {
+    outputHeight = state.resolution === "high" ? 1920 : 1280;
+    outputWidth = Math.round(outputHeight * ratio);
+  } else if (state.ratio === "square") {
+    outputWidth = outputHeight = state.resolution === "high" ? 1440 : 900;
+  } else {
+    outputWidth = state.resolution === "high" ? 1920 : 1280;
+    outputHeight = Math.round(outputWidth / ratio);
+  }
+  renderer.setSize(outputWidth, outputHeight, false);
+  camera.aspect = ratio;
+  camera.updateProjectionMatrix();
+  $("stageStatus").textContent = outputWidth + " × " + outputHeight + " · drag to orbit";
+}
+
+function updateScene(time) {
+  if (!baseGroup) return;
+  baseGroup.visible = state.showOriginal;
+  baseMesh.opacity = state.showOriginal ? 0.98 : 0;
+  baseGroup.rotation.set(
+    Math.PI + Math.sin(time * 0.17) * 0.025,
+    Math.sin(time * 0.12) * 0.055,
+    Math.cos(time * 0.14) * 0.018
+  );
+  baseGroup.position.set(0, Math.sin(time * 0.19) * 0.008, 0);
+
+  const colors = palettes[state.palette] || palettes.glacial;
+  for (const echo of ghosts) {
+    const i = echo.index;
+    const age = i / MAX_ECHOES;
+    const localTime = time - i * state.lag;
+    const phase = i * 2.399963 + randomSeed;
+    const distance = state.separation * (0.08 + age * 0.42);
+    const angle = phase + localTime * 0.075;
+
+    echo.group.visible = state.showGhosts && i <= state.echoes;
+    echo.group.position.set(
+      Math.cos(angle) * distance,
+      Math.sin(angle * 0.77 + localTime * 0.06) * distance * 0.48,
+      Math.sin(angle) * distance * 0.68
+    );
+    echo.group.rotation.set(
+      Math.PI + Math.sin(localTime * 0.19 + phase) * state.drift * 0.12,
+      Math.sin(localTime * 0.13 + phase * 1.4) * state.drift * 0.18,
+      Math.cos(localTime * 0.16 + phase * 0.7) * state.drift * 0.10
+    );
+    echo.group.scale.setScalar(modelScale * (1 + age * 0.025 + Math.sin(localTime * 0.17 + phase) * state.drift * 0.012));
+
+    echo.uniforms.time.value = localTime;
+    echo.uniforms.phase.value = phase;
+    echo.uniforms.deform.value = state.deformation * (0.34 + age * 0.88);
+    echo.uniforms.dissolve.value = state.dissolve * (0.25 + age * 0.9);
+    echo.mesh.opacity = state.opacity * Math.pow(state.decay, i - 1);
+    echo.mesh.recolor.setHex(colors[(i - 1) % colors.length]);
+    echo.mesh.needsUpdate = true;
+  }
+  controls.autoRotate = state.autoOrbit;
+}
+
+function updateRange(id, value, suffix) {
+  const input = $(id);
+  input.value = value;
+  const out = $(id + "Out");
+  if (out) out.textContent = Number(value).toFixed(id === "echoes" ? 0 : 2) + (suffix || "");
+  state[id] = Number(value);
+}
+function applyPreset(name) {
+  const preset = presets[name];
+  if (!preset) return;
+  for (const [key,value] of Object.entries(preset)) updateRange(key, value, key === "lag" ? " s" : "");
+  document.querySelectorAll("#presets button").forEach(button => button.classList.toggle("active", button.dataset.preset === name));
+  if (baseGroup) updateScene(elapsed);
+}
+function randomise() {
+  randomSeed = Math.random() * 100;
+  ghosts.forEach((echo,i) => { echo.uniforms.phase.value = (i + 1) * 1.731 + randomSeed; });
+  const choices = ["glacial","oxide","mono","prism"];
+  state.palette = choices[Math.floor(Math.random() * choices.length)];
+  $("palette").value = state.palette;
+  updateScene(elapsed);
+}
+
+function saveStill() {
+  renderer.domElement.toBlob(blob => {
+    if (!blob) { loadStatus("Still capture failed", false); return; }
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "lifeafterlogic-afterimage.png";
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url), 20000);
+  }, "image/png");
+}
+
+function toggleRecording() {
+  if (recorder && recorder.state !== "inactive") {
+    recorder.stop();
+    return;
+  }
+  if (!canvas.captureStream || !window.MediaRecorder) {
+    loadStatus("Recording is not supported in this browser", false);
+    return;
+  }
+  try {
+    const stream = canvas.captureStream(30);
+    const types = ["video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"];
+    const mime = types.find(type => MediaRecorder.isTypeSupported(type)) || "";
+    recorder = new MediaRecorder(stream, mime ? { mimeType:mime, videoBitsPerSecond:18000000 } : { videoBitsPerSecond:18000000 });
+    recordChunks = [];
+    recorder.ondataavailable = event => { if (event.data && event.data.size) recordChunks.push(event.data); };
+    recorder.onstop = () => {
+      const type = recorder.mimeType || "video/webm";
+      const blob = new Blob(recordChunks, { type });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = "lifeafterlogic-afterimage." + (type.includes("mp4") ? "mp4" : "webm");
+      anchor.click();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      $("recordBtn").textContent = "Record";
+      $("recordBtn").classList.add("primary");
+      loadStatus("Capture downloaded · " + (type.includes("mp4") ? "MP4" : "WebM"), true);
+      recorder = null;
+    };
+    recorder.start(1000);
+    $("recordBtn").textContent = "Stop";
+    $("recordBtn").classList.remove("primary");
+    loadStatus("Recording the live specimen at 30fps…", true);
+  } catch (error) {
+    loadStatus("Recording failed · " + String(error.message || error), false);
+  }
+}
+
+function setRatio(mode) {
+  state.ratio = mode;
+  document.querySelectorAll("#ratioButtons button").forEach(button => button.classList.toggle("active", button.dataset.ratio === mode));
+  fitCanvas();
+}
+function setResolution(mode) {
+  state.resolution = mode;
+  fitCanvas();
+}
+
+async function init() {
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias:false, alpha:false, powerPreference:"high-performance" });
+    renderer.setPixelRatio(1);
+    renderer.setClearColor(0x08090c, 1);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x08090c);
+    camera = new THREE.PerspectiveCamera(42, 16/9, 0.01, 1000);
+    camera.position.set(0, 0, 4.35);
+    spark = new SparkRenderer({ renderer });
+    scene.add(spark);
+    controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0,0,0);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.055;
+    controls.enablePan = true;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.18;
+    controls.minDistance = 0.35;
+    controls.maxDistance = 30;
+    controls.update();
+    rendererReady = true;
+    fitCanvas();
+    const resizeObserver = new ResizeObserver(fitCanvas);
+    resizeObserver.observe(stage);
+    window.addEventListener("resize", fitCanvas, { passive:true });
+    status("Spark renderer active · local GPU", true);
+    renderer.setAnimationLoop(milliseconds => {
+      const now = milliseconds * 0.001;
+      const delta = lastFrame ? Math.min(now - lastFrame, 0.05) : 0;
+      lastFrame = now;
+      if (!state.paused) elapsed += delta;
+      controls.update();
+      updateScene(elapsed);
+      renderer.render(scene, camera);
+    });
+    await loadDemo();
+  } catch (error) {
+    console.error(error);
+    status("Renderer unavailable", false);
+    showOverlay("WebGL renderer unavailable", "Try an up-to-date Chrome, Edge or Safari browser with hardware acceleration enabled.");
+    loadStatus("Renderer could not initialise", false);
+  }
+}
+
+$("fileInput").addEventListener("change", event => loadLocalFile(event.target.files[0]));
+$("demoBtn").addEventListener("click", loadDemo);
+$("resetBtn").addEventListener("click", () => { applyPreset("afterimage"); if (baseGroup) updateScene(elapsed); });
+$("randomBtn").addEventListener("click", randomise);
+$("pauseBtn").addEventListener("click", () => {
+  state.paused = !state.paused;
+  $("pauseBtn").textContent = state.paused ? "Resume time" : "Pause time";
+});
+$("stillBtn").addEventListener("click", saveStill);
+$("recordBtn").addEventListener("click", toggleRecording);
+$("cameraBtn").addEventListener("click", fitCamera);
+$("fullscreenBtn").addEventListener("click", () => {
+  if (!document.fullscreenElement && stage.requestFullscreen) stage.requestFullscreen();
+  else if (document.exitFullscreen) document.exitFullscreen();
+});
+$("presets").addEventListener("click", event => {
+  const button = event.target.closest("button[data-preset]");
+  if (button) applyPreset(button.dataset.preset);
+});
+$("ratioButtons").addEventListener("click", event => {
+  const button = event.target.closest("button[data-ratio]");
+  if (button) setRatio(button.dataset.ratio);
+});
+$("resolution").addEventListener("change", event => setResolution(event.target.value));
+$("palette").addEventListener("change", event => { state.palette = event.target.value; if (baseGroup) updateScene(elapsed); });
+$("showOriginal").addEventListener("change", event => { state.showOriginal = event.target.checked; if (baseGroup) updateScene(elapsed); });
+$("showGhosts").addEventListener("change", event => { state.showGhosts = event.target.checked; if (baseGroup) updateScene(elapsed); });
+$("autoOrbit").addEventListener("change", event => { state.autoOrbit = event.target.checked; controls.autoRotate = state.autoOrbit; });
+
+for (const id of ["echoes","separation","lag","drift","deformation","dissolve","opacity","decay"]) {
+  $(id).addEventListener("input", event => {
+    const value = Number(event.target.value);
+    state[id] = value;
+    const suffix = id === "lag" ? " s" : "";
+    $(id + "Out").textContent = value.toFixed(id === "echoes" ? 0 : 2) + suffix;
+    if (id === "echoes") $("echoReadout").textContent = value + " copies";
+  });
+}
+const dropzone = $("dropzone");
+dropzone.addEventListener("dragover", event => { event.preventDefault(); dropzone.classList.add("drag"); });
+dropzone.addEventListener("dragleave", () => dropzone.classList.remove("drag"));
+dropzone.addEventListener("drop", event => {
+  event.preventDefault();
+  dropzone.classList.remove("drag");
+  const file = Array.from(event.dataTransfer.files).find(item => /.(ply|spz|splat|ksplat)$/i.test(item.name));
+  if (file) loadLocalFile(file);
+});
+document.addEventListener("visibilitychange", () => { lastFrame = performance.now() * 0.001; });
+window.addEventListener("beforeunload", () => {
+  if (recorder && recorder.state !== "inactive") recorder.stop();
+  disposeCurrentModel();
+});
+init();
+</script>
+</body>
+</html>
