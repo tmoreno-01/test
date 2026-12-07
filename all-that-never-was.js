@@ -4,7 +4,8 @@
   const base='/test/media/all-that-never-was/';
   const mobile=matchMedia('(max-width:700px), (pointer:coarse) and (max-height:540px)');
   const reduced=matchMedia('(prefers-reduced-motion:reduce)');
-  const desktop=base+'all-that-never-was-web.mp4', phone=base+'phone/all-that-never-was-mobile.mp4';
+  const r2='https://lifeafterlogic.com/media/experiments/';
+  const desktop=r2+'all-that-never-was-web.mp4', phone=r2+'phone/all-that-never-was-mobile.mp4';
   let localUrl=null, coverChecked=false, loading=false, source=null;
   const failed=new Set();
   const gallery=section.querySelector('.atnw-gallery'), stills=section.querySelector('.atnw-stills');
@@ -24,6 +25,11 @@
       const response=await fetch(base+'stills/manifest.json',{cache:'no-cache'});
       if(!response.ok)throw Error('No stills yet');
       const names=await response.json();if(!Array.isArray(names))throw Error('Invalid manifest');
+      for(const name of names){
+        if(!/^[a-z0-9-]+\.webp$/i.test(name)||gallery.querySelector(`[data-still="${base}stills/${name}"]`))continue;
+        const figure=document.createElement('figure'),button=document.createElement('button'),img=document.createElement('img');
+        figure.hidden=true;button.type='button';button.setAttribute('aria-label','Enlarge artwork still');img.dataset.still=base+'stills/'+name;img.alt='Selected image from All That Never Was';img.loading='lazy';img.decoding='async';button.append(img);figure.append(button);gallery.append(figure);
+      }
       for(const img of gallery.querySelectorAll('[data-still]')){
         const url=img.dataset.still, name=url.split('/').pop();
         if(!names.includes(name))continue;
