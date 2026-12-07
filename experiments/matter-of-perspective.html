@@ -22,7 +22,7 @@
 <style>html{background:#000;color-scheme:dark}html[data-theme="light"]{background:#fff;color-scheme:light}html.home-route[data-theme="dark"]{background:#030303}</style>
 <script>
 const initialRoute = location.pathname.replace(/^\/test(?:\/|$)/,'/').replace(/^\/+|\/+$/g, "").toLowerCase() || location.hash.slice(1).toLowerCase();
-const initialHome = !["about","experiments","about.html","experiments.html","experiments/matter-of-perspective","experiments/matter-of-perspective.html","experiments/reset","experiments/reset.html","reset","experiments/mismemories","experiments/mismemories.html","experiments/unstable-continuity","experiments/unstable-continuity.html","neural"].includes(initialRoute);
+const initialHome = !["about","experiments","about.html","experiments.html","experiments/matter-of-perspective","experiments/matter-of-perspective.html","experiments/reset","experiments/reset.html","reset","experiments/mismemories","experiments/mismemories.html","experiments/unstable-continuity","experiments/unstable-continuity.html","neural","atnw","experiments/all-that-never-was","experiments/all-that-never-was.html","experiments/all-that-never-was/index.html"].includes(initialRoute);
 document.documentElement.classList.toggle("home-route", initialHome);
 // Direct archive visits should request the tile before the body is parsed.
 if (/^experiments(?:\.html)?$/.test(initialRoute)) {
@@ -635,7 +635,20 @@ syncLoaderLogo();
         <div class="experiment-thumb"><img class="loaded" src="/test/media/mismemories-studies/frame-01.webp" alt="Pedestrians and traffic dissolving into fragments in the main Mismemories film" width="1250" height="702" loading="eager" decoding="async"></div>
         <div class="experiment-tile-label"><span>Mismemories</span><span>2026</span></div>
       </a>
+      <a class="project-tile experiment-tile" href="/test/experiments/all-that-never-was" aria-label="All That Never Was, experiment 004"><div class="experiment-thumb"><img class="loaded atnw-cover" src="/test/media/all-that-never-was/tile.webp" alt="Interwoven painted faces from All That Never Was" width="192" height="108" loading="eager" decoding="async"></div><div class="experiment-tile-label"><span>All That Never Was</span><span>2026</span></div></a>
     </div>
+  </section>
+  <section id="atnw" aria-labelledby="atnw-heading" hidden>
+    <article class="study">
+      <div class="study-heading"><div><a class="study-back" href="/test/experiments">Experiments <span aria-hidden="true">/</span> 004</a><h1 id="atnw-heading">All That<br>Never Was</h1></div><div class="study-summary"><div class="study-meta">2026</div><p>All That Never Was explores what happens when an AI is given an evolving memory of its own creations. Unlike conventional AI morphing artworks, which often transition between predetermined images, this system continuously generates, remembers, forgets and reinterprets its own visual history. Earlier faces, compositions and artistic influences can unexpectedly reappear, distorted by everything created since. What makes it interesting is that it develops its own visual identity over time, blending centuries of human culture into an imaginary history that never actually existed.</p></div></div>
+      <div class="study-hero atnw-stage" style="aspect-ratio:16/9;background:#111;position:relative">
+        <img class="atnw-cover" id="atnw-poster" src="/test/media/all-that-never-was/tile.webp" alt="A selected frame from the evolving figurative artwork" width="192" height="108" style="width:100%;height:100%;object-fit:contain;display:block">
+        <video id="atnw-film" controls playsinline preload="metadata" hidden poster="/test/media/all-that-never-was/tile.webp" aria-label="All That Never Was — film study" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none"></video>
+      </div>
+      <div class="study-media-caption"><span>Film study / 25 seconds / 10 fps</span><span>Test presentation</span></div>
+      <div id="atnw-preview" class="study-process" style="padding-top:16px"><p id="atnw-message" role="status">The film is not yet hosted on this test mirror. Choose a local render to preview the film here.</p><label style="display:inline-block;font-size:13px;cursor:pointer"><span class="contact-label">Choose local film</span> <input id="atnw-file" type="file" accept="video/mp4,video/webm" style="max-width:100%;font:inherit"></label></div>
+      <a class="contact-link study-return" href="/test/experiments"><span class="contact-label">All experiments</span><svg class="contact-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
+    </article>
   </section>
   <section id="gaussian" aria-labelledby="gaussian-heading">
     <article class="study">
@@ -992,7 +1005,7 @@ syncLoaderLogo();
   // Enable this when the studio has client projects ready to publish.
   const SHOW_WORK = false;
   document.getElementById('work-nav').hidden = !SHOW_WORK;
-  const pages=['home','work','experiments','about','gaussian','reset','neural'];
+  const pages=['home','work','experiments','about','gaussian','reset','neural','atnw'];
   const publicPages=pages.filter(page=>page!=='work'||SHOW_WORK);
   function prioritizeExperimentThumbnails() {
     for(const image of document.querySelectorAll('#experiments .experiment-thumb img')) {
@@ -1024,7 +1037,7 @@ syncLoaderLogo();
   function route() {
     const segment=location.pathname.replace(/^\/test(?:\/|$)/,'/').replace(/^\/+|\/+$/g,'').toLowerCase();
     const hash=location.hash.slice(1).toLowerCase();
-    const requested=/^experiments\/(?:mismemories|unstable-continuity)(?:\.html)?$/.test(segment)?'neural':/^experiments\/reset(?:\.html)?$/.test(segment)?'reset':/^experiments\/matter-of-perspective(?:\.html)?$/.test(segment)?'gaussian':pages.includes(segment.replace(/\.html$/,''))?segment.replace(/\.html$/,''):pages.includes(hash)?hash:'home';
+    const requested=/^experiments\/all-that-never-was(?:\.html|\/index\.html)?$/.test(segment)?'atnw':/^experiments\/(?:mismemories|unstable-continuity)(?:\.html)?$/.test(segment)?'neural':/^experiments\/reset(?:\.html)?$/.test(segment)?'reset':/^experiments\/matter-of-perspective(?:\.html)?$/.test(segment)?'gaussian':pages.includes(segment.replace(/\.html$/,''))?segment.replace(/\.html$/,''):pages.includes(hash)?hash:'home';
     const page=publicPages.includes(requested)?requested:'home';
     root.classList.toggle('home-route',page==='home');
     if((requested==='work'&&!SHOW_WORK)||segment==='home') history.replaceState(null,'','/test/');
@@ -1046,20 +1059,20 @@ syncLoaderLogo();
       }
     }
     document.querySelectorAll('nav a').forEach(a=>{
-      if(!a.hidden && a.getAttribute('href')===(page==='home'?'/test/':(page==='gaussian'||page==='reset'||page==='neural')?'/test/experiments':'/test/'+page)) a.setAttribute('aria-current','page');
+      if(!a.hidden && a.getAttribute('href')===(page==='home'?'/test/':(page==='gaussian'||page==='reset'||page==='neural'||page==='atnw')?'/test/experiments':'/test/'+page)) a.setAttribute('aria-current','page');
       else a.removeAttribute('aria-current');
     });
-    const seo = {"home":{"title":"LifeAfterLogic","description":"Independent creative studio exploring design, moving image, interactive experiences, emerging visual technologies and everything in between.","path":"/","robots":"index, follow, max-image-preview:large"},"about":{"title":"About — LifeAfterLogic | Independent Creative Technology Studio","description":"LifeAfterLogic is an independent UK-based creative technology studio exploring design, moving image and interactive experiences. Available for projects worldwide.","path":"/about","robots":"index, follow, max-image-preview:large"},"experiments":{"title":"Experiments — LifeAfterLogic","description":"Research and experiments in generative visuals, creative coding, AI-driven motion and interactive technology by LifeAfterLogic.","path":"/experiments","robots":"index, follow, max-image-preview:large"},"work":{"title":"Work — LifeAfterLogic","description":"Selected work by LifeAfterLogic, an independent creative technology studio.","path":"/work","robots":"noindex, follow"},"gaussian":{"title":"Matter of Perspective — LifeAfterLogic","description":"A 60-second moving-image experiment built from footage, per-frame depth maps and a rotating ring of animated point clouds.","path":"/experiments/matter-of-perspective","robots":"index, follow, max-image-preview:large"},"reset":{"title":"Reset — LifeAfterLogic","description":"RESET is an autonomous evolutionary artwork. Digital populations reproduce, mutate and adapt, continuously reorganising a graphic composition through local interactions, inheritance and feedback.","path":"/experiments/reset","robots":"index, follow, max-image-preview:large"},"neural":{"title":"Mismemories — LifeAfterLogic","description":"Mismemories explores the distance between seeing a place and remembering it. A series of generative films in which figures dissolve, streets reconfigure and fragments of architecture return in altered forms.","path":"/experiments/mismemories","robots":"index, follow, max-image-preview:large"}}[page];
+    const seo = {"atnw":{"title":"All That Never Was — LifeAfterLogic","description":"All That Never Was explores what happens when an AI is given an evolving memory of its own creations. Unlike conventional AI morphing artworks, which often transition between predetermined images, this system continuously generates, remembers, forgets and reinterprets its own visual history. Earlier faces, compositions and artistic influences can unexpectedly reappear, distorted by everything created since. What makes it interesting is that it develops its own visual identity over time, blending centuries of human culture into an imaginary history that never actually existed.","path":"/experiments/all-that-never-was","robots":"noindex, nofollow"},"home":{"title":"LifeAfterLogic","description":"Independent creative studio exploring design, moving image, interactive experiences, emerging visual technologies and everything in between.","path":"/","robots":"index, follow, max-image-preview:large"},"about":{"title":"About — LifeAfterLogic | Independent Creative Technology Studio","description":"LifeAfterLogic is an independent UK-based creative technology studio exploring design, moving image and interactive experiences. Available for projects worldwide.","path":"/about","robots":"index, follow, max-image-preview:large"},"experiments":{"title":"Experiments — LifeAfterLogic","description":"Research and experiments in generative visuals, creative coding, AI-driven motion and interactive technology by LifeAfterLogic.","path":"/experiments","robots":"index, follow, max-image-preview:large"},"work":{"title":"Work — LifeAfterLogic","description":"Selected work by LifeAfterLogic, an independent creative technology studio.","path":"/work","robots":"noindex, follow"},"gaussian":{"title":"Matter of Perspective — LifeAfterLogic","description":"A 60-second moving-image experiment built from footage, per-frame depth maps and a rotating ring of animated point clouds.","path":"/experiments/matter-of-perspective","robots":"index, follow, max-image-preview:large"},"reset":{"title":"Reset — LifeAfterLogic","description":"RESET is an autonomous evolutionary artwork. Digital populations reproduce, mutate and adapt, continuously reorganising a graphic composition through local interactions, inheritance and feedback.","path":"/experiments/reset","robots":"index, follow, max-image-preview:large"},"neural":{"title":"Mismemories — LifeAfterLogic","description":"Mismemories explores the distance between seeing a place and remembering it. A series of generative films in which figures dissolve, streets reconfigure and fragments of architecture return in altered forms.","path":"/experiments/mismemories","robots":"index, follow, max-image-preview:large"}}[page];
     document.title="lifeafterlogic";
     document.querySelector('meta[name="description"]').content=seo.description;
     document.querySelector('meta[name="robots"]').content='noindex, nofollow';
-    document.querySelector('link[rel="canonical"]').href='https://lifeafterlogic.com'+seo.path;
+    document.querySelector('link[rel="canonical"]').href=(page==='atnw'?'https://tmoreno-01.github.io/test':'https://lifeafterlogic.com')+seo.path;
     for(const prefix of ['og','twitter']) {
       const attr=prefix==='og'?'property':'name';
       document.querySelector('meta['+attr+'="'+prefix+':title"]').content=seo.title;
       document.querySelector('meta['+attr+'="'+prefix+':description"]').content=seo.description;
     }
-    document.querySelector('meta[property="og:url"]').content='https://lifeafterlogic.com'+seo.path;
+    document.querySelector('meta[property="og:url"]').content=(page==='atnw'?'https://tmoreno-01.github.io/test':'https://lifeafterlogic.com')+seo.path;
     if(activeGridPage!==page) {
       activeGridPage=page;
       if(!document.documentElement.classList.contains('site-loading')) revealTiles(page);
@@ -1169,5 +1182,6 @@ loadResetMedia();
   update();
 })();
 </script>
+<script src="/test/all-that-never-was.js?v=1" defer></script>
 </body>
 </html>
