@@ -347,7 +347,7 @@ async function installModel(mesh, label) {
   baseGroup = addSplatToGroup(mesh, center.clone(), modelScale);
 
   for (let i = 0; i < MAX_ECHOES; i++) {
-    const copy = new SplatMesh({ packedSplats: sourcePacked, editable: false, raycastable: false });
+    const copy = new SplatMesh({ splats: sourcePacked, editable: false, raycastable: false });
     await copy.initialized;
     const uniforms = {
       time: dyno.dynoFloat(0),
@@ -372,7 +372,7 @@ async function installModel(mesh, label) {
   fitCamera();
   updateScene(elapsed);
   hideOverlay();
-  loadStatus("Loaded · " + ghosts[0].mesh.numSplats.toLocaleString("en-GB") + " Gaussian source", true);
+  loadStatus("Loaded · " + sourcePacked.getNumSplats().toLocaleString("en-GB") + " Gaussian source", true);
 }
 
 async function loadLocalFile(file) {
