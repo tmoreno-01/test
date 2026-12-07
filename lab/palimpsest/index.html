@@ -270,12 +270,20 @@ function groupFor(mesh,center,scale){
   return group;
 }
 
-function clearLayer(layer){
+function clearLayerGroups(layer){
   if(!layer)return;
   if(layer.baseGroup)scene.remove(layer.baseGroup);
-  for(const echo of layer.echoes||[])scene.remove(echo.group);
+  for(const echo of layer.echoes||[]){
+    scene.remove(echo.group);
+    try{echo.mesh.dispose()}catch(e){}
+  }
+  layer.baseGroup=null;
+  layer.echoes=[];
+}
+function clearLayer(layer){
+  if(!layer)return;
+  clearLayerGroups(layer);
   try{layer.baseMesh.dispose()}catch(e){}
-  for(const echo of layer.echoes||[]){try{echo.mesh.dispose()}catch(e){}}
 }
 
 async function loadLayer(kind,file){
@@ -301,8 +309,8 @@ async function loadLayer(kind,file){
 
 function buildArtwork(){
   try{
-    clearLayer(layers.surface);
-    clearLayer(layers.interior);
+    clearLayerGroups(layers.surface);
+    clearLayerGroups(layers.interior);
     const surfaceMesh=layers.surface.baseMesh;
     const interiorMesh=layers.interior.baseMesh;
     const surfaceBox=surfaceMesh.getBoundingBox(true);
