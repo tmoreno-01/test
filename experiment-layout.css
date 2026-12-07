@@ -28,3 +28,15 @@
 }
 :is(#gaussian,#reset,#neural,#atnw) .study .study-intro p,
 :is(#gaussian,#reset,#neural,#atnw) .study .study-process p{text-align:left;text-wrap:pretty;line-height:1.6}
+
+/* All current and future experiment headers: align the description to the
+   bottom of the title block, keeping date and copy together above the artwork.
+   Natural grid height handles one-line and multi-line titles without offsets. */
+@media(min-width:761px){
+  .study .study-heading > .study-summary{align-self:end}
+  :is(#gaussian,#reset,#neural,#atnw) .study .study-heading{align-items:end}
+  :is(#gaussian,#reset,#neural,#atnw) .study .study-heading > .study-summary{padding-top:0}
+}
+@media(max-width:760px){
+  .study .study-heading > .study-summary{align-self:start}
+}

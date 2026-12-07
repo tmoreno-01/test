@@ -6,3 +6,5 @@
 - Preserve existing canonical and compatibility routes, including Reset's live .html route. Update duplicate route snapshots consistently.
 - Use high-quality original-resolution stills and tile imagery; do not substitute low-resolution contact-sheet crops or unnecessary technical captions.
 - Before completing a change, compare shared page content, shared CSS and scripts, check the changed routes and media on desktop/mobile where available, and report both commit IDs and any unverified deployment or mismatch. Do not claim parity if only one repository was updated.
+
+- All experiment headers must bottom-align the date and description with the title block on desktop, particularly for two-line titles. Use the shared generic `.study .study-heading > .study-summary` grid rule in `experiment-layout.css`, never hardcoded vertical offsets; preserve natural stacked order on mobile. Future experiment pages must inherit this rule.
