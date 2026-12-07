@@ -9,8 +9,8 @@ Test page: https://tmoreno-01.github.io/test/lab/palimpsest/
 1. Download the 63 MB [X-Splat checkpoints and results archive](https://huggingface.co/datasets/zezeaaa/X-Splat/resolve/main/xsplat_checkpoints_and_results.zip).
 2. Extract it. The archive includes pretrained insect and flower models.
 3. Choose one full joint checkpoint named `iteration_15000.pickle` (or the highest iteration in that specimen's folder). Prefer one of the flower specimens for this experiment.
-4. Download `convert_xsplat.py` from this folder.
-5. Install the two small CPU-only dependencies:
+4. Download `convert_xsplat.py` and `convert_xsplat_windows.bat` from this folder.
+5. For the easiest Windows setup, drag the specimen folder or its `iteration_*.pickle` file onto `convert_xsplat_windows.bat`. It installs the two small CPU-only dependencies and runs the converter. Alternatively, install them manually:
 
    ```powershell
    py -m pip install numpy plyfile
