@@ -283,15 +283,15 @@
       titles.push(t);
     }
     function mountAtnw(heading){
-      const correct="Never Was";
-      const fixed=document.createElement("span");fixed.className="atnw-fixed";fixed.textContent="All That";
+      const correct="Continuum";
+      const fixed=document.createElement("span");fixed.className="atnw-fixed";fixed.textContent="An Unlikely";
       const word=document.createElement("span");word.className="atnw-animated typing-word";
       const text=document.createElement("span");text.className="typing-text";text.textContent=correct;
       const probe=document.createElement("span");probe.className="typing-probe";
       word.append(text,probe);heading.replaceChildren(fixed,word);
-      heading.dataset.typingMounted="1";heading.setAttribute("aria-label","All That Never Was");
+      heading.dataset.typingMounted="1";heading.setAttribute("aria-label","An Unlikely Continuum");
       fixed.setAttribute("aria-hidden","true");word.setAttribute("aria-hidden","true");
-      const phrases=["Ever Was","Once Was","Could Be","Could Have","Might Be","Was Lost","Was Left","Was Known","Was Seen","Was Real","Will Be","Never Is","Never Ends","Never Lived","Never Knew","Never Came","Never Will","Never Were","Still Is","Still Remains","Fades Away","Came Before","Could Exist","Was Imagined","Was Forgotten","Was Remembered"];
+      const phrases=["Continuity","Convergence","Connection","Consequence","Inherence","Coexistence","Occurrence","Sequence","Evolution","Relation","Collision","Confluence","Becoming","Resemblance","Interference","Continuance","Coincidence","Emergence","Inheritance"];
       const variants=aboutTypos(correct);
       const t={heading,owner:heading.closest("section"),word,text,correct,phrases,variants,isAtnw:true,isAbout:false,recent:[],lastWhole:false,visible:false,running:false,timer:null};
       function measure(value){probe.textContent=value;return probe.getBoundingClientRect().width;}
@@ -302,7 +302,7 @@
         previousWidth=width;t.fontDirty=false;
         resetTitle(t);heading.style.fontSize="";
         const font=parseFloat(getComputedStyle(heading).fontSize);
-        const required=Math.max(measure("All That"),measure(correct));
+        const required=Math.max(measure("An Unlikely"),measure(correct));
         if(required>width-6)heading.style.fontSize=(font*(width-6)/required*.99)+"px";
         probe.textContent="";
       };
