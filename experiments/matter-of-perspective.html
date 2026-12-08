@@ -593,7 +593,7 @@ html:has(#neural:not([hidden])){--gutter:max(18px,2.45vw);--tile-gap:max(5px,.65
 </style>
 <link rel="stylesheet" href="/test/experiment-layout.css?v=7">
 <style id="atnw-header-parity">#atnw .study-heading{align-items:start;padding-bottom:clamp(18px,2.43cqw,47px)}#atnw .study-summary{padding-top:clamp(5px,.55cqw,10px)}#atnw .study-summary .study-meta{display:block;text-align:left;margin:0 0 clamp(8px,.65cqw,12px);padding:0;font-size:max(12px,.85cqw);line-height:1.3}#atnw .study-summary p{text-wrap:pretty}@media(max-width:760px){#atnw .study-heading{padding-bottom:22px}#atnw .study-summary{padding-top:0}#atnw .study-summary .study-meta{margin-bottom:5px}}</style>
-<link rel="stylesheet" href="/test/atnw-gallery.css?v=5">
+<link rel="stylesheet" href="/test/atnw-gallery.css?v=6">
 </head>
 <body>
 <div id="site-loader" aria-hidden="true"><img class="loader-image" width="76" height="76" alt="" decoding="sync" fetchpriority="high"></div>
@@ -670,13 +670,11 @@ syncLoaderLogo();
       <div class="study-heading"><div><a class="study-back" href="/test/experiments">Experiments <span aria-hidden="true">/</span> 004</a><h1 id="atnw-heading">An Unlikely<br>Continuum</h1></div><div class="study-summary"><div class="study-meta">2026</div><p>An Unlikely Continuum explores what happens when an AI is given an evolving memory of its own creations. Unlike conventional AI morphing artworks, which often transition between predetermined images, this system continuously generates, remembers, forgets and reinterprets its own visual history. Earlier faces, compositions and artistic influences can unexpectedly reappear, distorted by everything created since. What makes it interesting is that it develops its own visual identity over time, blending centuries of human culture into an imaginary history that never actually existed.</p></div></div>
       <div class="study-hero atnw-stage">
         <img class="atnw-cover" src="/test/media/all-that-never-was/stills/v17-final.webp" alt="An Unlikely Continuum main film" width="1280" height="720">
-        <video id="atnw-film" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true"></video>
-        <button type="button" class="atnw-enlarge" data-film-open="atnw-film" aria-label="Enlarge An Unlikely Continuum main film"></button>
+        <video id="atnw-film" controls muted loop playsinline preload="none" poster="/test/media/all-that-never-was/stills/v17-final.webp" aria-label="An Unlikely Continuum main film"></video>
       </div>
       <div class="atnw-companion atnw-stage">
         <img class="atnw-cover" src="/test/media/all-that-never-was/cover.webp?v=2" alt="An Unlikely Continuum companion film" width="1280" height="720">
-        <video id="atnw-companion-film" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true"></video>
-        <button type="button" class="atnw-enlarge" data-film-open="atnw-companion-film" aria-label="Enlarge An Unlikely Continuum companion film"></button>
+        <video id="atnw-companion-film" controls muted loop playsinline preload="none" poster="/test/media/all-that-never-was/cover.webp?v=2" aria-label="An Unlikely Continuum companion film"></video>
       </div>
       
       <div class="study-process atnw-process"><h2>Process</h2><div><p>Each frame is generated from the conditions left behind by the previous one. A custom diffusion system balances the influence of the preceding image with a weaker contribution from earlier states, allowing visual traits to persist, mutate and disappear. Motion is a consequence of this process rather than an interpolation between predetermined images.</p><p>The system drifts between different visual languages: Renaissance painting, woodblock prints, contemporary portraiture and documentary photography. Their relative influence shifts over time, while refinement passes counter the accumulation of visual artefacts. Faces, gestures and materials pass between otherwise unrelated worlds. What emerges is a visual lineage in which continuity is inherited, but resemblance is never guaranteed.</p></div></div>
@@ -1238,6 +1236,6 @@ loadResetMedia();
   update();
 })();
 </script>
-<script src="/test/all-that-never-was.js?v=8" defer></script>
+<script src="/test/all-that-never-was.js?v=9" defer></script>
 </body>
 </html>
