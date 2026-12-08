@@ -80,7 +80,7 @@ import { nativeFullscreenElement,requestNativeFullscreen,exitNativeFullscreen } 
  function update(s,l){seed=s;layout=l;heroReady=false;if(frame){frame.remove();frame=null;}link.href=source(seed,layout,false);sync();}
  function finishFullscreen(){
    if(!active)return;
-   const target=active;active=null;full=false;cssFull=false;
+   const target=active;active=null;full=false;cssFull=false;target.classList.remove('artwork-reset-fullscreen');
    if(restoreStyle!==null){if(restoreStyle)target.setAttribute('style',restoreStyle);else target.removeAttribute('style');restoreStyle=null;}
    document.documentElement.style.overflow=oldOverflow;
    exitSurface.setAttribute('aria-label','Enter fullscreen');exitSurface.style.cursor='zoom-in';
@@ -95,7 +95,7 @@ import { nativeFullscreenElement,requestNativeFullscreen,exitNativeFullscreen } 
  }
  async function openFullscreen(target,p,still){
    if(active){await closeFullscreen();return;}
-   active=target;full=target===hero;
+   active=target;full=target===hero;target.classList.add('artwork-reset-fullscreen');
    oldOverflow=document.documentElement.style.overflow;document.documentElement.style.overflow='hidden';
    if(full){mount();exitSurface.setAttribute('aria-label','Exit fullscreen');exitSurface.style.cursor='zoom-out';fullLabel.textContent='Exit fullscreen';}
    else{

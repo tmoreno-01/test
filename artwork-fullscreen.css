@@ -1,0 +1,12 @@
+/* Shared fullscreen framing. Native fullscreen remains active; keep the media uncropped. */
+:root{--artwork-screen-gutter:clamp(12px,2.5vmin,36px);--artwork-screen-bg:#090909}
+.artwork-fullscreen-surface,
+.artwork-fullscreen-surface:fullscreen{box-sizing:border-box;padding:var(--artwork-screen-gutter)!important;background:var(--artwork-screen-bg)!important}
+.artwork-fullscreen-surface:-webkit-full-screen{box-sizing:border-box;padding:var(--artwork-screen-gutter)!important;background:var(--artwork-screen-bg)!important}
+.study video:fullscreen{box-sizing:border-box;padding:var(--artwork-screen-gutter)!important;object-fit:contain!important;background:var(--artwork-screen-bg)!important}
+.study video:-webkit-full-screen{box-sizing:border-box;padding:var(--artwork-screen-gutter)!important;object-fit:contain!important;background:var(--artwork-screen-bg)!important}
+/* RESET uses the same inset for its live iframe and selected-state image.
+   Absolute-positioned engines need an explicit inset rather than parent padding. */
+.artwork-reset-fullscreen{box-sizing:border-box;padding:var(--artwork-screen-gutter)!important;background:var(--artwork-screen-bg)!important}
+.artwork-reset-fullscreen > iframe,
+.artwork-reset-fullscreen > .reset-stage-placeholder{position:absolute!important;inset:var(--artwork-screen-gutter)!important;width:calc(100% - 2 * var(--artwork-screen-gutter))!important;height:calc(100% - 2 * var(--artwork-screen-gutter))!important}
