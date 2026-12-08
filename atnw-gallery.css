@@ -18,3 +18,11 @@
  #atnw .atnw-gallery.atnw-collage button{aspect-ratio:5/4;height:auto}
  #atnw .atnw-gallery.atnw-collage figure[data-lead] button,#atnw .atnw-gallery.atnw-collage figure[data-mobile-wide] button{aspect-ratio:16/9}
 }
+
+/* Motion tiles retain a still fallback until their on-screen loop starts. */
+#atnw .atnw-gallery.atnw-collage button[data-loop]{position:relative}
+#atnw .atnw-gallery.atnw-collage video.atnw-loop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--focus,50% 50%);opacity:0;pointer-events:none}
+#atnw .atnw-gallery.atnw-collage video.atnw-loop.is-playing{opacity:1}
+.atnw-lightbox video{display:block;max-width:100%;max-height:100dvh;object-fit:contain}
+.atnw-lightbox img[hidden],.atnw-lightbox video[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){#atnw .atnw-gallery.atnw-collage video.atnw-loop{opacity:0!important}}

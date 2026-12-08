@@ -13,6 +13,8 @@
   },
   "additionalDesktop": [
     "experiments/RTNVE_25B_website_720p.mp4",
-    "experiments/RTNVE_26B_website_720p.mp4"
+    "experiments/RTNVE_26B_website_720p.mp4",
+    "experiments/v17-loop.mp4",
+    "experiments/v23-loop.mp4"
   ]
 }
