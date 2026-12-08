@@ -8,3 +8,5 @@
 - Before completing a change, compare shared page content, shared CSS and scripts, check the changed routes and media on desktop/mobile where available, and report both commit IDs and any unverified deployment or mismatch. Do not claim parity if only one repository was updated.
 
 - All experiment headers must bottom-align the date and description with the title block on desktop, particularly for two-line titles. Use the shared generic `.study .study-heading > .study-summary` grid rule in `experiment-layout.css`, never hardcoded vertical offsets; preserve natural stacked order on mobile. Future experiment pages must inherit this rule.
+
+- Artwork overlay close buttons must use a plain unboxed X, without a filled background, across both sites.

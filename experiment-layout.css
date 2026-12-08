@@ -52,3 +52,7 @@
   .study .study-back,
   :is(#gaussian,#reset,#neural,#atnw) .study .study-back{margin-bottom:14.08px}
 }
+
+/* Close artwork overlays with an unboxed X, retaining a generous hit area. */
+:is(.image-view,.atnw-lightbox) button[aria-label^="Close"]{background:transparent!important;border:0;border-radius:0;box-shadow:none;appearance:none;-webkit-appearance:none;cursor:pointer}
+:is(.image-view,.atnw-lightbox) button[aria-label^="Close"]:focus-visible{outline:1px solid currentColor;outline-offset:-6px}

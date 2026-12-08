@@ -9,12 +9,15 @@
     "experiments/highstreet-web.mp4": "experiments/phone/highstreet-mobile.mp4",
     "experiments/sidetrack-web.mp4": "experiments/phone/sidetrack-mobile.mp4",
     "experiments/underground-web.mp4": "experiments/phone/underground-mobile.mp4",
-    "experiments/upresunderground-web.mp4": "experiments/phone/upresunderground-mobile.mp4"
+    "experiments/upresunderground-web.mp4": "experiments/phone/upresunderground-mobile.mp4",
+    "experiments/an-unlikely-continuum-desktop.mp4": "experiments/phone/an-unlikely-continuum-iphone.mp4"
   },
   "additionalDesktop": [
     "experiments/RTNVE_25B_website_720p.mp4",
     "experiments/RTNVE_26B_website_720p.mp4",
     "experiments/v17-loop.mp4",
-    "experiments/v23-loop.mp4"
+    "experiments/v23-loop.mp4",
+    "experiments/desktop/an-unlikely-continuum-desktop.mp4",
+    "experiments/an-unlikely-continuum-iphone.mp4"
   ]
 }
