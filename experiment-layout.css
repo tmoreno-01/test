@@ -61,3 +61,10 @@
 #gaussian .study > .film-collage{margin-block-start:clamp(20px,2.7vw,40px)}
 #neural .study > .mismemories-stills{margin-block-start:clamp(32px,4cqw,78px)}
 @media(max-width:760px){#gaussian .study > .film-collage,#neural .study > .mismemories-stills{margin-block-start:24px}}
+
+/* Artwork sections flow without redundant gallery titles. */
+#gaussian .study > #gaussian-gallery{margin-block-start:clamp(22px,3vw,44px)}
+#neural .study > .mismemories-portraits{margin-block-start:clamp(20px,2.7vw,40px)}
+#reset .study > .reset-editorial{grid-template-columns:minmax(0,1fr)}
+#reset .study > .reset-editorial p{max-width:72ch}
+@media(max-width:760px){#gaussian .study > #gaussian-gallery,#neural .study > .mismemories-portraits{margin-block-start:24px}}

@@ -16,3 +16,5 @@
 - Native fullscreen artwork uses the same small, responsive dark surround on all experiment pages: `--artwork-screen-gutter: clamp(12px,2.5vmin,36px)` in `artwork-fullscreen.css`. Preserve original aspect ratios, do not crop, and retain the fullscreen viewport fallback. OS-managed video players may override webpage styling.
 
 - Keep experiment headings meaningful. Do not add generic visible “Stills” or “Film stills” headings to artwork galleries; preserve accessible gallery labels and intentional spacing.
+
+- Experiment pages should use only the main artwork title and Process as visible headings, with Variations allowed on RESET. No generic gallery headings such as Motion studies, Inside the studio or Stills. Keep descriptive copy and accessible labels.
