@@ -68,3 +68,7 @@
 #reset .study > .reset-editorial{grid-template-columns:minmax(0,1fr)}
 #reset .study > .reset-editorial p{max-width:72ch}
 @media(max-width:760px){#gaussian .study > #gaussian-gallery,#neural .study > .mismemories-portraits{margin-block-start:24px}}
+
+/* Experiment index: shallower editorial tiles; preserve column spans and gutters. */
+#experiments .experiment-grid > a.experiment-tile{height:14.025vw;height:14.025cqw}
+@media(max-width:600px){#experiments .experiment-grid > a.experiment-tile{height:auto;aspect-ratio:640/279}}
