@@ -1,3 +1,4 @@
+import { bindArtworkFullscreen } from './artwork-fullscreen.js?v=1';
 import { manageFilmPlayback } from './film-playback.js?v=3';
 (() => {
   const listing=document.getElementById("experiments"), project=document.getElementById("gaussian");
@@ -38,13 +39,14 @@ import { manageFilmPlayback } from './film-playback.js?v=3';
     closeButton.setAttribute("aria-label","Close image");
     viewer.append(enlarged,closeButton);
     document.body.append(viewer);
+    const fullscreen=bindArtworkFullscreen(viewer);
     let opener=null;
     function openImage(image){
       if(viewer.open)return;
       opener=image;
-      enlarged.src=image.currentSrc||image.src;
+      enlarged.src=image.dataset.full||image.dataset.routeSrc||image.currentSrc||image.src;
       enlarged.alt=image.alt;
-      viewer.showModal();
+      fullscreen.open();
       document.documentElement.classList.add("image-view-open");
       closeButton.focus({preventScroll:true});
     }

@@ -1,3 +1,4 @@
+import { bindArtworkFullscreen } from './artwork-fullscreen.js?v=1';
 (()=>{
   const section=document.getElementById('atnw');
   if(!section)return;
@@ -13,6 +14,7 @@
   function configure(clip){clip.controls=false;clip.removeAttribute('controls');clip.defaultMuted=clip.muted=true;clip.loop=true;clip.playsInline=true;clip.disablePictureInPicture=true;clip.disableRemotePlayback=true;clip.setAttribute('muted','');clip.setAttribute('playsinline','');clip.setAttribute('x-webkit-airplay','deny');}
   configure(detailVideo);
   dialog.append(large,detailVideo,close);document.body.append(dialog);
+  const fullscreen=bindArtworkFullscreen(dialog);
   let opener=null;
   const players=[];
   const onScreen=new Set();
@@ -57,12 +59,12 @@
   }
   function openDetail(button,still,alt,sources){
     opener=button;large.src=still;large.alt=alt||'';large.hidden=false;detailVideo.hidden=true;detailSources=unique(sources.filter(Boolean));detailIndex=0;
-    dialog.showModal();syncAll();if(detailSources.length&&!reduced.matches){detailVideo.poster=still;loadDetail();}close.focus({preventScroll:true});
+    fullscreen.open();syncAll();if(detailSources.length&&!reduced.matches){detailVideo.poster=still;loadDetail();}close.focus({preventScroll:true});
   }
   detailVideo.addEventListener('error',()=>{if(dialog.open)loadDetail();});
   gallery?.addEventListener('click',e=>{const b=e.target.closest('button[data-full]');if(b)openDetail(b,b.dataset.full,b.querySelector('img')?.alt,[b.dataset.loop]);});
   close.addEventListener('click',()=>dialog.close());
-  dialog.addEventListener('click',e=>{if(e.target===dialog||e.target===large)dialog.close();});
+  dialog.addEventListener('click',e=>{if(e.target===dialog||e.target===fullscreen.surface||e.target===large)dialog.close();});
   dialog.addEventListener('close',()=>{detailVideo.pause();detailVideo.removeAttribute('src');detailVideo.removeAttribute('poster');detailVideo.load();detailVideo.hidden=true;large.hidden=false;large.removeAttribute('src');detailSources=[];opener?.focus({preventScroll:true});opener=null;syncAll();});
   if('IntersectionObserver' in window){
     const observer=new IntersectionObserver(entries=>{for(const e of entries){if(e.isIntersecting)onScreen.add(e.target);else onScreen.delete(e.target);}syncAll();},{threshold:0.05});

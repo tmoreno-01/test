@@ -10,3 +10,5 @@
 - All experiment headers must bottom-align the date and description with the title block on desktop, particularly for two-line titles. Use the shared generic `.study .study-heading > .study-summary` grid rule in `experiment-layout.css`, never hardcoded vertical offsets; preserve natural stacked order on mobile. Future experiment pages must inherit this rule.
 
 - Artwork overlay close buttons must use a plain unboxed X, without a filled background, across both sites.
+
+- Every artwork image, still and motion-study tile must open native browser fullscreen directly from its activation where supported, with an uncropped, aspect-ratio-preserving viewport fallback when native fullscreen is unavailable. Use the shared artwork-fullscreen helper for image viewers. Keep experiment index tiles as navigation and preserve native controls for main films. Escape and the plain close X must exit image viewers.

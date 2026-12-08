@@ -1,3 +1,4 @@
+import { nativeFullscreenElement,requestNativeFullscreen,exitNativeFullscreen } from './artwork-fullscreen.js?v=1';
 (() => {
  const page=document.getElementById('reset'),hero=document.getElementById('reset-stage');
  if(!page||!hero||page.dataset.finalMounted)return;page.dataset.finalMounted='1';
@@ -89,7 +90,7 @@
  }
  async function closeFullscreen(){
    if(!active)return;
-   if(document.fullscreenElement===active&&document.exitFullscreen){try{await document.exitFullscreen();}catch(_){return;}}
+   if(nativeFullscreenElement()===active){await exitNativeFullscreen();if(nativeFullscreenElement()===active)return;}
    finishFullscreen();
  }
  async function openFullscreen(target,p,still){
@@ -108,7 +109,7 @@
      }
    }
    sync();message(frame,'study-quality',{fullscreen:full,full});
-   if(target.requestFullscreen){try{await target.requestFullscreen();return;}catch(_){}}
+   if(await requestNativeFullscreen(target))return;
    if(active!==target)return;
    // In-page fullscreen for browsers without the native API (including iPhone).
    cssFull=true;
@@ -124,7 +125,9 @@
  exitSurface.addEventListener('click',e=>{e.stopPropagation();if(active===hero)closeFullscreen();else if(!active)openFullscreen(hero);});
  overlay.addEventListener('click',closeFullscreen);
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active&&cssFull)closeFullscreen();});
- document.addEventListener('fullscreenchange',()=>{if(active&&!document.fullscreenElement&&!cssFull)finishFullscreen();});
+ const onFullscreenChange=()=>{if(active&&!nativeFullscreenElement()&&!cssFull)finishFullscreen();};
+ document.addEventListener('fullscreenchange',onFullscreenChange);
+ document.addEventListener('webkitfullscreenchange',onFullscreenChange);
  if('IntersectionObserver' in window){const io=new IntersectionObserver(entries=>{for(const e of entries){if(e.target===hero)visible=e.isIntersecting;else ratios.set(e.target,e.intersectionRatio);}sync();},{threshold:[0,.08,.18,.4,.7,1]});io.observe(hero);previews.forEach(p=>io.observe(p));}else{const measure=()=>{for(const p of [hero,...previews]){const r=p.getBoundingClientRect(),area=Math.max(0,Math.min(r.right,innerWidth)-Math.max(r.left,0))*Math.max(0,Math.min(r.bottom,innerHeight)-Math.max(r.top,0)),ratio=r.width*r.height?area/(r.width*r.height):0;if(p===hero)visible=ratio>0;else ratios.set(p,ratio);}sync();};window.addEventListener('scroll',measure,{passive:true});window.addEventListener('resize',measure,{passive:true});measure();}
  // Selected states and genuine engine excerpts, separate from random live previews.
  const process=page.querySelector('.study-process');

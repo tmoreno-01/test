@@ -1199,7 +1199,7 @@ loadHomeViewer();
 <script type="module">
 function loadExperimentMedia() {
   if (document.getElementById('experiments').hidden && document.getElementById('gaussian').hidden && document.getElementById('neural').hidden) return;
-  import('/test/experiment-media.js?v=r2-films-3');
+  import('/test/experiment-media.js?v=fullscreen-1');
   if(!document.getElementById('neural').hidden)import('/test/neural-media.js?v=r2-films-3').catch(error=>console.error('Mismemories media failed to initialise',error));
 }
 window.addEventListener('lifeafterlogic:route-change', loadExperimentMedia);
@@ -1208,7 +1208,7 @@ loadExperimentMedia();
 <script src="/test/experiment-titles.js?v=continuum1" defer></script>
 <script type="module">
 function loadResetMedia(){
-  if(!document.getElementById('reset').hidden)import('/test/reset-final-media.js?v=reset-superwide-25-1').catch(error=>console.error('RESET failed to initialise',error));
+  if(!document.getElementById('reset').hidden)import('/test/reset-final-media.js?v=fullscreen-1').catch(error=>console.error('RESET failed to initialise',error));
 }
 window.addEventListener('lifeafterlogic:route-change',loadResetMedia);
 loadResetMedia();
@@ -1236,6 +1236,6 @@ loadResetMedia();
   update();
 })();
 </script>
-<script src="/test/all-that-never-was.js?v=9" defer></script>
+<script type="module" src="/test/all-that-never-was.js?v=fullscreen-1"></script>
 </body>
 </html>
