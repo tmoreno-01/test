@@ -14,3 +14,5 @@
 - Every artwork image, still and motion-study tile must open native browser fullscreen directly from its activation where supported, with an uncropped, aspect-ratio-preserving viewport fallback when native fullscreen is unavailable. Use the shared artwork-fullscreen helper for image viewers. Keep experiment index tiles as navigation and preserve native controls for main films. Escape and the plain close X must exit image viewers.
 
 - Native fullscreen artwork uses the same small, responsive dark surround on all experiment pages: `--artwork-screen-gutter: clamp(12px,2.5vmin,36px)` in `artwork-fullscreen.css`. Preserve original aspect ratios, do not crop, and retain the fullscreen viewport fallback. OS-managed video players may override webpage styling.
+
+- Keep experiment headings meaningful. Do not add generic visible “Stills” or “Film stills” headings to artwork galleries; preserve accessible gallery labels and intentional spacing.

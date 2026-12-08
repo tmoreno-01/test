@@ -56,3 +56,8 @@
 /* Close artwork overlays with an unboxed X, retaining a generous hit area. */
 :is(.image-view,.atnw-lightbox) button[aria-label^="Close"]{background:transparent!important;border:0;border-radius:0;box-shadow:none;appearance:none;-webkit-appearance:none;cursor:pointer}
 :is(.image-view,.atnw-lightbox) button[aria-label^="Close"]:focus-visible{outline:1px solid currentColor;outline-offset:-6px}
+
+/* Heading-free artwork galleries: retain separation, not empty heading space. */
+#gaussian .study > .film-collage{margin-block-start:clamp(20px,2.7vw,40px)}
+#neural .study > .mismemories-stills{margin-block-start:clamp(32px,4cqw,78px)}
+@media(max-width:760px){#gaussian .study > .film-collage,#neural .study > .mismemories-stills{margin-block-start:24px}}
