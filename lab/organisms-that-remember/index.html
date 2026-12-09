@@ -701,7 +701,8 @@ function setControl(id,value){
 function setSpeciesActive(name,active){
  const index={filament:0,mineral:1,pigment:2}[name];
  visible[index]=active;
- document.querySelectorAll(".specimen").forEach(button=>button.classList.toggle("active",button.dataset.species===name?active:button.classList.contains("active")));
+ const button=document.querySelector('.specimen[data-species="'+name+'"]');
+ if(button)button.classList.toggle("active",active);
  if(device)writeParams(elapsed);
 }
 $("memorySources").addEventListener("click",event=>{
@@ -716,9 +717,9 @@ $("growth").addEventListener("input",event=>setControl("growth",event.target.val
 $("exchange").addEventListener("input",event=>setControl("exchange",event.target.value));
 $("neural").addEventListener("input",event=>setControl("neural",event.target.value));
 $("mutation").addEventListener("input",event=>setControl("mutation",event.target.value));
-$("showFilament").addEventListener("change",event=>{visible[0]=event.target.checked;if(device)writeParams(elapsed);});
-$("showMineral").addEventListener("change",event=>{visible[1]=event.target.checked;if(device)writeParams(elapsed);});
-$("showPigment").addEventListener("change",event=>{visible[2]=event.target.checked;if(device)writeParams(elapsed);});
+$("showFilament").addEventListener("change",event=>setSpeciesActive("filament",event.target.checked));
+$("showMineral").addEventListener("change",event=>setSpeciesActive("mineral",event.target.checked));
+$("showPigment").addEventListener("change",event=>setSpeciesActive("pigment",event.target.checked));
 
 document.querySelectorAll(".specimen").forEach(button=>button.addEventListener("click",()=>{
  const name=button.dataset.species;
