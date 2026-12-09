@@ -1,4 +1,4 @@
-/* Test-only: compact editorial contact sheet, with original frames in the lightbox. */
+/* An Unlikely Continuum: compact editorial contact sheet, with original frames in the lightbox. */
 #atnw .atnw-gallery.atnw-collage{--atnw-gap:clamp(6px,.65vw,12px);display:grid;grid-template-columns:minmax(0,1fr);gap:var(--atnw-gap);margin:0 0 clamp(34px,5vw,78px)}
 #atnw .atnw-gallery.atnw-collage .atnw-band{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:calc((100cqw + var(--atnw-gap))/24 - var(--atnw-gap));gap:var(--atnw-gap)}
 #atnw .atnw-gallery.atnw-collage figure:nth-child(n){grid-column:var(--c,1)/span var(--w,4);grid-row:var(--r,1)/span var(--h,5);margin:0;min-width:0;min-height:0;overflow:hidden}
@@ -31,17 +31,32 @@
 #atnw .atnw-stage{position:relative;overflow:hidden;aspect-ratio:16/9;background:#111}
 #atnw .atnw-stage .atnw-cover,#atnw .atnw-stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #atnw .atnw-stage video{opacity:1;pointer-events:auto}
-#atnw .atnw-companion{width:78%;margin:clamp(12px,1.4vw,26px) auto 0}
+
 .atnw-lightbox video{width:100%;height:100%;max-width:100%;max-height:100dvh;pointer-events:none}
 .atnw-lightbox button[aria-label="Close"]{z-index:5;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));font-size:0;color:#fff;background:transparent!important;border:0;box-shadow:none;touch-action:manipulation}
 .atnw-lightbox button[aria-label="Close"]::before,.atnw-lightbox button[aria-label="Close"]::after{content:"";position:absolute;top:50%;left:50%;width:18px;height:1.4px;background:currentColor;transform:translate(-50%,-50%) rotate(45deg)}
 .atnw-lightbox button[aria-label="Close"]::after{transform:translate(-50%,-50%) rotate(-45deg)}
-@media(max-width:700px){#atnw .atnw-companion{width:92%;margin-top:12px}}
+
 
 /* Two equal secondary films, below the unchanged main film. */
-#atnw .atnw-companion-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--tile-gap,12px);margin-top:clamp(12px,1.4vw,26px);width:100%}
-#atnw .atnw-companion-pair > .atnw-companion{width:100%;min-width:0;margin:0;aspect-ratio:16/9}
-@media(max-width:700px){#atnw .atnw-companion-pair{grid-template-columns:minmax(0,1fr);gap:var(--tile-gap,8px);margin-top:12px}}
+/* The main film and its two companions form one sequence, so every gap is identical. */
+#atnw .atnw-companion-pair{
+  --atnw-film-gap:clamp(10px,.9vw,14px);
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:var(--atnw-film-gap);
+  margin-block-start:var(--atnw-film-gap);
+  width:100%;
+}
+#atnw .atnw-companion-pair > .atnw-companion{
+  width:100%;
+  min-width:0;
+  margin:0;
+  aspect-ratio:16/9;
+}
+@media(max-width:700px){
+  #atnw .atnw-companion-pair{grid-template-columns:minmax(0,1fr)}
+}
 
 /* No unrelated image while an exact video frame is loading. */
 #atnw button[data-loop] img:not([src]){visibility:hidden}
