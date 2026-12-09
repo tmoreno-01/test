@@ -44,7 +44,8 @@ export function manageFilmPlayback(section, videos, hero) {
     const waitForHero = ranked[0] === hero && !hero.readyState &&
       !states.get(hero).failed.has(hero.dataset.source);
     const limit = waitForHero ? 1 : mobile.matches ? 2 : 4;
-    const playing = new Set(ranked.slice(0, limit));
+    const playing = new Set(ranked.filter(video => !video.hasAttribute('data-collage-loop')).slice(0, limit));
+    if (!waitForHero) for (const video of ranked) if (video.hasAttribute('data-collage-loop')) playing.add(video);
     for (const video of videos) {
       const state = states.get(video);
       if (playing.has(video)) {
