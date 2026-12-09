@@ -2,7 +2,7 @@
 
 - Test: `tmoreno-01/test`; live: `tmoreno-01/lifeafterlogic`.
 - Every change to shared website design, CSS, typography, spacing, navigation, existing experiment pages, media presentation, and fixes MUST be replicated in both repositories during the same task. Shared pages must match visually and functionally. Preserve environment-specific routes, asset paths and deployment configuration.
-- Unreleased experiments are an explicit exception: keep their page, tiles, navigation entries and artwork content on test only until the owner explicitly approves release. An Unlikely Continuum is currently test-only. Do not copy the test repository wholesale to production.
+- Unreleased experiments are an explicit exception: keep their page, tiles, navigation entries and artwork content on test only until the owner explicitly approves release. An Unlikely Continuum was explicitly approved for publication and is live; keep it in sync across both repositories. Do not copy the test repository wholesale to production.
 - Preserve existing canonical and compatibility routes, including Reset's live .html route. Update duplicate route snapshots consistently.
 - Use high-quality original-resolution stills and tile imagery; do not substitute low-resolution contact-sheet crops or unnecessary technical captions.
 - Before completing a change, compare shared page content, shared CSS and scripts, check the changed routes and media on desktop/mobile where available, and report both commit IDs and any unverified deployment or mismatch. Do not claim parity if only one repository was updated.
