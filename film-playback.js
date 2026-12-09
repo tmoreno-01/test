@@ -1,3 +1,4 @@
+import { bindExactVideoPoster } from './video-posters.js?v=1';
 // Renditions are in the markup so a phone can start the hero without a manifest request.
 export function manageFilmPlayback(section, videos, hero) {
   const mobile = matchMedia('(max-width:700px), (pointer:coarse) and (max-height:540px)');
@@ -16,7 +17,7 @@ export function manageFilmPlayback(section, videos, hero) {
     const { source, mobile: phone } = video.dataset;
     const url = [mobile.matches && phone, source].find(url => url && !state.failed.has(url));
     if (url) {
-      video.preload = 'metadata';
+      video.preload = 'auto';
       video.src = url;
     }
   }
@@ -73,6 +74,7 @@ export function manageFilmPlayback(section, videos, hero) {
   }
   for (const video of videos) {
     const state = states.get(video);
+    bindExactVideoPoster(video);
     video.defaultMuted = video.muted = true;
     video.playsInline = true;
     video.addEventListener('loadedmetadata', () => {

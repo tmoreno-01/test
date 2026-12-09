@@ -18,3 +18,7 @@
 - Keep experiment headings meaningful. Do not add generic visible “Stills” or “Film stills” headings to artwork galleries; preserve accessible gallery labels and intentional spacing.
 
 - Experiment pages should use only the main artwork title and Process as visible headings, with Variations allowed on RESET. No generic gallery headings such as Motion studies, Inside the studio or Stills. Keep descriptive copy and accessible labels.
+
+- Every animated text caret, on all current and future Work, Experiment, About and other pages, must remain on its original line and baseline throughout typing, including the completely empty state. Reserve fixed line height and stable layout; test empty, partial and full strings at desktop and mobile widths. No vertical jumping, wrapping or artwork displacement.
+
+- Every MP4 preview, poster and motion-tile fallback on all Experiment and future Work pages must come from the exact video being played, at its native resolution (prefer the high-resolution desktop master for static WebP posters). Never use unrelated gallery stills or experiment index covers as video placeholders. Keep posters optimised and avoid extra video copies or requests. If a verified static poster is unavailable, use the video's own decoded frame rather than an incorrect image. Verify video-to-poster correspondence on both sites before release.

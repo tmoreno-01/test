@@ -1,3 +1,4 @@
+import { bindExactVideoPoster } from './video-posters.js?v=1';
 import { bindArtworkFullscreen } from './artwork-fullscreen.js?v=1';
 (()=>{
   const section=document.getElementById('atnw');
@@ -31,12 +32,14 @@ import { bindArtworkFullscreen } from './artwork-fullscreen.js?v=1';
       const fullscreen=document.fullscreenElement===clip||clip.webkitDisplayingFullscreen===true;
       const visible=!section.hidden&&!dialog.open&&(fullscreen||(!document.hidden&&onScreen.has(clip)));
       if(!visible){if(!clip.paused){p.resume=true;clip.pause();}return;}
-      if(!p.current){const src=choose(p);if(!src)return;p.current=src;p.resume=!reduced.matches;clip.preload='metadata';clip.src=src;clip.load();}
+      if(!p.current){const src=choose(p);if(!src)return;p.current=src;p.resume=!reduced.matches;clip.preload='auto';clip.src=src;clip.load();}
       if(p.resume&&!reduced.matches){p.resume=false;clip.play().catch(()=>{});}
       return;
     }
-    if(!active(p)){clip.pause();if(reduced.matches)clip.classList.remove('is-playing');return;}
+    const previewVisible=onScreen.has(clip)&&!section.hidden&&!document.hidden&&!dialog.open;
+    if(!previewVisible){clip.pause();return;}
     if(!p.current){const next=choose(p);if(!next)return;p.current=next;clip.preload='auto';clip.src=next;clip.load();}
+    if(reduced.matches){clip.pause();return;}
     clip.play().catch(()=>{clip.classList.remove('is-playing');});
   }
   function syncAll(){for(const p of players)sync(p);}
@@ -45,6 +48,7 @@ import { bindArtworkFullscreen } from './artwork-fullscreen.js?v=1';
     if(responsive){clip.controls=true;clip.defaultMuted=clip.muted=true;clip.loop=true;clip.playsInline=true;}else configure(clip);
     const p={clip,sources,failed:new Set(),current:null,responsive,normal:responsive,resume:false};
     players.push(p);
+    bindExactVideoPoster(clip,url=>{const button=clip.closest('button[data-loop]');if(button){button.dataset.full=url;const img=button.querySelector('img');if(img)img.src=url;}});
     clip.addEventListener('playing',()=>{if(p.normal||active(p))clip.classList.add('is-playing');else clip.pause();});
     clip.addEventListener('error',()=>{if(p.current)p.failed.add(p.current);p.current=null;clip.classList.remove('is-playing');sync(p);});
     return p;
@@ -61,8 +65,8 @@ import { bindArtworkFullscreen } from './artwork-fullscreen.js?v=1';
     detailVideo.src=detailSources[detailIndex++];detailVideo.hidden=false;large.hidden=true;detailVideo.play().catch(()=>{detailVideo.hidden=true;large.hidden=false;});
   }
   function openDetail(button,still,alt,sources){
-    opener=button;large.src=still;large.alt=alt||'';large.hidden=false;detailVideo.hidden=true;detailSources=unique(sources.filter(Boolean));detailIndex=0;
-    fullscreen.open();syncAll();if(detailSources.length&&!reduced.matches){detailVideo.poster=still;loadDetail();}close.focus({preventScroll:true});
+    opener=button;if(still)large.src=still;else large.removeAttribute('src');large.alt=alt||'';large.hidden=false;detailVideo.hidden=true;detailSources=unique(sources.filter(Boolean));detailIndex=0;
+    fullscreen.open();syncAll();if(detailSources.length&&!reduced.matches){if(still)detailVideo.poster=still;else detailVideo.removeAttribute('poster');loadDetail();}close.focus({preventScroll:true});
   }
   detailVideo.addEventListener('error',()=>{if(dialog.open)loadDetail();});
   gallery?.addEventListener('click',e=>{const b=e.target.closest('button[data-full]');if(b)openDetail(b,b.dataset.full,b.querySelector('img')?.alt,[b.dataset.loop]);});

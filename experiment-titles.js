@@ -7,9 +7,9 @@
       .typing-word{display:inline-grid;white-space:nowrap;vertical-align:baseline}
       .typing-word>span{grid-area:1/1}
       .typing-measure{visibility:hidden;pointer-events:none}
-      .typing-text{justify-self:start;position:relative}
+      .typing-text{justify-self:start;position:relative;display:block;height:1em;min-height:1em;line-height:inherit;white-space:nowrap}
       .typing-word.typing-active .typing-text::after,.about-touch-caret{box-sizing:border-box;width:clamp(1px,.022em,2.5px);height:1.05em;background:currentColor;pointer-events:none}
-      .typing-word.typing-active .typing-text::after{content:"";position:absolute;left:calc(100% + .025em);top:50%;transform:translateY(-50%)}
+      .typing-word.typing-active .typing-text::after{content:"";position:absolute;left:calc(100% + .025em);top:.5em;transform:translateY(-50%)}
       html[data-title-caret-off] .typing-active:not(.typing-editing) .typing-text::after,
       html[data-title-caret-off] .typing-active:not(.typing-editing) .about-touch-caret{opacity:0}
       .about-line.about-typing-mounted{max-width:1440px;min-width:0}
@@ -22,7 +22,7 @@
       .about-typing-anchor,.about-typing-text{display:block;white-space:pre;height:1.05em;line-height:1.05}
       .about-typing-text{position:relative;width:max-content;min-width:0;justify-self:start}
       .about-typing-tail{display:inline-flex;align-items:center;justify-self:start;min-width:0;width:max-content;height:1.05em}
-      .about-touch-caret{display:block;flex:none;font-size:var(--mismemories-title-size,1em);margin-left:.025em}
+      .about-touch-caret{display:block;flex:none;font-size:inherit;margin-left:.025em}
       /* Keep the full opening phrase inside the phone viewport during a font swap. */
       @media(max-width:760px){
         .about-typing-fixed,.about-typing-live{font-size:min(var(--about-type-size,1em),7.25vw)}

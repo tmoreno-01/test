@@ -1,5 +1,5 @@
 import { bindArtworkFullscreen } from './artwork-fullscreen.js?v=1';
-import { manageFilmPlayback } from './film-playback.js?v=3';
+import { manageFilmPlayback } from './film-playback.js?v=4';
 (() => {
   const listing=document.getElementById("experiments"), project=document.getElementById("gaussian");
   const thumb=document.getElementById("gaussian-thumb"), cover=document.getElementById("gaussian-cover");
@@ -75,7 +75,7 @@ import { manageFilmPlayback } from './film-playback.js?v=3';
     film.loop = true;
     function showArtwork() {
       if (!listing.hidden && !cover.hasAttribute("src")) cover.src = nextBase + "tile.webp";
-      if (!project.hidden && !film.poster) film.poster = nextBase + "cover.webp";
+
     }
     window.addEventListener("lifeafterlogic:route-change", showArtwork);
     showArtwork();
