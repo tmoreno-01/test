@@ -51,6 +51,9 @@ import { bindArtworkFullscreen } from './artwork-fullscreen.js?v=1';
   }
   register(document.getElementById('atnw-film'),()=>unique(mobile.matches?[...newPhone,...newDesktop]:[...newDesktop,...newPhone]),true);
   register(document.getElementById('atnw-companion-film'),()=>unique(mobile.matches?[...oldPhone,...oldDesktop]:[...oldDesktop,...oldPhone]),true);
+  const extraDesktop=[r2+'an-unlikely-continuum-new-test-desktop.mp4',r2+'desktop/an-unlikely-continuum-new-test-desktop.mp4'];
+  const extraPhone=[r2+'phone/an-unlikely-continuum-new-test-iphone.mp4',r2+'an-unlikely-continuum-new-test-iphone.mp4'];
+  register(document.getElementById('atnw-new-test-film'),()=>unique(mobile.matches?[...extraPhone,...extraDesktop]:[...extraDesktop,...extraPhone]),true);
   for(const clip of gallery?.querySelectorAll('video.atnw-loop')||[])register(clip,()=>[clip.dataset.src]);
   let detailSources=[],detailIndex=0;
   function loadDetail(){

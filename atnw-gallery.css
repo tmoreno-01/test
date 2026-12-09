@@ -37,3 +37,8 @@
 .atnw-lightbox button[aria-label="Close"]::before,.atnw-lightbox button[aria-label="Close"]::after{content:"";position:absolute;top:50%;left:50%;width:18px;height:1.4px;background:currentColor;transform:translate(-50%,-50%) rotate(45deg)}
 .atnw-lightbox button[aria-label="Close"]::after{transform:translate(-50%,-50%) rotate(-45deg)}
 @media(max-width:700px){#atnw .atnw-companion{width:92%;margin-top:12px}}
+
+/* Two equal secondary films, below the unchanged main film. */
+#atnw .atnw-companion-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--tile-gap,12px);margin-top:clamp(12px,1.4vw,26px);width:100%}
+#atnw .atnw-companion-pair > .atnw-companion{width:100%;min-width:0;margin:0;aspect-ratio:16/9}
+@media(max-width:700px){#atnw .atnw-companion-pair{grid-template-columns:minmax(0,1fr);gap:var(--tile-gap,8px);margin-top:12px}}

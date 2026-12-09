@@ -593,7 +593,7 @@ html:has(#neural:not([hidden])){--gutter:max(18px,2.45vw);--tile-gap:max(5px,.65
 </style>
 <link rel="stylesheet" href="/test/experiment-layout.css?v=10">
 <style id="atnw-header-parity">#atnw .study-heading{align-items:start;padding-bottom:clamp(18px,2.43cqw,47px)}#atnw .study-summary{padding-top:clamp(5px,.55cqw,10px)}#atnw .study-summary .study-meta{display:block;text-align:left;margin:0 0 clamp(8px,.65cqw,12px);padding:0;font-size:max(12px,.85cqw);line-height:1.3}#atnw .study-summary p{text-wrap:pretty}@media(max-width:760px){#atnw .study-heading{padding-bottom:22px}#atnw .study-summary{padding-top:0}#atnw .study-summary .study-meta{margin-bottom:5px}}</style>
-<link rel="stylesheet" href="/test/atnw-gallery.css?v=6">
+<link rel="stylesheet" href="/test/atnw-gallery.css?v=7">
 <link rel="stylesheet" href="/test/artwork-fullscreen.css?v=1">
 </head>
 <body>
@@ -673,9 +673,15 @@ syncLoaderLogo();
         <img class="atnw-cover" src="/test/media/all-that-never-was/stills/v17-final.webp" alt="An Unlikely Continuum main film" width="1280" height="720">
         <video id="atnw-film" controls muted loop playsinline preload="none" poster="/test/media/all-that-never-was/stills/v17-final.webp" aria-label="An Unlikely Continuum main film"></video>
       </div>
+      <div class="atnw-companion-pair">
       <div class="atnw-companion atnw-stage">
         <img class="atnw-cover" src="/test/media/all-that-never-was/cover.webp?v=2" alt="An Unlikely Continuum companion film" width="1280" height="720">
         <video id="atnw-companion-film" controls muted loop playsinline preload="none" poster="/test/media/all-that-never-was/cover.webp?v=2" aria-label="An Unlikely Continuum companion film"></video>
+      </div>
+      <div class="atnw-companion atnw-stage">
+        <img class="atnw-cover" src="/test/media/all-that-never-was/stills/main-01.webp" alt="" width="1920" height="1080">
+        <video id="atnw-new-test-film" controls muted loop playsinline preload="none" poster="/test/media/all-that-never-was/stills/main-01.webp" aria-label="An Unlikely Continuum additional film"></video>
+      </div>
       </div>
       
       <div class="study-process atnw-process"><h2>Process</h2><div><p>Each frame is generated from the conditions left behind by the previous one. A custom diffusion system balances the influence of the preceding image with a weaker contribution from earlier states, allowing visual traits to persist, mutate and disappear. Motion is a consequence of this process rather than an interpolation between predetermined images.</p><p>The imagery moves freely between historical painting, abstraction and photographic realism, never fully settling into one visual language. A face may outlive its surroundings; a gesture may survive the figure it belonged to. As the sequence unfolds, seemingly incompatible visual worlds become part of the same evolving image, unbound by any particular era, subject or reality.</p></div></div>
@@ -688,7 +694,7 @@ syncLoaderLogo();
 <div class="atnw-band">
 <figure style="--c:1;--w:5;--r:1;--h:5;--focus:50% 50%"><button type="button" data-loop="https://lifeafterlogic.com/media/experiments/v23-loop.mp4" data-full="/test/media/all-that-never-was/stills/archive-20.webp" aria-label="View v23 motion study"><img src="/test/media/all-that-never-was/stills/archive-20.webp" alt="A densely composed painterly gathering from the latest Detail Balance study" width="1280" height="720" loading="lazy" decoding="async"><video class="atnw-loop" data-src="https://lifeafterlogic.com/media/experiments/v23-loop.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></button></figure>
 <figure style="--c:6;--w:3;--r:1;--h:5;--focus:48% 50%"><button type="button" data-full="/test/media/all-that-never-was/stills/archive-16.webp" aria-label="Enlarge: Fragmented portraits reduced to overlapping blocks of colour"><img src="/test/media/all-that-never-was/stills/archive-16.webp" alt="Fragmented portraits reduced to overlapping blocks of colour" width="1280" height="720" loading="lazy" decoding="async"></button></figure>
-<figure style="--c:9;--w:4;--r:1;--h:5;--focus:50% 47%"><button type="button" data-full="/test/media/all-that-never-was/stills/main-07.webp" aria-label="Enlarge: A photographic crowd with surreal details"><img src="/test/media/all-that-never-was/stills/main-07.webp" alt="A densely gathered photographic crowd with a woman and child in the foreground" width="1920" height="1080" loading="lazy" decoding="async"></button></figure>
+<figure style="--c:9;--w:4;--r:1;--h:5;--focus:50% 47%"><button type="button" data-full="/test/media/all-that-never-was/stills/main-04.webp" aria-label="Enlarge: Interwoven painted figures and distorted gestures"><img src="/test/media/all-that-never-was/stills/main-04.webp" alt="Interwoven painted figures and distorted gestures" width="1920" height="1080" loading="lazy" decoding="async"></button></figure>
 </div>
 <div class="atnw-band">
 <figure style="--c:1;--w:7;--r:1;--h:8;--focus:50% 50%"><button type="button" data-full="/test/media/all-that-never-was/stills/archive-05.webp" aria-label="Enlarge: A densely layered gathering of painted figures"><img src="/test/media/all-that-never-was/stills/archive-05.webp" alt="A densely layered gathering of painted figures with intricate garments and expressive faces" width="1280" height="720" loading="lazy" decoding="async"></button></figure>
@@ -1235,6 +1241,6 @@ loadResetMedia();
   update();
 })();
 </script>
-<script type="module" src="/test/all-that-never-was.js?v=fullscreen-1"></script>
+<script type="module" src="/test/all-that-never-was.js?v=companion-pair-1"></script>
 </body>
 </html>
