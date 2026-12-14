@@ -9,7 +9,7 @@ const source = readFileSync(resolve(root, 'index.html'), 'utf8');
 const projectsSection = source.match(/<section id="projects"[\s\S]*?<\/section>/)?.[0] ?? '';
 const projectSlugs = [...projectsSection.matchAll(/href="\/projects\/([a-z0-9-]+)\/?"/g)].map(match => match[1]);
 const reserved = new Set([
-  'about', 'experiments', 'projects', 'work', 'contact',
+  'home', 'about', 'experiments', 'projects', 'work', 'contact', 'neural', 'atnw',
   'matter-of-perspective', 'reset', 'mismemories', 'an-unlikely-continuum',
   'favicon', 'robots', 'sitemap', 'llms', '404'
 ]);
@@ -60,6 +60,7 @@ if (isTestMirror) {
   if (!redirects.includes(start) || !redirects.includes(end)) throw new Error('Project alias markers missing from _redirects');
   const generatedRedirects = uniqueProjectSlugs.flatMap(slug => [
     '/' + slug + ' /projects/' + slug + ' 301',
+    '/' + slug + '/ /projects/' + slug + ' 301',
     '/projects/' + slug + '/ /projects/' + slug + ' 301'
   ]);
   const block = [start, ...generatedRedirects, end].join('\n');
