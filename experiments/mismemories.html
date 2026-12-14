@@ -1087,9 +1087,9 @@ syncLoaderLogo();
   });
   // Enable this when the studio has client projects ready to publish.
   const SHOW_PROJECTS = false;
-  document.getElementById('projects-nav').hidden = !SHOW_WORK;
+  document.getElementById('projects-nav').hidden = !SHOW_PROJECTS;
   const pages=['home','projects','experiments','about','gaussian','reset','neural','atnw'];
-  const publicPages=pages.filter(page=>page!=='work'||SHOW_WORK);
+  const publicPages=pages.filter(page=>page!=='work'||SHOW_PROJECTS);
   function prioritizeExperimentThumbnails() {
     for(const image of document.querySelectorAll('#experiments .experiment-thumb img')) {
       image.setAttribute('fetchpriority','high');
@@ -1125,7 +1125,7 @@ syncLoaderLogo();
     const page=publicPages.includes(requested)?requested:'home';
     root.classList.toggle('home-route',page==='home');
     if(segment==='work'||segment==='work.html') history.replaceState(history.state,'','/test/projects'+location.search+location.hash);
-    if((requested==='projects'&&!SHOW_WORK)||segment==='home') history.replaceState(null,'','/test/');
+    if((requested==='projects'&&!SHOW_PROJECTS)||segment==='home') history.replaceState(null,'','/test/');
     if(page==='atnw'&&location.pathname!=='/test/experiments/an-unlikely-continuum/') history.replaceState(history.state,'','/test/experiments/an-unlikely-continuum/'+location.search+location.hash);
     if(page==='experiments') prioritizeExperimentThumbnails();
     for(const id of pages) document.getElementById(id).hidden=id!==page;
