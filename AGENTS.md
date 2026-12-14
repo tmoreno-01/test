@@ -42,3 +42,7 @@
 - Keep technical explanations accurate and relevant to the actual implementation. Do not describe features, behaviours or methods the work does not have.
 - When reviewing page copy with the owner, reproduce the existing text in page order and place concise **bold bracketed suggestions** immediately after the sentences to change or remove. Explain the reason briefly. Do not edit the website copy until the owner approves the proposed changes.
 - In conversation about LifeAfterLogic work, be direct, natural and specific. Explain what changed and why without generic progress language or robotic summaries.
+
+## Route-specific HTML build
+
+Edit `scripts/site-template.html` (not generated `index.html` or route snapshots). Run `node scripts/render-routes.mjs` in both repositories after changes. Each canonical page contains only its own main section and one H1, with ordinary browser navigation between pages. Retain the media modules, short aliases and test noindex. Never publish the test template as a search page. Verify navigation, media and breakpoints before declaring QA complete.

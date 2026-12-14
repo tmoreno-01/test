@@ -6,7 +6,7 @@ import { manageFilmPlayback } from './film-playback.js?v=4';
   const gallery=document.getElementById("gaussian-gallery"), hero=document.getElementById("gaussian-hero");
   const live=document.getElementById("gaussian-live"), film=document.getElementById("gaussian-film");
   const label=document.getElementById("gaussian-media-label");
-  if(!listing||!project||!cover||!gallery)return;
+  if(!listing&&!project&&!document.getElementById('neural'))return;
   const nextBase="/test/media/matter-of-perspective/";
     const style=document.createElement("style");
     style.textContent=`
@@ -33,7 +33,7 @@ import { manageFilmPlayback } from './film-playback.js?v=4';
     const viewer=document.createElement("dialog");
     viewer.className="image-view";
     viewer.setAttribute("aria-label","Full-screen image");
-    const enlarged=document.createElement("img");
+    const enlarged=document.createElement("img");enlarged.alt="";
     const closeButton=document.createElement("button");
     closeButton.type="button";
     closeButton.setAttribute("aria-label","Close image");
@@ -68,16 +68,18 @@ import { manageFilmPlayback } from './film-playback.js?v=4';
         if(event.key==="Enter"||event.key===" "){event.preventDefault();openImage(image);}
       });
     }
-    cover.addEventListener("load",()=>cover.classList.add("loaded"));
+    cover?.addEventListener("load",()=>cover.classList.add("loaded"));
+    if(project&&film&&live){
     film.hidden = false;
     live.hidden = true;
     film.setAttribute("aria-label", "Matter of Perspective — 60-second 4D reconstruction film");
     film.loop = true;
+    }
     function showArtwork() {
-      if (!listing.hidden && !cover.hasAttribute("src")) cover.src = nextBase + "tile.webp";
+      if (listing&&!listing.hidden&&cover&&!cover.hasAttribute("src")) cover.src = nextBase + "tile.webp";
 
     }
     window.addEventListener("lifeafterlogic:route-change", showArtwork);
     showArtwork();
-    manageFilmPlayback(project, [film], film);
+    if(project&&film)manageFilmPlayback(project, [film], film);
 })();

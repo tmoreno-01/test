@@ -5,9 +5,9 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const isTestMirror = existsSync(resolve(root, '.nojekyll'));
 const base = isTestMirror ? '/test' : '';
-const source = readFileSync(resolve(root, 'index.html'), 'utf8');
+const source = readFileSync(resolve(root, 'scripts/site-template.html'), 'utf8');
 const projectsSection = source.match(/<section id="projects"[\s\S]*?<\/section>/)?.[0] ?? '';
-const projectSlugs = [...projectsSection.matchAll(/href="\/projects\/([a-z0-9-]+)\/?"/g)].map(match => match[1]);
+const projectSlugs = [...projectsSection.matchAll(/href="\/(?:test\/)?projects\/([a-z0-9-]+)\/?"/g)].map(match => match[1]);
 const reserved = new Set([
   'home', 'about', 'experiments', 'projects', 'work', 'contact', 'neural', 'atnw',
   'matter-of-perspective', 'reset', 'mismemories', 'an-unlikely-continuum',
