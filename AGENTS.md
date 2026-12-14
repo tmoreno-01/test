@@ -25,6 +25,9 @@
 
 - Every MP4 preview, poster and motion-tile fallback on all Experiment and future Projects pages must come from the exact video being played, at its native resolution (prefer the high-resolution desktop master for static WebP posters). Never use unrelated gallery stills or experiment index covers as video placeholders. Keep posters optimised and avoid extra video copies or requests. If a verified static poster is unavailable, use the video's own decoded frame rather than an incorrect image. Verify video-to-poster correspondence on both sites before release.
 
+
+- On the live Cloudflare Pages deployment, `_headers` must apply `X-Robots-Tag: noindex` to `/*.js` and `/*.mjs` so JavaScript resources are not search-result pages. Keep these files crawlable in `robots.txt` so Google can still fetch them to render HTML pages. `_headers` is a Cloudflare Pages feature and is not enforced by the GitHub Pages test mirror.
+
 ## URL routing
 
 - Experiment pages use `/experiments/<slug>` as their canonical URL. Experiment tiles must link to the long route; root-level `/<slug>` URLs are short aliases that redirect to the canonical route. Canonical tags always point to the live long route.
