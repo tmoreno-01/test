@@ -1061,7 +1061,7 @@ syncLoaderLogo();
   const SHOW_PROJECTS = false;
   document.getElementById('projects-nav').hidden = !SHOW_PROJECTS;
   const pages=['home','projects','experiments','about','gaussian','reset','neural','atnw'];
-  const publicPages=pages.filter(page=>page!=='work'||SHOW_PROJECTS);
+  const publicPages=pages.filter(page=>page!=='projects'||SHOW_PROJECTS);
   function prioritizeExperimentThumbnails() {
     for(const image of document.querySelectorAll('#experiments .experiment-thumb img')) {
       image.setAttribute('fetchpriority','high');
