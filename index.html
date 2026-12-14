@@ -1129,7 +1129,6 @@ const routeAliases={"matter-of-perspective":"gaussian","matter-of-perspective.ht
     if((requested==='projects'&&!SHOW_PROJECTS)||segment==='home') history.replaceState(null,'','/test/');
     const experimentPath=({gaussian:'/test/experiments/matter-of-perspective/',reset:'/test/experiments/reset/',neural:'/test/experiments/mismemories/',atnw:'/test/experiments/an-unlikely-continuum/'})[page];
     if(experimentPath&&location.pathname!==experimentPath) history.replaceState(history.state,'',experimentPath+location.search+location.hash);
-    if(experimentPath&&location.pathname!==experimentPath) history.replaceState(history.state,'',experimentPath+location.search+location.hash);
     if(page==='experiments') prioritizeExperimentThumbnails();
     for(const id of pages) document.getElementById(id).hidden=id!==page;
     // Do not expose hidden study image URLs to the speculative preload scanner.
