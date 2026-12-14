@@ -633,6 +633,18 @@ html:has(#neural:not([hidden])){--gutter:max(18px,2.45vw);--tile-gap:max(5px,.65
 @media(max-width:760px){#presence .study-heading{grid-template-columns:minmax(0,1fr);gap:18px}#presence .study-heading h1{font-size:clamp(43px,11vw,82px)}#presence .presence-toolbar{flex-wrap:wrap;align-items:center}#presence .presence-choose{width:100%;justify-content:space-between;flex-wrap:nowrap}#presence .presence-choose select{min-width:0;flex:1}#presence .presence-actions{width:100%;justify-content:flex-start}#presence .presence-stage{aspect-ratio:16/9}#presence .presence-caption,#presence .presence-foot{flex-wrap:wrap}#presence select,#presence button{min-height:44px}}
 
 #presence .presence-preview{width:clamp(160px,19vw,260px);margin:12px 0 0 auto;min-width:0}#presence .presence-preview[hidden]{display:none}#presence .presence-camera-label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px;padding:0 0 7px;line-height:1.4}#presence .presence-camera-label span:last-child{opacity:.6}#presence .presence-camera-label i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#39ff88;margin-right:4px}#presence .presence-camera-image{position:relative;aspect-ratio:var(--camera-aspect,4/3);width:100%;overflow:hidden;background:#111}#presence .presence-camera-image video,#presence .presence-camera-image canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block;pointer-events:none}#presence .presence-camera-state{font-size:10px;opacity:.7;padding-top:6px;line-height:1.4}#presence .presence-foot{border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);padding-top:12px;margin-top:18px} @media(max-width:760px){#presence .presence-preview{width:min(100%,240px);margin:12px 0 0 auto}}
+
+/* Aiming to Present: independent, non-overlapping toolbar groups. */
+#presence .presence-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px}
+#presence .presence-choose,#presence .presence-actions{display:flex;flex:0 1 auto;min-width:0;max-width:100%;align-items:center;flex-wrap:wrap;gap:8px}
+#presence .presence-actions{margin-inline-start:auto;justify-content:flex-end}
+#presence .presence-mode-label{display:flex;flex:0 1 auto;align-items:center;gap:8px;min-width:0;max-width:100%;font-size:12px;white-space:nowrap}
+#presence #presence-work,#presence #presence-mode{box-sizing:border-box;min-width:0;max-width:100%;width:auto;height:44px;min-height:44px;padding:8px 12px;font-size:12px}
+#presence #presence-work{width:clamp(170px,18vw,245px)}
+#presence #presence-mode{flex:0 1 auto;width:145px;min-width:0}
+#presence .presence-actions button{box-sizing:border-box;flex:0 0 auto;min-width:0;height:44px;min-height:44px;white-space:nowrap}
+@media(max-width:900px){#presence .presence-actions{margin-inline-start:0;justify-content:flex-start}}
+@media(max-width:760px){#presence .presence-choose{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr)}#presence #presence-work{width:100%}#presence .presence-actions{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#presence .presence-mode-label{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);width:100%;white-space:normal}#presence #presence-mode{width:100%;min-width:0}#presence .presence-actions button{width:100%;height:auto;min-height:44px;white-space:normal;overflow-wrap:anywhere}}
 </style>
 </head>
 <body>
@@ -703,7 +715,7 @@ syncLoaderLogo();
         <div class="experiment-tile-label"><span>Mismemories</span><span>2026</span></div>
       </a>
       <a class="project-tile experiment-tile" href="/test/experiments/an-unlikely-continuum/" aria-label="An Unlikely Continuum, experiment 004"><div class="experiment-thumb"><img class="loaded atnw-cover" src="/test/media/all-that-never-was/stills/v17-final.webp" alt="Painted figures surrounded by colourful capsules from An Unlikely Continuum" width="1280" height="720" loading="eager" decoding="async"></div><div class="experiment-tile-label"><span>An Unlikely Continuum</span><span>2026</span></div></a>
-      <a class="project-tile experiment-tile" href="/test/experiments/aiming-to-be-present/" aria-label="Aiming to Present, experiment 005"><div class="experiment-thumb" style="background:#101010;display:grid;place-items:center"><span aria-hidden="true" style="font-size:clamp(22px,4.2vw,68px);line-height:.95;letter-spacing:-.065em;color:#eee;text-align:center">Aiming to<br>Present<span style="display:inline-block;width:.055em;height:.8em;background:currentColor;margin-left:.09em;vertical-align:-.02em"></span></span></div><div class="experiment-tile-label"><span>Interactive installations</span><span>2026</span></div></a>
+      <a class="project-tile experiment-tile" href="/test/experiments/aiming-to-be-present/" aria-label="Aiming to Present, experiment 005"><div class="experiment-thumb" style="background:#101010;display:grid;place-items:center"><span aria-hidden="true" style="font-size:clamp(22px,4.2vw,68px);line-height:.95;letter-spacing:-.065em;color:#eee;text-align:center">Aiming to<br>Present<span style="display:inline-block;width:.055em;height:.8em;background:currentColor;margin-left:.09em;vertical-align:-.02em"></span></span></div><div class="experiment-tile-label"><span>Aiming to Present</span><span>2026</span></div></a>
     </div>
   </section>
   <section id="presence" aria-labelledby="presence-heading" hidden>
@@ -716,7 +728,7 @@ syncLoaderLogo();
 <p class="presence-status" id="presence-status" role="status" hidden></p>
 </div>
 <noscript><p>Enable JavaScript to interact with the artworks.</p></noscript>
-<div class="presence-foot"><p>Seven real-time works, developed for interactive installations and large-format exhibition spaces.</p><a class="study-return" href="/test/experiments">All experiments ↗</a></div>
+<a class="contact-link study-return" href="/test/experiments"><span class="contact-label">All experiments</span><svg class="contact-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
 </article>
 </section>
   <section id="atnw" aria-labelledby="atnw-heading" hidden>
