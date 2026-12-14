@@ -22,7 +22,7 @@
 <style>html{background:#000;color-scheme:dark}html[data-theme="light"]{background:#fff;color-scheme:light}html.home-route[data-theme="dark"]{background:#030303}</style>
 <script>
 const initialRoute = location.pathname.replace(/^\/test(?:\/|$)/,'/').replace(/^\/+|\/+$/g, "").toLowerCase() || location.hash.slice(1).toLowerCase();
-const initialHome = !["about","experiments","projects","projects.html","work","work.html","about.html","experiments.html","experiments/matter-of-perspective","experiments/matter-of-perspective.html","experiments/reset","experiments/reset.html","reset","experiments/mismemories","experiments/mismemories.html","experiments/unstable-continuity","experiments/unstable-continuity.html","neural","atnw","experiments/an-unlikely-continuum","experiments/an-unlikely-continuum.html","experiments/an-unlikely-continuum/index.html","experiments/all-that-never-was","experiments/all-that-never-was.html","experiments/all-that-never-was/index.html"].includes(initialRoute);
+const initialHome = !["about","experiments","projects","projects.html","work","work.html","about.html","experiments.html","experiments/matter-of-perspective","experiments/matter-of-perspective.html","experiments/reset","experiments/reset.html","reset","reset.html","matter-of-perspective","matter-of-perspective.html","mismemories","mismemories.html","an-unlikely-continuum","an-unlikely-continuum.html","experiments/mismemories","experiments/mismemories.html","experiments/unstable-continuity","experiments/unstable-continuity.html","neural","atnw","experiments/an-unlikely-continuum","experiments/an-unlikely-continuum.html","experiments/an-unlikely-continuum/index.html","experiments/all-that-never-was","experiments/all-that-never-was.html","experiments/all-that-never-was/index.html"].includes(initialRoute);
 document.documentElement.classList.toggle("home-route", initialHome);
 // Direct archive visits should request the tile before the body is parsed.
 if (/^experiments(?:\.html)?$/.test(initialRoute)) {
@@ -39,7 +39,7 @@ document.documentElement.dataset.theme = initialTheme === "light" ? "light" : "d
 document.querySelector('meta[name="theme-color"]').content = initialTheme === "light" ? "#ffffff" : initialHome ? "#030303" : "#000000";
 if (initialHome) document.documentElement.classList.add("site-loading");
 </script>
-<title>lifeafterlogic</title>
+<title>Projects — LifeAfterLogic</title>
 <script type="importmap">
 {
   "imports": {
@@ -665,7 +665,7 @@ syncLoaderLogo();
   </nav>
 </header>
 <main>
-  <section id="home" aria-labelledby="home-heading">
+  <section id="home" aria-labelledby="home-heading" hidden>
     <h1 class="visually-hidden" id="home-heading">LifeAfterLogic — a creative studio for things that don't exist yet</h1>
     <div class="spatial-stage" id="spatial-stage" aria-label="Interactive 3D Gaussian-splat graffiti scenes">
       <div id="spatial-canvas-root"></div>
@@ -674,22 +674,22 @@ syncLoaderLogo();
       <div id="spatial-error" class="visually-hidden" role="status" hidden></div>
     </div>
   </section>
-  <section id="projects" aria-labelledby="projects-heading" hidden><h1 class="visually-hidden" id="projects-heading">Projects</h1><div class="project-grid" aria-label="Projects"><!-- Add project tiles here. --></div></section>
+  <section id="projects" aria-labelledby="projects-heading"><h1 class="visually-hidden" id="projects-heading">Projects</h1><div class="project-grid" aria-label="Projects"><!-- Add project tiles here. --></div></section>
   <section id="experiments" aria-labelledby="experiments-heading" hidden>
     <h1 class="visually-hidden" id="experiments-heading">Experiments</h1>
     <div class="project-grid experiment-grid" aria-label="Experiments">
-      <a class="project-tile experiment-tile" href="/test/experiments/matter-of-perspective" aria-label="Matter of Perspective, experiment 001">
+      <a class="project-tile experiment-tile" href="/test/experiments/matter-of-perspective/" aria-label="Matter of Perspective, experiment 001">
         <div class="experiment-thumb" id="gaussian-thumb">
           <img id="gaussian-cover" data-tile-src="/test/media/matter-of-perspective/tile.webp" loading="eager" decoding="async" fetchpriority="low" alt="A brightly coloured fragment faces a suspended yellow point cloud" width="960" height="600">
           <div class="media-placeholder" aria-hidden="true"></div>
         </div>
         <div class="experiment-tile-label"><span>Matter of Perspective</span><span>2026</span></div>
       </a>
-      <a class="project-tile experiment-tile" href="/test/experiments/reset" aria-label="Reset, experiment 002">
+      <a class="project-tile experiment-tile" href="/test/experiments/reset/" aria-label="Reset, experiment 002">
         <div class="experiment-thumb reset-thumb"><img class="loaded" src="/test/media/reset/cover.svg" alt="Reset — geometric pattern study" width="980" height="400" loading="lazy" decoding="async"></div>
         <div class="experiment-tile-label"><span>Reset</span><span>2026</span></div>
       </a>
-      <a class="project-tile experiment-tile" href="/test/experiments/mismemories" aria-label="Mismemories, experiment 003">
+      <a class="project-tile experiment-tile" href="/test/experiments/mismemories/" aria-label="Mismemories, experiment 003">
         <div class="experiment-thumb"><img class="loaded" src="/test/media/mismemories-studies/frame-01.webp" alt="Pedestrians and traffic dissolving into fragments in the main Mismemories film" width="1250" height="702" loading="eager" decoding="async"></div>
         <div class="experiment-tile-label"><span>Mismemories</span><span>2026</span></div>
       </a>
@@ -1121,12 +1121,15 @@ syncLoaderLogo();
     const segment=location.pathname.replace(/^\/test(?:\/|$)/,'/').replace(/^\/+|\/+$/g,'').toLowerCase();
     const hash=location.hash.slice(1).toLowerCase();
     const routeSegment=(segment==='work'||segment==='work.html')?'projects':segment;
-    const requested=/^experiments\/(?:an-unlikely-continuum|all-that-never-was)(?:\.html|\/index\.html)?$/.test(segment)?'atnw':/^experiments\/(?:mismemories|unstable-continuity)(?:\.html)?$/.test(segment)?'neural':/^experiments\/reset(?:\.html)?$/.test(segment)?'reset':/^experiments\/matter-of-perspective(?:\.html)?$/.test(segment)?'gaussian':pages.includes(routeSegment.replace(/\.html$/,''))?routeSegment.replace(/\.html$/,''):pages.includes(hash)?hash:'home';
+const routeAliases={"matter-of-perspective":"gaussian","matter-of-perspective.html":"gaussian","mismemories":"neural","mismemories.html":"neural","an-unlikely-continuum":"atnw","an-unlikely-continuum.html":"atnw","experiments/matter-of-perspective":"gaussian","experiments/matter-of-perspective.html":"gaussian","experiments/matter-of-perspective/index.html":"gaussian","experiments/gaussian-splatting":"gaussian","experiments/gaussian-splatting.html":"gaussian","experiments/reset":"reset","experiments/reset.html":"reset","experiments/reset/index.html":"reset","experiments/mismemories":"neural","experiments/mismemories.html":"neural","experiments/mismemories/index.html":"neural","experiments/unstable-continuity":"neural","experiments/unstable-continuity.html":"neural","experiments/unstable-continuity/index.html":"neural","experiments/an-unlikely-continuum":"atnw","experiments/an-unlikely-continuum.html":"atnw","experiments/an-unlikely-continuum/index.html":"atnw","experiments/all-that-never-was":"atnw","experiments/all-that-never-was.html":"atnw","experiments/all-that-never-was/index.html":"atnw"};
+    const requested=routeAliases[routeSegment]||(pages.includes(routeSegment.replace(/\.html$/,''))?routeSegment.replace(/\.html$/,''):pages.includes(hash)?hash:'home');
     const page=publicPages.includes(requested)?requested:'home';
     root.classList.toggle('home-route',page==='home');
     if(segment==='work'||segment==='work.html') history.replaceState(history.state,'','/test/projects'+location.search+location.hash);
     if((requested==='projects'&&!SHOW_PROJECTS)||segment==='home') history.replaceState(null,'','/test/');
-    if(page==='atnw'&&location.pathname!=='/test/experiments/an-unlikely-continuum/') history.replaceState(history.state,'','/test/experiments/an-unlikely-continuum/'+location.search+location.hash);
+    const experimentPath=({gaussian:'/test/experiments/matter-of-perspective/',reset:'/test/experiments/reset/',neural:'/test/experiments/mismemories/',atnw:'/test/experiments/an-unlikely-continuum/'})[page];
+    if(experimentPath&&location.pathname!==experimentPath) history.replaceState(history.state,'',experimentPath+location.search+location.hash);
+    if(experimentPath&&location.pathname!==experimentPath) history.replaceState(history.state,'',experimentPath+location.search+location.hash);
     if(page==='experiments') prioritizeExperimentThumbnails();
     for(const id of pages) document.getElementById(id).hidden=id!==page;
     // Do not expose hidden study image URLs to the speculative preload scanner.
@@ -1148,8 +1151,8 @@ syncLoaderLogo();
       if(!a.hidden && a.getAttribute('href')===(page==='home'?'/test/':(page==='gaussian'||page==='reset'||page==='neural'||page==='atnw')?'/test/experiments':'/test/'+page)) a.setAttribute('aria-current','page');
       else a.removeAttribute('aria-current');
     });
-    const seo = {"atnw":{"title":"An Unlikely Continuum — LifeAfterLogic","description":"An Unlikely Continuum explores what happens when an AI is given an evolving memory of its own creations. Unlike conventional AI morphing artworks, which often transition between predetermined images, this system continuously generates, remembers, forgets and reinterprets its own visual history. Earlier faces, compositions and artistic influences can unexpectedly reappear, distorted by everything created since. What makes it interesting is that it develops its own visual identity over time, blending centuries of human culture into an imaginary history that never actually existed.","path":"/experiments/an-unlikely-continuum/","robots":"noindex, nofollow"},"home":{"title":"LifeAfterLogic","description":"Independent creative studio exploring design, moving image, interactive experiences, emerging visual technologies and everything in between.","path":"/","robots":"index, follow, max-image-preview:large"},"about":{"title":"About — LifeAfterLogic | Independent Creative Technology Studio","description":"LifeAfterLogic is an independent UK-based creative technology studio exploring design, moving image and interactive experiences. Available for projects worldwide.","path":"/about","robots":"index, follow, max-image-preview:large"},"experiments":{"title":"Experiments — LifeAfterLogic","description":"Research and experiments in generative visuals, creative coding, AI-driven motion and interactive technology by LifeAfterLogic.","path":"/experiments","robots":"index, follow, max-image-preview:large"},"projects":{"title":"Projects — LifeAfterLogic","description":"Selected projects by LifeAfterLogic, an independent creative studio exploring design, moving image and interactive experiences.","path":"/projects","robots":"noindex, follow"},"gaussian":{"title":"Matter of Perspective — LifeAfterLogic","description":"A 60-second moving-image experiment built from footage, per-frame depth maps and a rotating ring of animated point clouds.","path":"/experiments/matter-of-perspective","robots":"index, follow, max-image-preview:large"},"reset":{"title":"Reset — LifeAfterLogic","description":"RESET is an autonomous evolutionary artwork. Digital populations reproduce, mutate and adapt, continuously reorganising a graphic composition through local interactions, inheritance and feedback.","path":"/experiments/reset","robots":"index, follow, max-image-preview:large"},"neural":{"title":"Mismemories — LifeAfterLogic","description":"Mismemories explores the distance between seeing a place and remembering it. A series of generative films in which figures dissolve, streets reconfigure and fragments of architecture return in altered forms.","path":"/experiments/mismemories","robots":"index, follow, max-image-preview:large"}}[page];
-    document.title="lifeafterlogic";
+    const seo = {"atnw":{"title":"An Unlikely Continuum — LifeAfterLogic","description":"An Unlikely Continuum explores what happens when an AI is given an evolving memory of its own creations. Unlike conventional AI morphing artworks, which often transition between predetermined images, this system continuously generates, remembers, forgets and reinterprets its own visual history. Earlier faces, compositions and artistic influences can unexpectedly reappear, distorted by everything created since. What makes it interesting is that it develops its own visual identity over time, blending centuries of human culture into an imaginary history that never actually existed.","path":"/experiments/an-unlikely-continuum","robots":"noindex, nofollow"},"home":{"title":"LifeAfterLogic","description":"Independent creative studio exploring design, moving image, interactive experiences, emerging visual technologies and everything in between.","path":"/","robots":"noindex, nofollow"},"about":{"title":"About — LifeAfterLogic | Independent Creative Technology Studio","description":"LifeAfterLogic is an independent UK-based creative technology studio exploring design, moving image and interactive experiences. Available for projects worldwide.","path":"/about","robots":"noindex, nofollow"},"experiments":{"title":"Experiments — LifeAfterLogic","description":"Research and experiments in generative visuals, creative coding, AI-driven motion and interactive technology by LifeAfterLogic.","path":"/experiments","robots":"noindex, nofollow"},"projects":{"title":"Projects — LifeAfterLogic","description":"Selected projects by LifeAfterLogic, an independent creative studio exploring design, moving image and interactive experiences.","path":"/projects","robots":"noindex, nofollow"},"gaussian":{"title":"Matter of Perspective — LifeAfterLogic","description":"A 60-second moving-image experiment built from footage, per-frame depth maps and a rotating ring of animated point clouds.","path":"/experiments/matter-of-perspective","robots":"noindex, nofollow"},"reset":{"title":"Reset — LifeAfterLogic","description":"RESET is an autonomous evolutionary artwork. Digital populations reproduce, mutate and adapt, continuously reorganising a graphic composition through local interactions, inheritance and feedback.","path":"/experiments/reset","robots":"noindex, nofollow"},"neural":{"title":"Mismemories — LifeAfterLogic","description":"Mismemories explores the distance between seeing a place and remembering it. A series of generative films in which figures dissolve, streets reconfigure and fragments of architecture return in altered forms.","path":"/experiments/mismemories","robots":"noindex, nofollow"}}[page];
+    document.title=seo.title;
     document.querySelector('meta[name="description"]').content=seo.description;
     document.querySelector('meta[name="robots"]').content='noindex, nofollow';
     document.querySelector('link[rel="canonical"]').href=(page==='atnw'?'https://tmoreno-01.github.io/test':'https://lifeafterlogic.com')+seo.path;

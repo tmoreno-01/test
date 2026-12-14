@@ -25,6 +25,12 @@
 
 - Every MP4 preview, poster and motion-tile fallback on all Experiment and future Projects pages must come from the exact video being played, at its native resolution (prefer the high-resolution desktop master for static WebP posters). Never use unrelated gallery stills or experiment index covers as video placeholders. Keep posters optimised and avoid extra video copies or requests. If a verified static poster is unavailable, use the video's own decoded frame rather than an incorrect image. Verify video-to-poster correspondence on both sites before release.
 
+## URL routing
+
+- Experiment pages use `/experiments/<slug>` as their canonical URL. Experiment tiles must link to the long route; root-level `/<slug>` URLs are short aliases that redirect to the canonical route. Canonical tags always point to the live long route.
+- Project detail pages use `/projects/<slug>` as their canonical URL. Project tiles must link to that long route. Add future project pages under `projects/<slug>/index.html`, add the matching tile inside `#projects`, then run `node scripts/render-route-aliases.mjs`. The test mirror creates a root-level redirect stub at `/<slug>/index.html` because GitHub Pages does not support Cloudflare redirects.
+- Do not use project slugs that conflict with reserved root routes or existing experiment aliases. Keep the test mirror's `/test/` prefix and trailing slashes; all test pages remain noindex.
+
 ## Editorial voice and collaboration
 
 - LifeAfterLogic copy should sound like it comes from an artist-run experimental studio: natural, considered and specific, with room for art-critical ideas. Do not flatten everything into generic plain English or make every sentence sound like technical documentation.
