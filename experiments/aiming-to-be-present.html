@@ -645,6 +645,16 @@ html:has(#neural:not([hidden])){--gutter:max(18px,2.45vw);--tile-gap:max(5px,.65
 #presence .presence-actions button{box-sizing:border-box;flex:0 0 auto;min-width:0;height:44px;min-height:44px;white-space:nowrap}
 @media(max-width:900px){#presence .presence-actions{margin-inline-start:0;justify-content:flex-start}}
 @media(max-width:760px){#presence .presence-choose{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr)}#presence #presence-work{width:100%}#presence .presence-actions{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#presence .presence-mode-label{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);width:100%;white-space:normal}#presence #presence-mode{width:100%;min-width:0}#presence .presence-actions button{width:100%;height:auto;min-height:44px;white-space:normal;overflow-wrap:anywhere}}
+
+/* Camera is a compact HUD within the artwork, never a separate row. */
+#presence .presence-stage > .presence-preview{position:absolute;top:clamp(8px,1vw,16px);left:clamp(8px,1vw,16px);right:auto;bottom:auto;z-index:4;width:clamp(120px,12vw,208px);max-width:36%;min-width:0;margin:0;padding:5px;box-sizing:border-box;background:rgba(8,8,8,.86);border:1px solid rgba(255,255,255,.24);color:#f5f5f5;pointer-events:none;overflow:hidden}
+#presence .presence-stage > .presence-preview[hidden]{display:none}
+#presence .presence-stage .presence-camera-label{font-size:10px;line-height:1.25;padding:2px 2px 5px;gap:4px;white-space:nowrap}
+#presence .presence-stage .presence-camera-label span:last-child{display:none}
+#presence .presence-stage .presence-camera-image{border-radius:0}
+#presence .presence-stage .presence-camera-state{font-size:9px;line-height:1.25;padding:4px 2px 1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#presence .presence-stage:fullscreen > .presence-preview,#presence .presence-stage.presence-expanded > .presence-preview{width:clamp(140px,12vw,208px)}
+@media(max-width:760px){#presence .presence-stage > .presence-preview{top:6px;left:6px;width:clamp(92px,27vw,145px);max-width:36%;padding:3px}#presence .presence-stage .presence-camera-label{font-size:9px;padding:1px 1px 3px}#presence .presence-stage .presence-camera-state{font-size:8px;padding:3px 1px 0}}
 </style>
 </head>
 <body>
@@ -692,8 +702,9 @@ syncLoaderLogo();
 <div class="study-heading"><div><a class="study-back" href="/test/experiments">Experiments <span aria-hidden="true">/</span> 005</a><h1 id="presence-heading">Aiming to<br>Present</h1></div><div class="study-summary"><div class="study-meta">2026</div><p>A collection of living digital environments shaped by human presence. Move, touch or use your whole body to change what unfolds. Multiple visitors can interact together.</p></div></div>
 <div class="presence-player" id="presence-player">
 <div class="presence-toolbar"><div class="presence-choose"><label for="presence-work">Artwork <span id="presence-count">01 / 07</span></label><select id="presence-work"><option value="flock">Flock</option><option value="critical-mass">Critical Mass</option><option value="pressure-field">Pressure Field</option><option value="unbound">Unbound</option><option value="nobody-lives-forever">Nobody Lives Forever</option><option value="chromatic-reef">Chromatic Reef</option><option value="soft-contact">Soft Contact</option></select></div><div class="presence-actions"><label class="presence-mode-label" for="presence-mode">Tracking <select id="presence-mode" aria-label="Tracking mode" disabled><option value="hands">Hands</option><option value="body">Full body</option><option value="combined">Hands + body</option><option value="presence">Presence</option><option value="silhouette">Silhouette</option><option value="motion">Motion</option></select></label><button type="button" id="presence-camera" disabled>Enable tracking</button><button type="button" id="presence-full" disabled>Fullscreen <span aria-hidden="true">↗</span></button></div></div>
-<div class="presence-stage" id="presence-stage"><div id="presence-mount"></div><div id="presence-loading" role="status"><span>Loading artwork…</span></div></div>
+<div class="presence-stage" id="presence-stage"><div id="presence-mount"></div><div id="presence-loading" role="status"><span>Loading artwork…</span></div>
 <div class="presence-preview" id="presence-preview" hidden aria-label="Live tracking preview"><div class="presence-camera-label"><span><i aria-hidden="true"></i> Live tracking</span><span>Local camera</span></div><div class="presence-camera-image"><video id="presence-video" autoplay playsinline muted></video><canvas id="presence-landmarks" aria-label="Green tracking wireframe"></canvas></div><div class="presence-camera-state" id="presence-tracking-state" aria-live="polite"></div></div>
+</div>
 <p class="presence-status" id="presence-status" role="status" hidden></p>
 </div>
 <noscript><p>Enable JavaScript to interact with the artworks.</p></noscript>
