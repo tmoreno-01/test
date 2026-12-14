@@ -16,11 +16,11 @@ function renderRoute(source,page,test){
  const section=parts[page].replace(/^(<section\b[^>]*?)\s+hidden(?=>)/,'$1');
  let out=source.replace(main[0],'<main data-page="'+page+'">\n'+section+'\n</main>');
  const esc=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
- const url='https://lifeafterlogic.com'+meta.path;
- out=out.replace(/<title>[^<]*<\/title>/,'<title>'+esc(meta.title)+'</title>');
+ const url=(test&&page==='presence'?'https://tmoreno-01.github.io/test':'https://lifeafterlogic.com')+meta.path;
+ out=out.replace(/<title>[^<]*<\/title>/,'<title>'+esc(page==='presence'?'lifeafterlogic':meta.title)+'</title>');
  for(const [key,value] of [['name="description"',meta.description],['name="robots"',test?'noindex, nofollow':meta.robots],['property="og:title"',meta.title],['property="og:description"',meta.description],['property="og:url"',url],['name="twitter:title"',meta.title],['name="twitter:description"',meta.description]])out=out.replace(new RegExp('(<meta '+key+' content=")[^"]*(">)'),(_,a,b)=>a+esc(value)+b);
  out=out.replace(/(<link rel="canonical" href=")[^"]*(">)/,(_,a,b)=>a+url+b);
- const navPage=['gaussian','reset','neural','atnw'].includes(page)?'experiments':page,base=test?'/test':'';
+ const navPage=['gaussian','reset','neural','atnw','presence'].includes(page)?'experiments':page,base=test?'/test':'';
  out=out.replace('<a href="'+base+'/'+navPage+'">','<a href="'+base+'/'+navPage+'" aria-current="page">');
  const map=Object.fromEntries(Object.entries(seo).map(([k,v])=>[k,base+(test&&v.path!=='/'?v.path+'/':v.path)]));
  const start=out.indexOf('    const requested=routeAliases[routeSegment]'),end=out.indexOf("    if(page==='experiments') prioritizeExperimentThumbnails();",start);
