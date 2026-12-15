@@ -3,7 +3,7 @@ const works=[["flock","Flock","Move through a field of drifting, soft bodies."],
 const $=id=>document.getElementById(id), root=$('presence');
 if(!root)return;
 const select=$('presence-work'),mount=$('presence-mount'),stage=$('presence-stage'),loading=$('presence-loading'),camera=$('presence-camera'),full=$('presence-full'),status=$('presence-status'),preview=$('presence-preview'),previewVideo=$('presence-video'),previewCanvas=$('presence-landmarks'),previewState=$('presence-tracking-state');
-const mode=$('presence-mode');const TRACKING_RELEASE='2.0';let sourceMode=null,sourceRange=null,sourceInput=null;let active=null,frame=null,cam=null,watch=null,timer=null,exit=null,sourceVideo=null,sourceCanvas=null,sourceState=null,raf=0;
+const mode=$('presence-mode');const TRACKING_RELEASE='2.1';let sourceMode=null,sourceRange=null,sourceInput=null;let active=null,frame=null,cam=null,watch=null,timer=null,exit=null,sourceVideo=null,sourceCanvas=null,sourceState=null,raf=0;
 
 // Native selects remain the state source. Custom lists use the same change events.
 const menus=[];
