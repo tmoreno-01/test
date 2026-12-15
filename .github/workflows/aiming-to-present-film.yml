@@ -1,0 +1,75 @@
+name: Aiming to Present — Nobody Lives Forever film
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/aiming-to-present-film.yml'
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: aiming-to-present-film
+  cancel-in-progress: false
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install capture tools
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+      - name: Fetch exact artwork release
+        run: |
+          base=https://raw.githubusercontent.com/tmoreno-01/thelab/7bb1c2c3ccccd1b84e446c093302594ca7719298
+          for file in nobody-lives-forever/versions/v3-18/index.html interactive-screens/crowd-tracking.js interactive-screens/presence-tracking.js interactive-screens/display.js; do
+            mkdir -p "/tmp/nlf-site/$(dirname "$file")"
+            curl --fail --location --retry 3 "$base/$file" -o "/tmp/nlf-site/$file"
+          done
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory /tmp/nlf-site >/tmp/nlf-server.log 2>&1 &
+      - name: Record the actual interactive canvas
+        run: node scripts/capture-presence-film.cjs
+      - name: Encode and inspect web film
+        run: |
+          mkdir -p media/aiming-to-present
+          ffmpeg -hide_banner -loglevel error -y -i /tmp/nlf-capture.webm -vf fps=30 -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -movflags +faststart -an media/aiming-to-present/nobody-lives-forever-v3-18.mp4
+          ffmpeg -hide_banner -loglevel error -y -ss 8 -i media/aiming-to-present/nobody-lives-forever-v3-18.mp4 -frames:v 1 -q:v 2 media/aiming-to-present/nobody-lives-forever-v3-18.jpg
+          ffprobe -v error -show_entries stream=width,height,codec_name,r_frame_rate:format=duration,size -of json media/aiming-to-present/nobody-lives-forever-v3-18.mp4
+          python3 - <<'PY'
+          import json, subprocess
+          p='media/aiming-to-present/nobody-lives-forever-v3-18.mp4'
+          v=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json',p]))
+          s=v['streams'][0]
+          assert s['codec_name']=='h264' and s['width']==1920 and s['height']==1080
+          assert 17 <= float(v['format']['duration']) <= 24
+          assert 100000 < int(v['format']['size']) < 45000000
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nobody-lives-forever-v3-18-film
+          path: media/aiming-to-present/
+      - name: Integrate validated media on the test site
+        run: |
+          git pull --rebase origin main
+          node scripts/integrate-presence-film.cjs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add media/aiming-to-present/nobody-lives-forever-v3-18.mp4 media/aiming-to-present/nobody-lives-forever-v3-18.jpg experiments/aiming-to-be-present.html experiments/aiming-to-be-present/index.html scripts/site-template.html
+          if ! git diff --cached --quiet; then
+            git commit -m "Add Nobody Lives Forever interaction film to Aiming to Present"
+            git push origin HEAD:main
+          fi
+      - name: Request Pages rebuild for bot-generated commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"; then
+            echo "::warning::Pages rebuild could not be requested; check the Pages deployment for the generated commit."
+          fi
