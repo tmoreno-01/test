@@ -1,0 +1,70 @@
+name: Aiming to Present — artwork collage
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/aiming-to-present-collage.yml'
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: aiming-to-present-collage
+  cancel-in-progress: false
+jobs:
+  stills:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: tmoreno-01/thelab
+          ref: d50b6afe3a0e571549a530ce1e9f4dfddc5d510e
+          path: capture-lab
+          sparse-checkout: |
+            flock
+            critical-mass
+            unbound
+            nobody-lives-forever
+            chromatic-reef
+            soft-contact
+            pressure-field
+            interactive-screens
+            shared
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browser and image tools
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          python3 -m pip install pillow numpy
+          mkdir -p /tmp/collage-site/test
+          ln -s "$GITHUB_WORKSPACE/capture-lab" /tmp/collage-site/thelab
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory /tmp/collage-site >/tmp/collage-http.log 2>&1 &
+      - name: Capture real rendered artworks
+        run: node scripts/capture-presence-collage.cjs
+      - name: Validate, optimise and arrange stills
+        run: python3 scripts/assemble-presence-collage.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aiming-to-present-stills
+          path: media/aiming-to-present/*.webp
+      - name: Verify responsive layout and commit
+        run: |
+          git pull --rebase origin main
+          node scripts/integrate-presence-collage.cjs
+          ln -s "$GITHUB_WORKSPACE" /tmp/collage-site/test/site
+          node scripts/check-presence-collage.cjs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add media/aiming-to-present/*.webp scripts/site-template.html experiments/aiming-to-be-present.html experiments/aiming-to-be-present/index.html
+          if ! git diff --cached --quiet; then
+            git commit -m "Add compact collage of actual Aiming to Present artwork captures"
+            git push origin HEAD:main
+          fi
+      - name: Request Pages rebuild
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo "::warning::Pages rebuild request unavailable."

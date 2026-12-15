@@ -683,33 +683,27 @@ html:has(#neural:not([hidden])){--gutter:max(18px,2.45vw);--tile-gap:max(5px,.65
 @media(max-width:700px){#presence .study-heading{grid-template-columns:minmax(0,1fr);gap:18px}#presence .study-heading h1{font-size:clamp(43px,11vw,82px)}#presence .presence-toolbar{grid-template-columns:minmax(0,1fr);gap:12px}#presence .presence-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 14px}#presence .presence-mode-field{grid-column:1/-1;width:100%}#presence .presence-action{justify-content:flex-start}#presence #presence-full{justify-self:end}#presence .presence-camera-action{justify-content:center}#presence .presence-stage{aspect-ratio:16/9}#presence .presence-stage>.presence-preview{top:6px;left:6px;width:clamp(92px,27vw,145px);padding:3px}#presence .presence-camera-label{font-size:9px;padding:1px 1px 3px}#presence .presence-camera-state{font-size:8px;padding:3px 1px 0}}
 @media(prefers-reduced-motion:reduce){#presence .presence-chevron{transition:none}}
 
-/* Aiming to Present: keep the live work central and the editorial area compact. */
-#presence .presence-study{--presence-space:clamp(14px,2cqw,30px)}
+/* Aiming to Present: artwork collage, no duplicate navigation. */
+#presence .presence-study{--presence-space:clamp(8px,1.2cqw,18px)}
 #presence .presence-player{scroll-margin-top:clamp(70px,10vh,120px)}
 #presence .presence-player-caption{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--presence-space);padding:14px 0 0;align-items:start}
 #presence .presence-player-caption p{margin:0;font-size:clamp(12px,1cqw,15px);line-height:1.5}
 #presence .presence-player-caption p:last-child{text-align:right;color:var(--presence-muted)}
-#presence .presence-editorial{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5cqw,80px);margin-top:clamp(40px,5cqw,80px);padding-top:var(--presence-space);border-top:1px solid var(--presence-rule);align-items:start}
-#presence .presence-process{min-width:0}
-#presence .presence-process h2{margin:0 0 16px}
-#presence .presence-process p{margin:0;max-width:47ch;font-size:clamp(15px,1.15cqw,18px);line-height:1.65}
-#presence .presence-index{min-width:0;margin:0;padding:0;list-style:none}
-#presence .presence-index li{margin:0;padding:0;border-bottom:1px solid var(--presence-rule)}
-#presence .presence-index a{color:inherit;text-decoration:none;display:grid;grid-template-columns:2.1em minmax(0,1fr) 16px;align-items:center;gap:10px;padding:clamp(8px,1cqw,15px) 0;min-height:44px;box-sizing:border-box}
-#presence .presence-index li:first-child a{padding-top:0}
-#presence .presence-index a small{font-size:10px;color:var(--presence-muted);font-variant-numeric:tabular-nums}
-#presence .presence-index a span{font-size:clamp(14px,1.35cqw,21px);letter-spacing:-.035em;line-height:1.2}
-#presence .presence-index a svg{width:14px;height:14px;opacity:.45}
-#presence .presence-index a[aria-current=true] svg,#presence .presence-index a:hover svg{opacity:1}
-#presence .presence-index a[aria-current=true] small{color:inherit}
-#presence .presence-index a:hover span{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
-#presence .presence-index a:focus-visible{outline:1px solid currentColor;outline-offset:4px}
-/* Future curated media can be placed after the player in this compact responsive grid. */
-#presence .presence-media-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--presence-space);margin-top:var(--presence-space)}
+#presence .presence-media-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--presence-space);margin-top:var(--presence-space)}
 #presence .presence-media-grid:empty{display:none}
-#presence .presence-media-grid>*{min-width:0;margin:0}
-#presence .presence-media-grid img,#presence .presence-media-grid video{display:block;width:100%;height:auto;object-fit:contain}
-@media(max-width:700px){#presence .presence-player-caption{grid-template-columns:1fr;gap:4px}#presence .presence-player-caption p:last-child{text-align:left}#presence .presence-editorial{grid-template-columns:1fr;gap:24px}#presence .presence-index a span{font-size:clamp(16px,4.4vw,21px)}#presence .presence-media-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#presence .presence-media-grid figure{min-width:0;margin:0}
+#presence .presence-media-grid button{display:block;width:100%;padding:0;border:0;background:transparent;cursor:zoom-in}
+#presence .presence-media-grid button:focus-visible{outline:1px solid currentColor;outline-offset:3px}
+#presence .presence-media-grid img,#presence .presence-media-grid video{display:block;width:100%;height:auto;object-fit:contain;aspect-ratio:2/1}
+#presence .presence-editorial{margin-top:clamp(38px,5cqw,80px);padding-top:var(--presence-space);border-top:1px solid var(--presence-rule)}
+#presence .presence-process{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--presence-space)}
+#presence .presence-process h2{margin:0}
+#presence .presence-process p{margin:0;max-width:60ch;font-size:clamp(15px,1.15cqw,18px);line-height:1.65}
+.presence-image-view{position:fixed;inset:0;margin:0;border:0;padding:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;background:#090909;color:#fff}
+.presence-image-view[open]{display:grid;place-items:center}
+.presence-image-view .artwork-fullscreen-surface>img{display:block;width:100%;height:100%;object-fit:contain;box-sizing:border-box;padding:var(--artwork-screen-gutter,clamp(12px,2.5vmin,36px))}
+.presence-image-view button{position:absolute;z-index:11;top:10px;right:10px;width:44px;height:44px;border:0;background:transparent;color:#fff;font:24px Arial,sans-serif;cursor:pointer}
+@media(max-width:700px){#presence .presence-player-caption{grid-template-columns:1fr;gap:4px}#presence .presence-player-caption p:last-child{text-align:left}#presence .presence-process{grid-template-columns:1fr;gap:12px}}
 </style>
 </head>
 <body>
@@ -764,19 +758,12 @@ syncLoaderLogo();
 <div class="presence-player-caption"><p id="presence-work-description">Move through a field of drifting, soft bodies.</p><p>Move your cursor or touch the artwork. Enable tracking to interact with your body.</p></div>
 </div>
 <noscript><p>Enable JavaScript to interact with the artworks.</p></noscript>
+<div class="presence-media-grid" aria-label="Artwork collage"><!-- PRESENCE_COLLAGE --></div>
 <div class="presence-editorial">
 <div class="presence-process"><h2>Process</h2><p>These works are being made for large screens, where people can interact simply by moving in front of them. A hand can disturb a pile of books or leave a trail of colour across the screen. The next step is to see how the works behave in a room full of people.</p></div>
-<ol class="presence-index" aria-label="Choose an artwork from the collection">
-<li><a data-presence-work="flock" href="/test/experiments/aiming-to-be-present/?work=flock" aria-current="true"><small>01</small><span>Flock</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg></a></li>
-<li><a data-presence-work="critical-mass" href="/test/experiments/aiming-to-be-present/?work=critical-mass"><small>02</small><span>Critical Mass</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg></a></li>
-<li><a data-presence-work="pressure-field" href="/test/experiments/aiming-to-be-present/?work=pressure-field"><small>03</small><span>Pressure Field</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg></a></li>
-<li><a data-presence-work="unbound" href="/test/experiments/aiming-to-be-present/?work=unbound"><small>04</small><span>Unbound</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg></a></li>
-<li><a data-presence-work="nobody-lives-forever" href="/test/experiments/aiming-to-be-present/?work=nobody-lives-forever"><small>05</small><span>Nobody Lives Forever</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg></a></li>
-<li><a data-presence-work="chromatic-reef" href="/test/experiments/aiming-to-be-present/?work=chromatic-reef"><small>06</small><span>Chromatic Reef</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg></a></li>
-<li><a data-presence-work="soft-contact" href="/test/experiments/aiming-to-be-present/?work=soft-contact"><small>07</small><span>Soft Contact</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg></a></li>
-</ol>
+
 </div>
-<!-- Add curated stills or R2-hosted motion loops here when ready. -->
+
 <a class="contact-link study-return" href="/test/experiments"><span class="contact-label">All experiments</span><svg class="contact-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
 </article>
 </section>
@@ -1211,6 +1198,6 @@ loadResetMedia();
 })();
 </script>
 <script type="module" src="/test/all-that-never-was.js?v=exact-poster-2"></script>
-<script src="/test/presence-player.js?v=editorial-04" defer></script>
+<script src="/test/presence-player.js?v=editorial-05" defer></script>
 </body>
 </html>
