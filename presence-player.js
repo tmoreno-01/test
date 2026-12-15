@@ -54,16 +54,5 @@ for(const link of root.querySelectorAll('[data-presence-work]'))link.addEventLis
  event.preventDefault();open(link.dataset.presenceWork,true);
  $('presence-player').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 });
-const feature=$('presence-feature-image');
-if(feature)import('/test/artwork-fullscreen.js?v=1').then(({bindArtworkFullscreen})=>{
- const dialog=document.createElement('dialog');dialog.className='presence-image-view';dialog.setAttribute('aria-label','Nobody Lives Forever — artwork image');
- const image=document.createElement('img');image.alt=feature.querySelector('img').alt;
- const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Close artwork image');
- dialog.append(image,close);document.body.append(dialog);
- const viewer=bindArtworkFullscreen(dialog);close.addEventListener('click',()=>dialog.close());
- feature.addEventListener('click',event=>{if(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;event.preventDefault();image.src=feature.href;viewer.open()});
- dialog.addEventListener('close',()=>feature.focus({preventScroll:true}));
-}).catch(()=>{});
-
 if(!root.hidden)open(chosen());
 })();
