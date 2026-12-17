@@ -75,3 +75,6 @@
 
 /* Experiment detail pages: remove numbered breadcrumb and its layout space. */
 .study .study-back{display:none!important}
+
+/* Keep the Continuum portrait framed toward the face in wider tile positions. */
+#experiments .experiment-thumb img.atnw-cover{object-position:50% 25%}
