@@ -72,3 +72,6 @@
 /* Experiment index: shallower editorial tiles; preserve column spans and gutters. */
 #experiments .experiment-grid > a.experiment-tile{height:14.025vw;height:14.025cqw}
 @media(max-width:600px){#experiments .experiment-grid > a.experiment-tile{height:auto;aspect-ratio:640/279}}
+
+/* Experiment detail pages: remove numbered breadcrumb and its layout space. */
+.study .study-back{display:none!important}
