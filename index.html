@@ -243,7 +243,7 @@ main { padding-bottom: max(var(--gutter), 78px); }
 .experiment-tile:focus-visible { outline-offset: 4px; outline-color: var(--page-fg); }
 @media (max-width: 600px) { .experiment-tile { aspect-ratio: 16 / 9; } }
 @media (prefers-reduced-motion: reduce) { .experiment-thumb img, .experiment-thumb iframe, .experiment-tile-label, .experiment-tile::after { transition: none; } }
-.media-placeholder { position: absolute; inset: 0; display: grid; place-items: center; background: #080808; color: #8d8d8d; font: 11px "Helvetica Neue",Arial,sans-serif; letter-spacing: .05em; }
+.media-placeholder{position:absolute;inset:0;display:grid;place-items:center;background:#000 url("https://lifeafterlogic.com/loader-logo-dark-v5.gif") center/76px 76px no-repeat;color:transparent;font-size:0;letter-spacing:0}.media-placeholder::before{content:"";display:block;width:76px;height:76px;background:url("https://lifeafterlogic.com/loader-logo-dark-v5.gif") center/contain no-repeat}.media-placeholder>span{display:none!important}
 .study { max-width: 1800px; margin: 0 auto; padding: clamp(22px,4vw,66px) 0 28px; }
 .study-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding-bottom: clamp(26px,4vw,58px); }
 .study-back { display: inline-block; font-size: 12px; opacity: .65; margin-bottom: clamp(18px,3vw,34px); }
