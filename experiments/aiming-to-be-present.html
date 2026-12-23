@@ -677,7 +677,7 @@ html:has(#neural:not([hidden])){--gutter:max(18px,2.45vw);--tile-gap:max(5px,.65
 #presence .presence-camera-label span:last-child{display:none}
 #presence .presence-camera-label i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#39ff88;margin-right:4px}
 #presence .presence-camera-image{position:relative;aspect-ratio:var(--camera-aspect,4/3);width:100%;overflow:hidden;background:#111}
-#presence .presence-camera-image video,#presence .presence-camera-image canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block;pointer-events:none}
+#presence .presence-camera-image video,#presence .presence-camera-image canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
 #presence .presence-camera-state{font-size:9px;line-height:1.25;padding:4px 2px 1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.75}
 @media(max-width:960px){#presence .presence-toolbar{grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);gap:18px}#presence .presence-actions{gap:12px}#presence .presence-field{width:100%}#presence .presence-mode-field{flex:1;min-width:110px}#presence .presence-camera-action{min-width:0;padding-inline:9px}}
 @media(max-width:700px){#presence .study-heading{grid-template-columns:minmax(0,1fr);gap:18px}#presence .study-heading h1{font-size:clamp(43px,11vw,82px)}#presence .presence-toolbar{grid-template-columns:minmax(0,1fr);gap:12px}#presence .presence-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 14px}#presence .presence-mode-field{grid-column:1/-1;width:100%}#presence .presence-action{justify-content:flex-start}#presence #presence-full{justify-self:end}#presence .presence-camera-action{justify-content:center}#presence .presence-stage{aspect-ratio:16/9}#presence .presence-stage>.presence-preview{top:6px;left:6px;width:clamp(92px,27vw,145px);padding:3px}#presence .presence-camera-label{font-size:9px;padding:1px 1px 3px}#presence .presence-camera-state{font-size:8px;padding:3px 1px 0}}
@@ -1198,6 +1198,6 @@ loadResetMedia();
 })();
 </script>
 <script type="module" src="/test/all-that-never-was.js?v=exact-poster-2"></script>
-<script src="/test/presence-player.js?v=editorial-05" defer></script>
+<script src="/test/presence-player.js?v=editorial-06" defer></script>
 </body>
 </html>
