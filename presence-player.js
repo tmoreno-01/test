@@ -26,7 +26,7 @@ function enhanceSelect(native,label){
  native.addEventListener('change',refresh);new MutationObserver(refresh).observe(native,{attributes:true,subtree:true,attributeFilter:['disabled','selected']});
  wrap.append(trigger,list);native.hidden=true;native.tabIndex=-1;const lab=wrap.parentElement.querySelector('label');if(lab){lab.removeAttribute('for');lab.addEventListener('click',()=>{if(!trigger.disabled)trigger.focus()});}menus.push({close,refresh});refresh();
 }
-select.replaceChildren(...works.map(([key,title])=>new Option(title,key)));enhanceSelect(select,'Artwork');if(mode)enhanceSelect(mode,'Tracking mode');
+select.replaceChildren(...works.map(([key,title])=>new Option(title,key)));enhanceSelect(select,'Artwork');if(mode){for(const option of Array.from(mode.options))if(!['hands','body','crowd'].includes(option.value))option.remove();enhanceSelect(mode,'Tracking mode');}
 const refreshMenus=()=>menus.forEach(m=>m.refresh());
 
 const cameraText=$('presence-camera-text'),fullText=$('presence-full-text');
