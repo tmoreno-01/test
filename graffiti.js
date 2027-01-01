@@ -200,7 +200,7 @@
   }
   function animate(now){
     if(document.hidden)return;
-    elapsed+=Math.min(54,now-last);last=now;
+    elapsed+=Math.max(0,Math.min(54,now-last));last=now;
     const job=jobs[0];
     if(job){
       const t=Math.min(1,elapsed/job.duration);
