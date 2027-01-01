@@ -37,7 +37,7 @@ let initialTheme = null;
 try { initialTheme = localStorage.getItem("lifeafterlogic-theme"); } catch (_) {}
 document.documentElement.dataset.theme = initialTheme === "light" ? "light" : "dark";
 document.querySelector('meta[name="theme-color"]').content = initialTheme === "light" ? "#ffffff" : initialHome ? "#030303" : "#000000";
-if (initialHome) document.documentElement.classList.add("site-loading");
+
 </script>
 <title>lifeafterlogic</title>
 <script type="importmap">
@@ -49,51 +49,7 @@ if (initialHome) document.documentElement.classList.add("site-loading");
   }
 }
 </script>
-<script>
-if (initialHome) {
-  for (const origin of ['https://unpkg.com','https://lumalabs.ai']) {
-    const connection = document.createElement('link');
-    connection.rel = 'preconnect';
-    connection.href = origin;
-    connection.crossOrigin = 'anonymous';
-    document.head.append(connection);
-  }
-  const imports = JSON.parse(document.querySelector('script[type="importmap"]').textContent).imports;
-  for (const href of ['/test/spatial-home.js?v=desktop-priority-26', imports.three, imports['three/addons/'] + 'controls/OrbitControls.js', imports['@lumaai/luma-web']]) {
-    const link = document.createElement('link');
-    link.rel = 'modulepreload';
-    link.href = href;
-    link.crossOrigin = 'anonymous';
-    document.head.append(link);
-  }
-  // Begin real module imports in the head, not after the body and route
-  // scripts have parsed. This also works when Safari ignores modulepreload.
-  const profileStartup = new URLSearchParams(location.search).has('perf');
-  const profileImport = (name, specifier) => {
-    const promise = specifier === '@lumaai/luma-web'
-      ? import(specifier).catch(() => import('https://cdn.jsdelivr.net/npm/@lumaai/luma-web@0.2.0/dist/library/luma-web.module.js'))
-      : import(specifier);
-    if(!profileStartup) return promise;
-    return promise.then(module => {
-      performance.mark('lal-profile:'+name);
-      return module;
-    });
-  };
-  if(profileStartup) performance.mark('lal-profile:imports-start');
-  window.__homeViewerDependencies = Promise.all([
-    profileImport('three-ready','three'),
-    profileImport('controls-ready','three/addons/controls/OrbitControls.js'),
-    profileImport('luma-ready','@lumaai/luma-web')
-  ]);
-  window.__homeViewerDependencies.catch(() => {});
-}
-</script>
-
 <link rel="icon" type="image/svg+xml" href="/test/favicon.svg">
-<script>
-// Fetch the matching native animation before the page content is parsed.
-(function(){if (!initialHome) return;const preload=document.createElement("link");preload.rel="preload";preload.as="image";preload.href=document.documentElement.dataset.theme==="light"?"/test/loader-logo-light-v5.gif":"/test/loader-logo-dark-v5.gif";document.head.appendChild(preload);})();
-</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&amp;display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&amp;display=swap"></noscript>
 <style>
@@ -187,16 +143,6 @@ section[hidden], nav a[hidden] { display: none; }
 :root[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
 @media (hover: hover) { .theme-toggle:hover svg { opacity: .65; } }
 main { padding-bottom: max(var(--gutter), 78px); }
-#site-loader { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 2147483647; display: grid; place-items: center; background: var(--page-bg); color: var(--page-fg); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 160ms ease, visibility 0s linear 160ms; }
-:root.site-loading #site-loader { opacity: 1; visibility: visible; pointer-events: auto; transition: none; }
-#site-loader .loader-image { display: block; width: 76px; height: 76px; object-fit: contain; }
-/* Use real black/white GIF palettes, not a Safari-dependent animated-image filter. */
-:root[data-theme="light"] #site-loader { background: #fff; }
-:root[data-theme="dark"] #site-loader { background: var(--page-bg); }
-/* Native animated image: no SVG morph, CSS sprite or per-frame JavaScript. */
-:root:not(.site-loading):not(.home-route) #site-loader .loader-image { display: none !important; }
-:root.home-route:not(.site-loading) #site-loader { transition: none; }
-@media (prefers-reduced-motion: reduce) { #site-loader { transition: none; } }
 /* Staggered project entrance, independent of project media and layout. */
 .project-tile.reveal-pending { opacity: 0; }
 .project-tile.reveal-enter { animation: project-reveal 480ms cubic-bezier(.22,1,.36,1) var(--reveal-delay,0ms) both; }
@@ -206,7 +152,7 @@ main { padding-bottom: max(var(--gutter), 78px); }
   .project-tile.reveal-pending, .project-tile.reveal-enter { opacity: 1; animation: none; }
 }
 
-/* Immersive Gaussian-splat homepage: artwork is the background, not a separate panel. */
+/* Computational Graffiti */
 :root.home-route { overflow: hidden; }
 :root.home-route[data-theme="dark"] { --page-bg: #030303; --page-fg: #fff; }
 .home-route, .home-route body { width: 100%; height: 100%; overflow: hidden; }
@@ -219,12 +165,12 @@ main { padding-bottom: max(var(--gutter), 78px); }
 .home-route main { padding: 0; }
 .home-route #home { min-height: 100svh; }
 .home-route .theme-toggle { display: grid; background: transparent; color: var(--page-fg); z-index: 25; }
-.spatial-stage { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: var(--page-bg); isolation: isolate; }
-#spatial-canvas-root { position: absolute; inset: 0; }
-#spatial-canvas-root canvas { display: block; width: 100%; height: 100%; touch-action: none; -webkit-tap-highlight-color: transparent; }
-.spatial-vignette { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
-:root[data-theme="dark"] .spatial-vignette { background: radial-gradient(ellipse at center, transparent 34%, rgba(0,0,0,.18) 69%, rgba(0,0,0,.7) 125%); }
-/* The loader animation is a native image, including on mobile Safari. */
+#ink { position:fixed; inset:0; width:100%; height:100%; display:block; cursor:crosshair; touch-action:none;
+  --clear-top:52px;
+  mask-image:linear-gradient(transparent, rgba(0,0,0,.08) var(--clear-top), black calc(var(--clear-top) + 8vh), black 89%, rgba(0,0,0,.2));
+}
+@media(max-width:740px){ #ink { --clear-top:86px; } }
+#ink:focus-visible { outline:1px solid currentColor; outline-offset:-4px; }
 
 /* Research archive / editorial study layout. */
 .experiment-grid { margin-top: 12px; }
@@ -627,17 +573,6 @@ html:has(#neural:not([hidden])){--gutter:max(18px,2.45vw);--tile-gap:max(5px,.65
 <link rel="stylesheet" href="/test/artwork-fullscreen.css?v=1">
 </head>
 <body>
-<div id="site-loader" aria-hidden="true"><img class="loader-image" width="76" height="76" alt="" decoding="sync" fetchpriority="high"></div>
-<script>
-function syncLoaderLogo() {
-  if (!document.documentElement.classList.contains('home-route')) return;
-  const image = document.querySelector('#site-loader img');
-  const theme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
-  const source = '/test/loader-logo-' + theme + '-v5.gif';
-  if (image.getAttribute('src') !== source) image.src = source;
-}
-syncLoaderLogo();
-</script>
 <header class="header">
   <a class="identity" href="/test/" aria-label="lifeafterlogic home">
     <span class="mark" aria-hidden="true">
@@ -668,12 +603,8 @@ syncLoaderLogo();
 <main data-page="home">
 <section id="home" aria-labelledby="home-heading">
     <h1 class="visually-hidden" id="home-heading">LifeAfterLogic — a creative studio for things that don't exist yet</h1>
-    <div class="spatial-stage" id="spatial-stage" aria-label="Interactive 3D Gaussian-splat graffiti scenes">
-      <div id="spatial-canvas-root"></div>
-      <div class="spatial-vignette" aria-hidden="true"></div>
-      <!-- Static public 3D Gaussian captures by @Volt_Edge; visual direction referenced from @baaak3. Not original 4D capture data. -->
-      <div id="spatial-error" class="visually-hidden" role="status" hidden></div>
-    </div>
+    <canvas id="ink" tabindex="0" role="button" aria-label="Computational Graffiti. Tap or press Enter for a new drawing. Drag to paint."></canvas>
+    <script defer src="/test/graffiti.js?v=1"></script>
   </section>
 </main>
 <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch to dark mode" title="Switch to dark mode">
@@ -698,7 +629,6 @@ syncLoaderLogo();
   const button = document.getElementById("theme-toggle");
   function apply(dark) {
     root.dataset.theme = dark ? "dark" : "light";
-    syncLoaderLogo();
     document.querySelector('meta[name="theme-color"]').content = dark ? (root.classList.contains("home-route") ? "#030303" : "#000000") : "#ffffff";
     const label = dark ? "Switch to light mode" : "Switch to dark mode";
     button.setAttribute("aria-label", label);
@@ -927,7 +857,7 @@ syncLoaderLogo();
   }
   reduced.addEventListener('change',()=>{
     if(reduced.matches) stopTileObserver();
-    else if(!document.documentElement.classList.contains('site-loading')) revealTiles(activeGridPage);
+    else revealTiles(activeGridPage);
   });
   // Enable this when the studio has client projects ready to publish.
   const SHOW_PROJECTS = false;
@@ -1006,7 +936,7 @@ const routeAliases={"matter-of-perspective":"gaussian","matter-of-perspective.ht
     document.querySelector('meta[property="og:url"]').content='https://lifeafterlogic.com'+seo.path;
     if(activeGridPage!==page) {
       activeGridPage=page;
-      if(!document.documentElement.classList.contains('site-loading')) revealTiles(page);
+      revealTiles(page);
     }
     window.dispatchEvent(new CustomEvent('lifeafterlogic:route-change',{detail:{page}}));
   }
@@ -1014,56 +944,7 @@ const routeAliases={"matter-of-perspective":"gaussian","matter-of-perspective.ht
   window.addEventListener('hashchange',route);
   route();
 
-  let releaseTimer = 0;
-  function finishLoader(settleMs = 0) {
-    clearTimeout(releaseTimer);
-    if (!root.classList.contains('site-loading')) return;
-    function release() {
-      root.classList.remove('site-loading');
-      if (root.classList.contains('home-route') && new URLSearchParams(location.search).has('perf')) {
-        performance.mark('lal-profile:logo-gone');
-      }
-      revealTiles(activeGridPage);
-    }
-    if (settleMs > 0 && !document.hidden) {
-      releaseTimer = window.setTimeout(release, Math.min(120, settleMs));
-    } else release();
-  }
-  function beginSpatialLoader() {
-    clearTimeout(releaseTimer);
-    syncLoaderLogo();
-    root.classList.add('site-loading');
-  }
-  if (new URLSearchParams(location.search).has('perf')) window.addEventListener('lifeafterlogic:startup-stage', event => {
-    console.info('LifeAfterLogic startup:',event.detail);
-  });
-  window.addEventListener('lifeafterlogic:spatial-loading', beginSpatialLoader);
-  window.addEventListener('lifeafterlogic:spatial-ready', event => {
-    if (root.classList.contains('home-route')) finishLoader(event.detail?.settleMs ?? 0);
-  });
-
-  window.addEventListener('lifeafterlogic:route-change', e => {
-    if (e.detail.page !== 'home' && root.classList.contains('site-loading')) finishLoader();
-  });
-
 })();
-</script>
-<script>
-function loadHomeViewer() {
-  if (document.getElementById('home')?.hidden === false) {
-    window.removeEventListener('lifeafterlogic:route-change', loadHomeViewer);
-    import('/test/spatial-home.js?v=desktop-priority-26').catch(error => {
-      console.error('Homepage viewer failed to load',error);
-      if(document.getElementById('home')?.hidden === false) {
-        window.dispatchEvent(new CustomEvent('lifeafterlogic:spatial-stalled',{detail:{message:'The 3D viewer could not start. Check your connection and refresh to try again.'}}));
-        const box=document.getElementById('spatial-error');
-        if(box){box.textContent='The 3D viewer could not load. Please refresh to try again.';box.hidden=false;}
-      }
-    });
-  }
-}
-window.addEventListener('lifeafterlogic:route-change', loadHomeViewer);
-loadHomeViewer();
 </script>
 <script type="module">
 function loadExperimentMedia() {
